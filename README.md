@@ -47,16 +47,26 @@ git add data.enc.json && git commit -m "Actualizar datos" && git push
 
 ## Mercado de Contenedores (`mercado/`)
 
-Segunda web, pública y sin contraseña: un mercado donde tú y otras personas anuncian
-contenedores a la venta (completos o por partes) o publican lo que buscan comprar.
-Se publica en `https://kianzcoffee-creator.github.io/importaciones/mercado/` cuando el cambio llega a `main`.
+Segunda web: un mercado donde tú y otras personas anuncian contenedores a la venta (completos o
+por partes) o publican lo que buscan comprar. Dirección: `https://kianzcoffee-creator.github.io/importaciones/mercado/`
 
-- `mercado/index.html`: la web (español/inglés, buscador, filtros por categoría, contenedor y estado, ficha con contacto por WhatsApp o email).
-- `mercado/listings.js`: los anuncios publicados. Los marcados `"ejemplo": true` son de muestra; bórralos cuando haya anuncios reales.
-- `mercado/config.js`: tu WhatsApp y/o email de administrador.
+Tiene contraseña, igual que la comparativa: los anuncios y tus datos de contacto van **cifrados**
+en `mercado/data.enc.json` (AES-256-GCM, PBKDF2-SHA256) y solo se descifran en el navegador al
+escribir la contraseña. La contraseña no está en el código ni en el repo.
+
+Todo se gestiona con `scripts/mercado.mjs` (la contraseña va en `MERCADO_PASSWORD`):
+
+```bash
+MERCADO_PASSWORD='…' node scripts/mercado.mjs list                         # ver anuncios
+MERCADO_PASSWORD='…' node scripts/mercado.mjs config whatsappAdmin 5355551234  # tu WhatsApp (solo dígitos)
+MERCADO_PASSWORD='…' node scripts/mercado.mjs config emailAdmin tu@email.com
+MERCADO_PASSWORD='…' node scripts/mercado.mjs add anuncio.json             # publicar un anuncio recibido
+MERCADO_PASSWORD='…' node scripts/mercado.mjs remove ej-001                # quitar un anuncio
+NEW_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs rekey       # cambiar la contraseña
+git add mercado/data.enc.json && git commit -m "Actualizar anuncios" && git push
+```
 
 **Cómo entra un anuncio nuevo:** el vendedor rellena "Publicar anuncio"; la web le prepara un
-mensaje con los datos del anuncio (en JSON) y lo envía a tu WhatsApp o email de `config.js`.
-Tú lo revisas, pegas ese bloque JSON en la lista de `mercado/listings.js` y subes el cambio: a
-los pocos minutos aparece en la web. Hasta entonces el vendedor lo ve como "Pendiente" solo en su navegador.
-Para quitar un anuncio, borra su bloque de `listings.js`.
+mensaje con los datos del anuncio (en JSON) para tu WhatsApp o email. Tú lo revisas, lo guardas
+como `anuncio.json`, lo añades con `add` y subes el cambio. Hasta entonces el vendedor lo ve como
+"Pendiente" solo en su navegador. Los anuncios con `"ejemplo": true` son de muestra.

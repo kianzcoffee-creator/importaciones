@@ -132,11 +132,30 @@ legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
 .hint { color: var(--muted); font-size: 12.5px; }
 .err { color: var(--bad); font-size: 13px; min-height: 1.2em; }
 pre.json { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); padding: 10px; overflow: auto; max-height: 220px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+/* Acceso */
+.lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
+.lock-box { width: min(380px, 100%); display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 28px 24px; border-radius: 4px; }
+.lock-box h1 { font-size: 38px; font-weight: 800; font-stretch: 80%; text-transform: uppercase; line-height: 1; }
+.lock-box p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+.lock-box input[type="password"] { font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 4px; }
+.lock-err { color: var(--bad) !important; min-height: 1.5em; }
 footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="lock" id="lock">
+  <form class="lock-box" id="lockForm" autocomplete="on">
+    <div class="eyebrow">Acceso privado · Private access</div>
+    <h1>Mercado de Contenedores</h1>
+    <p>Escribe la contraseña para entrar. · Enter the password to continue.</p>
+    <input type="text" name="username" value="mercado" autocomplete="username" hidden>
+    <label class="eyebrow" for="pw">Contraseña · Password</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn primary" id="pwBtn">Entrar · Enter</button>
+    <p class="lock-err" id="pwErr" role="alert"></p>
+  </form>
+</div>
+<div class="wrap" id="app" hidden>
   <header>
     <div class="brand">
       <div class="eyebrow" data-i18n="eyebrow">Mercado · destino Cuba</div>
@@ -241,10 +260,47 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 <!-- Confirmación de envío -->
 <dialog id="sentDlg" aria-labelledby="sTitle"><div class="dlg" id="sentBody"></div></dialog>
 
-<script src="config.js"></script>
-<script src="listings.js"></script>
 <script>
-(() => {
+// ===== Acceso: los anuncios van cifrados en data.enc.json (AES-256-GCM, clave PBKDF2-SHA256) =====
+(function () {
+  const lock = document.getElementById("lock"), form = document.getElementById("lockForm");
+  const pw = document.getElementById("pw"), btn = document.getElementById("pwBtn"), err = document.getElementById("pwErr");
+  const SS = "mercado-pw";
+  const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function decrypt(password) {
+    const res = await fetch("data.enc.json", { cache: "no-store" });
+    if (!res.ok) throw new Error("nofile");
+    const e = await res.json();
+    const baseKey = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(e.salt), iterations: e.iterations, hash: "SHA-256" },
+      baseKey, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, key, unb64(e.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }
+  async function tryPassword(password, silent) {
+    btn.disabled = true; err.textContent = silent ? "" : "Comprobando… · Checking…";
+    try {
+      const data = await decrypt(password);
+      try { sessionStorage.setItem(SS, password); } catch (e) {}
+      window.MERCADO_CONFIG = data.config || {};
+      window.MERCADO_LISTINGS = data.listings || [];
+      lock.hidden = true; document.getElementById("app").hidden = false;
+      window.startMercado();
+    } catch (e) {
+      try { sessionStorage.removeItem(SS); } catch (x) {}
+      err.textContent = e.message === "nofile" ? "No se encuentra data.enc.json. · data.enc.json not found."
+        : silent ? "" : "Contraseña incorrecta. · Wrong password.";
+      pw.select();
+    } finally { btn.disabled = false; }
+  }
+  form.addEventListener("submit", ev => { ev.preventDefault(); tryPassword(pw.value, false); });
+  pw.focus();
+  let saved = null; try { saved = sessionStorage.getItem(SS); } catch (e) {}
+  if (saved) tryPassword(saved, true);
+})();
+</script>
+<script>
+window.startMercado = () => {
 "use strict";
 const CFG = Object.assign({ whatsappAdmin: "", emailAdmin: "", destinoPorDefecto: "Mariel, Cuba" }, window.MERCADO_CONFIG || {});
 const MINE_KEY = "mercado.misAnuncios", LANG_KEY = "mercado.lang";
@@ -564,7 +620,7 @@ document.addEventListener("click", e => {
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 
 applyI18n();
-})();
+};
 </script>
 </body>
 </html>
