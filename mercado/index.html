@@ -132,6 +132,44 @@ legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
 .hint { color: var(--muted); font-size: 12.5px; }
 .err { color: var(--bad); font-size: 13px; min-height: 1.2em; }
 pre.json { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); padding: 10px; overflow: auto; max-height: 220px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+/* Secciones */
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; margin-top: -8px; }
+.tabs a { text-decoration: none; padding: 10px 14px; font-weight: 600; font-size: 14.5px; color: var(--muted); border-bottom: 3px solid transparent; white-space: nowrap; }
+.tabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.tabs a:hover { color: var(--ink); }
+.view { display: grid; gap: 24px; }
+.hero { display: grid; gap: 10px; max-width: 78ch; }
+.hero h2 { font-size: clamp(26px, 4.4vw, 40px); font-weight: 800; font-stretch: 82%; line-height: 1.05; text-transform: uppercase; }
+.hero p { margin: 0; color: var(--muted); font-size: 16px; }
+.cards3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.pill { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; display: grid; gap: 6px; align-content: start; }
+.pill b { font-family: var(--display); font-size: 17px; font-weight: 700; font-stretch: 90%; }
+.pill p { margin: 0; color: var(--muted); font-size: 14px; }
+.pill .n { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--accent); line-height: 1; }
+.rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 18px; display: grid; gap: 14px; }
+.panel h3 { font-size: 22px; font-weight: 800; font-stretch: 85%; }
+.camp { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; }
+.camp .card-body { gap: 10px; }
+.meter { height: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.meter > div { height: 100%; background: var(--accent); border-radius: 999px; min-width: 2px; }
+.meter-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+.meter-row b { color: var(--ink); }
+.slots { display: flex; flex-wrap: wrap; gap: 3px; }
+.slots i { width: 16px; height: 16px; border-radius: 3px; border: 1px solid var(--line); background: var(--bg); }
+.slots i.on { background: var(--accent); border-color: var(--accent); }
+.builder { width: 100%; border-collapse: collapse; font-size: 14px; }
+.builder th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+.builder td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.builder td.r, .builder th.r { text-align: right; }
+.builder select { width: auto; min-width: 92px; }
+.table-scroll { overflow-x: auto; }
+@media (max-width: 640px) { .builder .hide-sm { display: none; } }
+.totals { display: grid; gap: 4px; justify-items: end; font-size: 14px; }
+.totals .big { font-family: var(--display); font-size: 30px; font-weight: 800; font-stretch: 85%; }
+.checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
+.legal { font-size: 13.5px; color: var(--muted); border-left: 3px solid var(--line); padding: 4px 12px; }
+.amounts { display: flex; flex-wrap: wrap; gap: 6px; }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; }
 .lock-box { width: min(380px, 100%); display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--ink); padding: 28px 24px; border-radius: 4px; }
@@ -168,6 +206,13 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
     </div>
   </header>
 
+  <nav class="tabs" id="tabs" aria-label="Secciones">
+    <a href="#mercado" data-view="mercado"></a>
+    <a href="#grupo" data-view="grupo"></a>
+    <a href="#donar" data-view="donar"></a>
+  </nav>
+
+  <div class="view" id="vMercado">
   <div class="notice" id="exampleNotice" hidden data-i18n="exampleNotice">Los anuncios marcados EJEMPLO son de muestra para ver cómo funciona el mercado. No son ofertas reales.</div>
 
   <section class="kpis" aria-label="Resumen">
@@ -197,6 +242,9 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
 
   <div class="count" id="count" aria-live="polite"></div>
   <section class="grid" id="grid" aria-label="Anuncios"></section>
+  </div>
+  <div class="view" id="vGrupo" hidden></div>
+  <div class="view" id="vDonar" hidden></div>
 
   <footer>
     <span data-i18n="footer1">Los precios los fija cada vendedor. Verifica documentación y mercancía antes de pagar.</span>
@@ -257,6 +305,9 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
   </form>
 </dialog>
 
+<!-- Unirse a un grupo / aportar a una donación -->
+<dialog id="actDlg" aria-labelledby="aTitle"><form class="dlg" id="actForm" novalidate></form></dialog>
+
 <!-- Confirmación de envío -->
 <dialog id="sentDlg" aria-labelledby="sTitle"><div class="dlg" id="sentBody"></div></dialog>
 
@@ -284,6 +335,7 @@ footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line)
       try { sessionStorage.setItem(SS, password); } catch (e) {}
       window.MERCADO_CONFIG = data.config || {};
       window.MERCADO_LISTINGS = data.listings || [];
+      window.MERCADO_CAMPANAS = data.campanas || [];
       lock.hidden = true; document.getElementById("app").hidden = false;
       window.startMercado();
     } catch (e) {
@@ -422,6 +474,7 @@ function applyI18n() {
   opts(f.contenedor, CONTAINERS.map(c => [c, c]), null, f.contenedor.value || "40' HC");
   opts(f.estado, STATUSES.map(s => [s, t("st")[s]]), null, f.estado.value || "en-origen");
   render();
+  renderViews();
 }
 
 function chips() {
@@ -581,6 +634,371 @@ function showSent(l) {
   };
   $("#sentDlg").showModal();
 }
+
+/* ---------- Compra en grupo y donaciones ---------- */
+const L = (es, en) => lang === "es" ? es : en;
+const CAMPS = (Array.isArray(window.MERCADO_CAMPANAS) ? window.MERCADO_CAMPANAS : []).filter(c => c && c.id);
+const FEE = Number.isFinite(+CFG.feeDonacion) ? +CFG.feeDonacion : 0.10;
+const DEPOSIT = Number.isFinite(+CFG.depositoGrupo) ? +CFG.depositoGrupo : 0.30;
+const pct = x => Math.round(x * 100) + "%";
+const byId = id => published.find(l => l.id === id);
+const daysLeft = d => { if (!d) return null; const ms = new Date(d + "T23:59:59") - new Date(); return Math.ceil(ms / 864e5); };
+const PROVINCES = ["Pinar del Río", "Artemisa", "La Habana", "Mayabeque", "Matanzas", "Cienfuegos", "Villa Clara", "Sancti Spíritus", "Ciego de Ávila", "Camagüey", "Las Tunas", "Holguín", "Granma", "Santiago de Cuba", "Guantánamo", "Isla de la Juventud"];
+const RECIPIENTS = () => [
+  ["comedores", L("Comedores comunitarios", "Community kitchens")],
+  ["ancianos", L("Hogares de ancianos y abuelos solos", "Elderly homes and seniors living alone")],
+  ["salud", L("Hospitales y policlínicos", "Hospitals and clinics")],
+  ["escuelas", L("Escuelas y círculos infantiles", "Schools and daycare centres")],
+  ["iglesias", L("Parroquias e iglesias", "Parishes and churches")],
+  ["familias", L("Familias vulnerables (madres solas, discapacidad)", "Vulnerable families (single mothers, disability)")],
+  ["desastres", L("Zonas afectadas por huracanes u otros desastres", "Areas hit by hurricanes or other disasters")],
+];
+const FRACTIONS = [[0, "—"], [0.25, "¼"], [0.5, "½"], [0.75, "¾"], [1, "1"], [2, "2"], [3, "3"]];
+const donable = () => published.filter(l => !l.ejemplo && l.costoUnidad > 0 && l.donable !== false);
+const donCost = (l, frac) => l.costoUnidad * l.unidades * frac;
+const builder = {}; // id -> fracción elegida
+
+function meter(done, total, labelL, labelR) {
+  const r = total > 0 ? Math.min(1, done / total) : 0;
+  return `<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r * 100)}"><div style="width:${(r * 100).toFixed(1)}%"></div></div>
+    <div class="meter-row"><span>${labelL}</span><span>${labelR}</span></div>`;
+}
+function deadline(d) {
+  const n = daysLeft(d);
+  if (n == null) return "";
+  return n < 0 ? L("Cerrado", "Closed") : `${fmtDate(d)} · ${n === 1 ? L("queda 1 día", "1 day left") : L(`quedan ${n} días`, `${n} days left`)}`;
+}
+
+function renderGrupo() {
+  const camps = CAMPS.filter(c => c.tipo === "compra");
+  $("#vGrupo").innerHTML = `
+    <div class="hero">
+      <div class="eyebrow">${L("Compra en grupo", "Group buy")}</div>
+      <h2>${L("Comparte un contenedor", "Share a container")}</h2>
+      <p>${L("Un contenedor completo es mucho dinero para un solo negocio. Aquí se divide en partes iguales: cada uno compra las partes que puede y, cuando se llenan todas, hacemos el pedido.",
+        "A full container is a lot of money for one business. Here it is split into equal shares: each buyer takes the shares they can afford, and once every share is taken we place the order.")}</p>
+    </div>
+    <div class="cards3">
+      <div class="pill"><span class="n">1</span><b>${L("Precio fijo por parte", "Fixed price per share")}</b><p>${L("El mismo precio para todos, sin sorpresas. Ves cuántas unidades trae cada parte.", "Same price for everyone, no surprises. You see how many units each share holds.")}</p></div>
+      <div class="pill"><span class="n">2</span><b>${L("Todo o nada", "All or nothing")}</b><p>${L("El pedido solo se hace si se completan todas las partes antes de la fecha límite.", "The order is only placed if every share is taken before the deadline.")}</p></div>
+      <div class="pill"><span class="n">3</span><b>${L(`Reserva con ${pct(DEPOSIT)}`, `Reserve with ${pct(DEPOSIT)}`)}</b><p>${L("Reservas tu parte con un depósito. Si el grupo no se completa, te lo devolvemos entero.", "You hold your share with a deposit. If the group doesn't fill, you get it all back.")}</p></div>
+      <div class="pill"><span class="n">4</span><b>${L("Recoges en La Habana", "Pick up in Havana")}</b><p>${L("Tu parte te espera nacionalizada en almacén. El traslado a otras provincias se cotiza aparte.", "Your share waits for you, customs-cleared, at a warehouse. Transport to other provinces is quoted separately.")}</p></div>
+    </div>
+    <div class="actions" style="justify-content:space-between">
+      <div class="eyebrow">${L("Grupos abiertos", "Open groups")}</div>
+      <button class="btn" type="button" data-propose>${L("+ Proponer otro producto", "+ Suggest another product")}</button>
+    </div>
+    <section class="grid">${camps.length ? camps.map(c => {
+      const l = byId(c.listingId) || {}, taken = Math.min(c.partesTomadas || 0, c.partes), left = c.partes - taken;
+      const perShare = l.unidades ? Math.floor(l.unidades / c.partes) : null, closed = (daysLeft(c.fechaLimite) ?? 1) < 0 || left <= 0;
+      return `<article class="camp">
+        <div class="box" style="--c:${catColor(l.categoria)}"><div class="badges"><span class="tag">${esc(L("Compra en grupo", "Group buy"))}</span></div><div class="ctype">${esc(l.contenedor || "")}</div></div>
+        <div class="card-body">
+          <span class="eyebrow">${esc(t("cat")[l.categoria] || "")}</span>
+          <h3>${esc(c.titulo || l.titulo || "")}</h3>
+          <div class="price"><b>${money(c.precioParte)}</b><span>${L("por parte", "per share")}${perShare ? ` · ${num(perShare)} ${esc(l.unidad || "")}` : ""}</span></div>
+          <div class="slots" aria-hidden="true">${Array.from({ length: c.partes }, (_, i) => `<i class="${i < taken ? "on" : ""}"></i>`).join("")}</div>
+          ${meter(taken, c.partes, `<b>${taken}</b> ${L("de", "of")} ${c.partes} ${L("partes", "shares")} · ${num(c.participantes || 0)} ${L("compradores", "buyers")}`, esc(deadline(c.fechaLimite)))}
+          ${c.descripcion ? `<p class="hint" style="margin:0">${esc(c.descripcion)}</p>` : ""}
+          <button class="btn primary" type="button" data-join="${esc(c.id)}" ${closed ? "disabled" : ""}>${closed ? L("Grupo cerrado", "Group closed") : L(`Quiero partes (quedan ${left})`, `I want shares (${left} left)`)}</button>
+        </div></article>`;
+    }).join("") : `<div class="empty" style="grid-column:1/-1">${L("Todavía no hay grupos abiertos. Propón uno.", "No open groups yet. Suggest one.")}</div>`}</section>`;
+}
+
+function renderDonar() {
+  const camps = CAMPS.filter(c => c.tipo === "donacion"), items = donable();
+  $("#vDonar").innerHTML = `
+    <div class="hero">
+      <div class="eyebrow">${L("Ayuda al pueblo cubano", "Help the Cuban people")}</div>
+      <h2>${L("Dona un contenedor al pueblo cubano", "Donate a container to the Cuban people")}</h2>
+      <p>${L("Tú eliges los productos y cómo se reparten. Nosotros te ayudamos con todo lo demás: lo compramos a fábrica, lo enviamos, lo nacionalizamos y lo entregamos, y te mandamos la prueba de cada entrega.",
+        "You choose the products and how they are shared out. We help you with everything else: we buy from the factory, ship it, clear customs, deliver it, and send you proof of every delivery.")}</p>
+    </div>
+    <div class="cards3">
+      <div class="pill"><b>${L("Precio al costo, a la vista", "At cost, in the open")}</b><p>${L(`Pagas lo que cuesta la mercancía puesta en Cuba (fábrica, flete, aduana y puerto). Nuestra gestión es un ${pct(FEE)} aparte, y se ve en el total.`, `You pay what the goods cost landed in Cuba (factory, freight, customs and port). Our handling fee is a separate ${pct(FEE)}, shown in the total.`)}</p></div>
+      <div class="pill"><b>${L("Solo en especie", "Goods only")}</b><p>${L("Nunca repartimos dinero: solo alimentos, aseo y otros productos de primera necesidad.", "We never hand out cash: only food, hygiene products and other essentials.")}</p></div>
+      <div class="pill"><b>${L("Prueba de cada entrega", "Proof of every delivery")}</b><p>${L("Fotos, lista firmada de quién recibe, fecha y lugar de cada reparto, y un informe final.", "Photos, a signed list of recipients, the date and place of each handout, and a final report.")}</p></div>
+      <div class="pill"><b>${L("Con organizaciones locales", "With local organisations")}</b><p>${L("Repartimos con parroquias, comedores y hogares de ancianos de confianza, o con quien tú elijas.", "We distribute with trusted parishes, community kitchens and elderly homes, or with whoever you choose.")}</p></div>
+    </div>
+
+    <div class="panel">
+      <div class="eyebrow">${L("Cómo funciona", "How it works")}</div>
+      <ol class="rules">
+        <li>${L("<b>Eliges los productos</b> y la cantidad: un contenedor entero o partes de varios productos.", "<b>Choose the products</b> and amount: a whole container, or parts of several products.")}</li>
+        <li>${L("<b>Nos cuentas cómo imaginas el reparto</b>: provincia, a quién, a través de quién y qué prueba quieres.", "<b>Tell us how you picture the distribution</b>: province, who receives, through whom, and what proof you want.")}</li>
+        <li>${L("<b>Te confirmamos por escrito</b> el costo final y el plan de reparto antes de que pagues nada.", "<b>We confirm in writing</b> the final cost and distribution plan before you pay anything.")}</li>
+        <li>${L("<b>Compramos, enviamos y entregamos.</b> Te avisamos en cada paso: pedido, embarque, llegada, aduana y reparto.", "<b>We buy, ship and deliver.</b> We update you at each step: order, shipping, arrival, customs and handout.")}</li>
+      </ol>
+    </div>
+
+    ${camps.length ? `<div class="eyebrow">${L("Contenedores comunitarios: aporta lo que puedas", "Community containers: give what you can")}</div>
+    <section class="grid">${camps.map(c => {
+      const l = byId(c.listingId) || {}, closed = (daysLeft(c.fechaLimite) ?? 1) < 0 || (c.recaudado || 0) >= c.meta;
+      return `<article class="camp">
+        <div class="box" style="--c:${catColor(l.categoria)}"><div class="badges"><span class="tag">${esc(L("Donación", "Donation"))}</span></div><div class="ctype">${esc(l.contenedor || "")}</div></div>
+        <div class="card-body">
+          <h3>${esc(c.titulo)}</h3>
+          ${c.destino ? `<p class="hint" style="margin:0">${esc(c.destino)}</p>` : ""}
+          <div class="price"><b>${money(c.recaudado || 0)}</b><span>${L("de", "of")} ${money(c.meta)}</span></div>
+          ${meter(c.recaudado || 0, c.meta, `${num(c.donantes || 0)} ${L("donantes", "donors")}`, esc(deadline(c.fechaLimite)))}
+          ${l.unidades ? `<p class="hint" style="margin:0">${num(l.unidades)} ${esc(l.unidad || "")} · ${esc(l.detalleUnidad || "")}</p>` : ""}
+          ${c.descripcion ? `<p style="margin:0;font-size:14px">${esc(c.descripcion)}</p>` : ""}
+          <button class="btn primary" type="button" data-give="${esc(c.id)}" ${closed ? "disabled" : ""}>${closed ? L("Meta alcanzada", "Goal reached") : L("Aportar", "Give")}</button>
+        </div></article>`;
+    }).join("")}</section>` : ""}
+
+    <form class="panel" id="donForm" novalidate>
+      <div><div class="eyebrow">${L("Tu donación", "Your donation")}</div><h3>${L("1 · Elige los productos", "1 · Choose the products")}</h3></div>
+      ${items.length ? `<div class="table-scroll"><table class="builder">
+        <thead><tr><th>${L("Producto", "Product")}</th><th class="hide-sm">${L("Un contenedor trae", "One container holds")}</th><th class="r">${L("Costo por contenedor", "Cost per container")}</th><th class="r">${L("Contenedores", "Containers")}</th></tr></thead>
+        <tbody>${items.map(l => `<tr>
+          <td><b>${esc(l.titulo)}</b><div class="hint">${esc(t("cat")[l.categoria] || "")} · ${esc(l.contenedor || "")}</div></td>
+          <td class="hide-sm">${num(l.unidades)} ${esc(l.unidad || "")}<div class="hint">${esc(l.detalleUnidad || "")}</div></td>
+          <td class="r mono">${money(donCost(l, 1))}</td>
+          <td class="r"><select data-frac="${esc(l.id)}" aria-label="${esc(l.titulo)}">${FRACTIONS.map(([v, lab]) => `<option value="${v}" ${(builder[l.id] || 0) == v ? "selected" : ""}>${lab}</option>`).join("")}</select></td>
+        </tr>`).join("")}</tbody></table></div>
+      <div class="totals" id="donTotals"></div>` : `<p class="hint">${L("Aún no hay productos disponibles para donar.", "No products available to donate yet.")}</p>`}
+
+      <h3>${L("2 · ¿Cómo imaginas el reparto?", "2 · How do you picture the distribution?")}</h3>
+      <fieldset><legend>${L("Provincias", "Provinces")}</legend>
+        <div class="checks">${PROVINCES.map(p => `<label class="check"><input type="checkbox" name="prov" value="${esc(p)}"> ${esc(p)}</label>`).join("")}</div>
+        <label class="check"><input type="checkbox" name="provAny"> ${L("Donde más falte (que lo decidan ustedes)", "Wherever the need is greatest (you decide)")}</label>
+      </fieldset>
+      <fieldset><legend>${L("¿A quién debe llegar?", "Who should receive it?")}</legend>
+        <div class="checks">${RECIPIENTS().map(([v, lab]) => `<label class="check"><input type="checkbox" name="dest" value="${v}"> ${esc(lab)}</label>`).join("")}</div>
+      </fieldset>
+      <fieldset><legend>${L("¿A través de quién?", "Through whom?")}</legend>
+        <div class="radio" style="display:grid;gap:6px">
+          <label><input type="radio" name="canal" value="nosotros" checked> ${L("Elijan ustedes una organización local de confianza", "You choose a trusted local organisation")}</label>
+          <label><input type="radio" name="canal" value="donante"> ${L("Una organización o persona que yo indico", "An organisation or person I name")}</label>
+          <label><input type="radio" name="canal" value="directo"> ${L("Entrega directa a familias por su equipo, con lista firmada", "Direct delivery to families by your team, with a signed list")}</label>
+        </div>
+        <input type="text" name="canalNombre" maxlength="120" placeholder="${esc(L("Nombre y contacto de la organización o persona", "Name and contact of the organisation or person"))}" hidden>
+      </fieldset>
+      <label class="field"><span class="eyebrow">${L("Cuéntanos tu idea del reparto", "Describe your idea for the distribution")}</span>
+        <textarea name="vision" maxlength="1500" placeholder="${esc(L("Ej.: Que el arroz se reparta en los comedores de las parroquias de Santiago, con prioridad para ancianos que viven solos. Una bolsa de 5 kg por persona, antes de Navidad.", "E.g. Share the rice through parish kitchens in Santiago, prioritising seniors who live alone. A 5 kg bag per person, before Christmas."))}"></textarea></label>
+      <div class="form-grid">
+        <label class="field"><span class="eyebrow">${L("¿Para cuándo?", "By when?")}</span><input type="date" name="fecha"><span class="hint">${L("Vacío = lo antes posible. Cuenta unos 2 meses desde el pedido.", "Empty = as soon as possible. Allow about 2 months from the order.")}</span></label>
+        <fieldset><legend>${L("Prueba que quieres recibir", "Proof you want to receive")}</legend>
+          <label class="check"><input type="checkbox" name="prueba" value="fotos" checked> ${L("Fotos de cada entrega", "Photos of each delivery")}</label>
+          <label class="check"><input type="checkbox" name="prueba" value="lista" checked> ${L("Lista firmada de quién recibe", "Signed list of recipients")}</label>
+          <label class="check"><input type="checkbox" name="prueba" value="video"> ${L("Vídeo", "Video")}</label>
+          <label class="check"><input type="checkbox" name="prueba" value="informe" checked> ${L("Informe final", "Final report")}</label>
+        </fieldset>
+      </div>
+      <label class="field"><span class="eyebrow">${L("Dedicatoria (opcional)", "Dedication (optional)")}</span><input type="text" name="dedicatoria" maxlength="140" placeholder="${esc(L("Ej.: En memoria de mi abuela María, de Holguín", "E.g. In memory of my grandmother María, from Holguín"))}"></label>
+
+      <h3>${L("3 · Tus datos", "3 · Your details")}</h3>
+      <div class="form-grid">
+        <label class="field"><span class="eyebrow">${L("Nombre u organización *", "Name or organisation *")}</span><input type="text" name="nombre" maxlength="80"></label>
+        <label class="field"><span class="eyebrow">${L("País", "Country")}</span><input type="text" name="pais" maxlength="60"></label>
+        <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel"></label>
+        <label class="field"><span class="eyebrow">Email</span><input type="email" name="email" maxlength="80"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="anonimo"> ${L("Quiero que la donación sea anónima", "I want the donation to be anonymous")}</label>
+      <label class="check"><input type="checkbox" name="usa"> ${L("Soy ciudadano o residente de EE. UU. (o la donación sale de EE. UU.)", "I am a US citizen or resident (or the donation comes from the US)")}</label>
+      <p class="legal" id="usaNote" hidden>${L("Las donaciones a Cuba desde EE. UU. o por personas de EE. UU. deben cumplir las normas de la OFAC (Cuba, Licencia General 1). Te orientamos y lo revisamos contigo antes de comprar, pero esto no es asesoría legal.",
+        "Donations to Cuba from the US or by US persons must follow OFAC rules (Cuba General License 1). We guide you and review it with you before buying, but this is not legal advice.")}</p>
+      <p class="err" id="donErr" role="alert"></p>
+      <div class="actions" style="justify-content:flex-end"><button class="btn primary" type="submit">${L("Enviar mi propuesta de donación", "Send my donation proposal")}</button></div>
+      <p class="legal">${L("No pagas nada al enviar: te contestamos con el costo final y el plan por escrito. Los precios cambian con el mercado y el flete.", "You pay nothing by sending this: we reply with the final cost and plan in writing. Prices move with the market and freight.")}</p>
+    </form>`;
+  updateDonTotals();
+}
+
+function donSelection() {
+  return donable().map(l => ({ l, frac: +(builder[l.id] || 0) })).filter(x => x.frac > 0);
+}
+function updateDonTotals() {
+  const box = $("#donTotals"); if (!box) return;
+  const sel = donSelection(), cost = sel.reduce((s, x) => s + donCost(x.l, x.frac), 0), fee = cost * FEE;
+  const conts = sel.reduce((s, x) => s + x.frac, 0);
+  box.innerHTML = sel.length ? `
+    <span>${L("Mercancía puesta en Cuba", "Goods landed in Cuba")}: <b class="mono">${money(cost)}</b></span>
+    <span>${L(`Nuestra gestión (${pct(FEE)})`, `Our handling (${pct(FEE)})`)}: <b class="mono">${money(fee)}</b></span>
+    <span class="big mono">${money(cost + fee)}</span>
+    <span class="hint">${L(`≈ ${num(Math.round(conts * 100) / 100)} contenedores. Las partes de distintos productos viajan juntas.`, `≈ ${num(Math.round(conts * 100) / 100)} containers. Parts of different products travel together.`)}</span>`
+    : `<span class="hint">${L("Elige al menos un producto para ver el total.", "Choose at least one product to see the total.")}</span>`;
+}
+
+/* Diálogo genérico para unirse a un grupo, proponer uno o aportar */
+function contactFields() {
+  return `<div class="form-grid">
+    <label class="field"><span class="eyebrow">${L("Nombre o empresa *", "Name or company *")}</span><input type="text" name="nombre" maxlength="80"></label>
+    <label class="field"><span class="eyebrow">${L("Ciudad", "City")}</span><input type="text" name="ciudad" maxlength="40"></label>
+    <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel"></label>
+    <label class="field"><span class="eyebrow">Email</span><input type="email" name="email" maxlength="80"></label>
+  </div>`;
+}
+function readContact(f) {
+  const v = n => (f.elements[n]?.value || "").trim();
+  return { nombre: v("nombre"), ciudad: v("ciudad"), pais: v("pais"), whatsapp: v("whatsapp"), email: v("email") };
+}
+function contactError(c) {
+  if (!c.nombre) return L("Pon tu nombre.", "Add your name.");
+  if (!c.whatsapp && !c.email) return t("errContact");
+  if (c.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)) return t("errEmail");
+  if (c.whatsapp) { const d = digits(c.whatsapp).length; if (d < 8 || d > 15) return t("errWa"); }
+  return "";
+}
+let actSubmit = null;
+function openAct(title, eyebrow, body, onSubmit) {
+  const f = $("#actForm");
+  f.innerHTML = `<div class="dlg-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2 id="aTitle">${esc(title)}</h2></div><button class="x" type="button" data-close aria-label="×">×</button></div>
+    ${body}${contactFields()}<p class="err" id="actErr" role="alert"></p>
+    <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-close>${esc(t("cancel"))}</button><button class="btn primary" type="submit">${esc(L("Continuar", "Continue"))}</button></div>`;
+  actSubmit = onSubmit;
+  $("#actDlg").showModal();
+}
+$("#actForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = e.target, c = readContact(f), err = actSubmit ? actSubmit(f, c) : "";
+  $("#actErr").textContent = err || "";
+  if (!err) $("#actDlg").close();
+});
+$("#actForm").addEventListener("input", e => { if (e.target.dataset.live) updateActSummary(e.target.form); });
+function updateActSummary(f) { const el = f.querySelector("#actSum"); if (el && f._sum) el.innerHTML = f._sum(f); }
+
+function sendAdmin(subject, intro, payload) {
+  const json = JSON.stringify(payload, null, 2), msg = `${subject}\n\n${intro}\n\n${json}`;
+  const wa = digits(CFG.whatsappAdmin), mail = String(CFG.emailAdmin || "").trim();
+  $("#sentBody").innerHTML = `
+    <div class="dlg-head"><div><div class="eyebrow">${esc(L("Casi listo", "Almost done"))}</div><h2 id="sTitle">${esc(L("Envíanoslo para confirmarlo", "Send it to us to confirm"))}</h2></div>
+      <button class="x" type="button" data-close aria-label="×">×</button></div>
+    <p style="margin:0">${esc(intro)}</p>
+    <p class="hint" style="margin:0">${esc(L("Te contestamos con la confirmación y los pasos para pagar. No pagas nada todavía.", "We reply with a confirmation and the payment steps. You pay nothing yet."))}</p>
+    ${!wa && !mail ? `<p class="notice" style="margin:0">${esc(t("noAdmin"))}</p>` : ""}
+    <div class="contact">
+      ${wa ? `<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${esc(t("sendWa"))}</a>` : ""}
+      ${mail ? `<a class="btn ${wa ? "" : "primary"}" href="mailto:${esc(mail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(msg)}">${esc(t("sendMail"))}</a>` : ""}
+      <button class="btn" type="button" id="copyBtn">${esc(t("copy"))}</button>
+    </div>
+    <pre class="json">${esc(json)}</pre>
+    <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-close>${esc(t("done"))}</button></div>`;
+  $("#copyBtn").onclick = async e => {
+    try { await navigator.clipboard.writeText(msg); }
+    catch { const r = document.createRange(); r.selectNodeContents($("#sentBody pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); }
+    e.target.textContent = t("copied");
+  };
+  $("#sentDlg").showModal();
+}
+
+function joinGroup(id) {
+  const c = CAMPS.find(x => x.id === id); if (!c) return;
+  const l = byId(c.listingId) || {}, left = c.partes - Math.min(c.partesTomadas || 0, c.partes);
+  const perShare = l.unidades ? Math.floor(l.unidades / c.partes) : 0;
+  openAct(c.titulo || l.titulo, L("Unirme a la compra en grupo", "Join the group buy"), `
+    <label class="field"><span class="eyebrow">${L("¿Cuántas partes quieres?", "How many shares?")}</span>
+      <select name="partes" data-live="1">${Array.from({ length: left }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select></label>
+    <div class="panel" id="actSum" style="padding:12px"></div>`, (f, ct) => {
+      const err = contactError(ct); if (err) return err;
+      const n = +f.elements.partes.value;
+      sendAdmin(L("Quiero unirme a una compra en grupo", "I want to join a group buy"),
+        L(`${n} ${n === 1 ? "parte" : "partes"} de "${c.titulo || l.titulo}": ${money(n * c.precioParte)} en total, depósito de ${money(n * c.precioParte * DEPOSIT)}.`,
+          `${n} ${n === 1 ? "share" : "shares"} of "${c.titulo || l.titulo}": ${money(n * c.precioParte)} in total, ${money(n * c.precioParte * DEPOSIT)} deposit.`),
+        { tipo: "compra-en-grupo", campana: c.id, producto: c.titulo || l.titulo, partes: n, precioParte: c.precioParte, total: n * c.precioParte, deposito: Math.round(n * c.precioParte * DEPOSIT), contacto: ct, fecha: new Date().toISOString().slice(0, 10) });
+      return "";
+    });
+  const f = $("#actForm");
+  f._sum = f => { const n = +f.elements.partes.value; return `
+    <div class="meter-row"><span>${L("Unidades", "Units")}</span><b class="mono">${num(n * perShare)} ${esc(l.unidad || "")}</b></div>
+    <div class="meter-row"><span>${L("Total", "Total")}</span><b class="mono">${money(n * c.precioParte)}</b></div>
+    <div class="meter-row"><span>${L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`)}</span><b class="mono">${money(n * c.precioParte * DEPOSIT)}</b></div>
+    <span class="hint">${L("Si el grupo no se completa antes de la fecha límite, se devuelve el depósito entero.", "If the group doesn't fill before the deadline, the full deposit is returned.")}</span>`; };
+  updateActSummary(f);
+}
+
+function proposeGroup() {
+  const opts = published.filter(l => !l.ejemplo && l.tipo !== "demanda");
+  openAct(L("Proponer una compra en grupo", "Suggest a group buy"), L("Compra en grupo", "Group buy"), `
+    <label class="field"><span class="eyebrow">${L("Producto", "Product")}</span>
+      <select name="producto">${opts.map(l => `<option value="${esc(l.id)}">${esc(l.titulo)} · ${esc(l.contenedor || "")}</option>`).join("")}<option value="otro">${L("Otro (lo explico abajo)", "Other (explained below)")}</option></select></label>
+    <div class="form-grid">
+      <label class="field"><span class="eyebrow">${L("Dividir en", "Split into")}</span><select name="partes">${[2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} ${L("partes", "shares")}</option>`).join("")}</select></label>
+      <label class="field"><span class="eyebrow">${L("Partes que me quedo yo", "Shares I'll take")}</span><input type="number" name="mias" min="1" value="1" inputmode="numeric"></label>
+    </div>
+    <label class="field"><span class="eyebrow">${L("Comentario", "Comment")}</span><textarea name="nota" maxlength="500"></textarea></label>`, (f, ct) => {
+      const err = contactError(ct); if (err) return err;
+      const id = f.elements.producto.value, l = byId(id);
+      sendAdmin(L("Propuesta de compra en grupo", "Group buy suggestion"),
+        L(`Propongo comprar en grupo: ${l ? l.titulo : "otro producto"}.`, `I suggest a group buy: ${l ? l.titulo : "another product"}.`),
+        { tipo: "propuesta-grupo", producto: l ? { id: l.id, titulo: l.titulo } : "otro", partes: +f.elements.partes.value, partesMias: +f.elements.mias.value || 1, nota: f.elements.nota.value.trim(), contacto: ct, fecha: new Date().toISOString().slice(0, 10) });
+      return "";
+    });
+}
+
+function giveCampaign(id) {
+  const c = CAMPS.find(x => x.id === id); if (!c) return;
+  openAct(c.titulo, L("Aportar al contenedor comunitario", "Give to the community container"), `
+    <div class="field"><span class="eyebrow">${L("Tu aporte (USD)", "Your gift (USD)")}</span>
+      <div class="amounts">${[25, 50, 100, 250, 500].map(a => `<button type="button" class="chip" data-amt="${a}">${money(a)}</button>`).join("")}</div>
+      <input type="number" name="monto" min="5" step="1" inputmode="numeric" placeholder="${esc(L("Otra cantidad", "Other amount"))}"></div>
+    <label class="field"><span class="eyebrow">${L("Dedicatoria (opcional)", "Dedication (optional)")}</span><input type="text" name="dedicatoria" maxlength="140"></label>
+    <label class="check"><input type="checkbox" name="anonimo"> ${L("Anónimo", "Anonymous")}</label>
+    <p class="hint" style="margin:0">${L("Si la meta no se alcanza a tiempo, eliges: te devolvemos el aporte o pasa al siguiente contenedor.", "If the goal isn't reached in time, you choose: we refund you or it moves to the next container.")}</p>`, (f, ct) => {
+      const err = contactError(ct); if (err) return err;
+      const m = Math.round(+f.elements.monto.value || 0);
+      if (m < 5) return L("Elige una cantidad (mínimo 5 USD).", "Choose an amount (minimum 5 USD).");
+      sendAdmin(L("Quiero aportar a un contenedor comunitario", "I want to give to a community container"),
+        L(`Aporte de ${money(m)} para "${c.titulo}".`, `Gift of ${money(m)} for "${c.titulo}".`),
+        { tipo: "aporte-donacion", campana: c.id, monto: m, dedicatoria: f.elements.dedicatoria.value.trim(), anonimo: f.elements.anonimo.checked, contacto: ct, fecha: new Date().toISOString().slice(0, 10) });
+      return "";
+    });
+}
+$("#actForm").addEventListener("click", e => {
+  const a = e.target.closest("[data-amt]"); if (!a) return;
+  e.currentTarget.elements.monto.value = a.dataset.amt;
+  e.currentTarget.querySelectorAll("[data-amt]").forEach(b => b.setAttribute("aria-pressed", b === a));
+});
+
+function submitDonation(f) {
+  const sel = donSelection(), ct = readContact(f), checked = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
+  let err = !sel.length ? L("Elige al menos un producto.", "Choose at least one product.") : contactError(ct);
+  const canal = f.querySelector("input[name=canal]:checked").value;
+  if (!err && canal === "donante" && !f.elements.canalNombre.value.trim()) err = L("Indica la organización o persona que hará el reparto.", "Name the organisation or person who will distribute.");
+  $("#donErr").textContent = err; if (err) return;
+  const cost = sel.reduce((s, x) => s + donCost(x.l, x.frac), 0);
+  const payload = {
+    tipo: "donacion",
+    productos: sel.map(x => ({ id: x.l.id, producto: x.l.titulo, contenedores: x.frac, unidades: Math.round(x.l.unidades * x.frac), costo: Math.round(donCost(x.l, x.frac)) })),
+    costoMercancia: Math.round(cost), gestion: Math.round(cost * FEE), total: Math.round(cost * (1 + FEE)),
+    reparto: { provincias: f.elements.provAny.checked ? ["donde más falte"] : checked("prov"), destinatarios: checked("dest"), canal, organizacion: f.elements.canalNombre.value.trim(),
+      vision: f.elements.vision.value.trim(), fecha: f.elements.fecha.value || "lo antes posible", prueba: checked("prueba"), dedicatoria: f.elements.dedicatoria.value.trim() },
+    donante: { ...ct, anonimo: f.elements.anonimo.checked, eeuu: f.elements.usa.checked },
+    fecha: new Date().toISOString().slice(0, 10),
+  };
+  sendAdmin(L("Propuesta de donación de un contenedor para Cuba", "Proposal to donate a container to Cuba"),
+    L(`Donación de ${sel.map(x => x.l.titulo).join(", ")} por ${money(payload.total)} (incluye ${pct(FEE)} de gestión).`,
+      `Donation of ${sel.map(x => x.l.titulo).join(", ")} for ${money(payload.total)} (includes ${pct(FEE)} handling).`), payload);
+}
+
+/* Navegación entre secciones */
+const VIEWS = { mercado: "#vMercado", grupo: "#vGrupo", donar: "#vDonar" };
+function setView() {
+  const v = VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : "mercado";
+  for (const [k, sel] of Object.entries(VIEWS)) $(sel).hidden = k !== v;
+  document.querySelectorAll("#tabs a").forEach(a => a.dataset.view === v ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  $("#newBtn").hidden = v !== "mercado";
+}
+function renderViews() {
+  const tabs = { mercado: L("Mercado", "Marketplace"), grupo: L("Compra en grupo", "Group buy"), donar: L("Dona un contenedor", "Donate a container") };
+  document.querySelectorAll("#tabs a").forEach(a => { a.textContent = tabs[a.dataset.view]; });
+  renderGrupo(); renderDonar(); setView();
+}
+window.addEventListener("hashchange", () => { setView(); window.scrollTo(0, 0); });
+document.addEventListener("click", e => {
+  const j = e.target.closest("[data-join]"); if (j) return joinGroup(j.dataset.join);
+  const g = e.target.closest("[data-give]"); if (g) return giveCampaign(g.dataset.give);
+  if (e.target.closest("[data-propose]")) return proposeGroup();
+});
+$("#vDonar").addEventListener("change", e => {
+  const s = e.target.closest("[data-frac]");
+  if (s) { builder[s.dataset.frac] = +s.value; updateDonTotals(); }
+  if (e.target.name === "canal") e.currentTarget.querySelector("input[name=canalNombre]").hidden = e.target.value !== "donante";
+  if (e.target.name === "usa") $("#usaNote").hidden = !e.target.checked;
+  if (e.target.name === "provAny") e.currentTarget.querySelectorAll("input[name=prov]").forEach(i => { i.disabled = e.target.checked; });
+});
+$("#vDonar").addEventListener("submit", e => { e.preventDefault(); submitDonation(e.target); });
 
 /* ---------- Eventos ---------- */
 $("#q").addEventListener("input", e => { state.q = e.target.value; render(); });

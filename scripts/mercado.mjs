@@ -10,6 +10,11 @@
 //   MERCADO_PASSWORD='…' node scripts/mercado.mjs export > datos.json  # descifrar todo (no lo subas)
 //   MERCADO_PASSWORD='…' node scripts/mercado.mjs import datos.json    # cifrar un fichero completo
 //   NEW_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs rekey  # cambiar la contraseña
+//
+// Compras en grupo y donaciones (campañas):
+//   … campaign-add campana.json                  # crear o reemplazar campañas
+//   … campaign g-santa partesTomadas 3           # actualizar un dato (también participantes, recaudado, donantes, fechaLimite…)
+//   … campaign-remove g-santa
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -54,11 +59,12 @@ const readJson = f => JSON.parse(f === "-" ? readFileSync(0, "utf8") : readFileS
 const [cmd, a, b] = process.argv.slice(2);
 const password = need("MERCADO_PASSWORD");
 const data = await load(password);
-data.config ??= {}; data.listings ??= [];
+data.config ??= {}; data.listings ??= []; data.campanas ??= [];
 
 switch (cmd) {
   case "list":
     for (const l of data.listings) console.log(`${l.id}\t${l.ejemplo ? "[ejemplo] " : ""}${l.tipo}\t${l.contenedor}\t${l.precioContenedor || "a negociar"}\t${l.titulo}`);
+    for (const c of data.campanas) console.log(`campaña ${c.id}\t${c.tipo}\t${c.tipo === "compra" ? `${c.partesTomadas || 0}/${c.partes} partes, ${c.participantes || 0} compradores` : `${c.recaudado || 0}/${c.meta} USD, ${c.donantes || 0} donantes`}\thasta ${c.fechaLimite || "—"}\t${c.titulo}`);
     console.log("config:", JSON.stringify(data.config));
     break;
   case "add": {
@@ -78,11 +84,32 @@ switch (cmd) {
     if (data.listings.length === n) { console.error("No existe el anuncio", a); process.exit(1); }
     await save(data, password); break;
   }
+  case "campaign-add": {
+    if (!a) { console.error("Uso: campaign-add <campana.json | ->"); process.exit(1); }
+    for (const c of [].concat(readJson(a))) {
+      if (!c.id || !["compra", "donacion"].includes(c.tipo)) { console.error("Cada campaña necesita 'id' y 'tipo' (compra o donacion)."); process.exit(1); }
+      data.campanas = data.campanas.filter(x => x.id !== c.id); data.campanas.push(c); console.log("Campaña:", c.id, c.titulo);
+    }
+    await save(data, password); break;
+  }
+  case "campaign": {
+    const c = data.campanas.find(x => x.id === a);
+    const field = process.argv[4], value = process.argv[5];
+    if (!c || !field) { console.error("Uso: campaign <id> <campo> <valor>"); process.exit(1); }
+    c[field] = value !== undefined && value !== "" && !isNaN(+value) ? +value : value ?? "";
+    console.log(`${c.id}.${field} = ${JSON.stringify(c[field])}`);
+    await save(data, password); break;
+  }
+  case "campaign-remove": {
+    const n = data.campanas.length; data.campanas = data.campanas.filter(x => x.id !== a);
+    if (data.campanas.length === n) { console.error("No existe la campaña", a); process.exit(1); }
+    await save(data, password); break;
+  }
   case "config":
     if (!a) { console.error("Uso: config <clave> <valor>"); process.exit(1); }
     data.config[a] = b ?? ""; await save(data, password); break;
   case "export": console.log(JSON.stringify(data, null, 2)); break;
   case "import": await save(readJson(a), password); break;
   case "rekey": await save(data, need("NEW_PASSWORD")); break;
-  default: console.error("Comandos: list | add <fichero> | remove <id> | config <clave> <valor> | export | import <fichero> | rekey"); process.exit(1);
+  default: console.error("Comandos: list | add <fichero> | remove <id> | campaign-add <fichero> | campaign <id> <campo> <valor> | campaign-remove <id> | config <clave> <valor> | export | import <fichero> | rekey"); process.exit(1);
 }

@@ -70,3 +70,26 @@ git add mercado/data.enc.json && git commit -m "Actualizar anuncios" && git push
 mensaje con los datos del anuncio (en JSON) para tu WhatsApp o email. Tú lo revisas, lo guardas
 como `anuncio.json`, lo añades con `add` y subes el cambio. Hasta entonces el vendedor lo ve como
 "Pendiente" solo en su navegador. Los anuncios con `"ejemplo": true` son de muestra.
+
+### Compra en grupo y "Dona un contenedor"
+
+El mercado tiene tres pestañas: **Mercado**, **Compra en grupo** y **Dona un contenedor**.
+
+- **Compra en grupo:** un contenedor se divide en partes iguales a precio fijo. Todo o nada: el
+  pedido solo se hace si se llenan todas las partes antes de la fecha límite; la parte se reserva
+  con un depósito (`depositoGrupo`, 30%) que se devuelve entero si el grupo no se completa.
+- **Dona un contenedor:** el donante elige productos (los anuncios con `costoUnidad` y sin
+  `"donable": false`), ve el costo puesto en Cuba más nuestra gestión (`feeDonacion`, 10%) y
+  describe el reparto (provincias, destinatarios, a través de quién, prueba que quiere). También hay
+  contenedores comunitarios con meta en USD donde cualquiera aporta.
+
+Todas las solicitudes llegan a tu WhatsApp o email como mensaje con sus datos. Cuando confirmes un
+pago, actualiza el avance:
+
+```bash
+MERCADO_PASSWORD='…' node scripts/mercado.mjs campaign g-santa partesTomadas 3
+MERCADO_PASSWORD='…' node scripts/mercado.mjs campaign g-santa participantes 2
+MERCADO_PASSWORD='…' node scripts/mercado.mjs campaign d-arroz recaudado 1250
+MERCADO_PASSWORD='…' node scripts/mercado.mjs campaign d-arroz donantes 14
+MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
+```
