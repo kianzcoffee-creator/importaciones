@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mercado de Contenedores</title>
+<meta name="description" content="Compra y vende contenedores completos o por partes con destino a Cuba.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #eef1f4; --surface: #ffffff; --ink: #15212b; --muted: #5a6a77; --line: #d5dce2;
+  --accent: #c9531f; --accent-ink: #ffffff; --accent-soft: #f7e3d8;
+  --good: #2c7a4d; --warn: #a86a08; --bad: #b23a32; --info: #2f7fb5;
+  --c-alimentos: #b5642a; --c-bebidas: #2f7fb5; --c-carnicos: #7a8d99; --c-aseo: #3d8f7a;
+  --c-energia: #c9a227; --c-construccion: #8a6d55; --c-electrodomesticos: #5b6bb5; --c-otros: #6f7d88;
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e161c; --surface: #15202a; --ink: #e4eaef; --muted: #91a1ad; --line: #263540;
+  --accent: #ee8a4f; --accent-ink: #1a0f08; --accent-soft: #3a2519;
+  --good: #5fbf88; --warn: #e0a640; --bad: #e57068; --info: #6db3e0;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0e161c; --surface: #15202a; --ink: #e4eaef; --muted: #91a1ad; --line: #263540;
+  --accent: #ee8a4f; --accent-ink: #1a0f08; --accent-soft: #3a2519;
+  --good: #5fbf88; --warn: #e0a640; --bad: #e57068; --info: #6db3e0;
+  color-scheme: dark }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 24px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 24px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: inherit; }
+
+/* Cabecera */
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+.brand h1 { font-size: clamp(32px, 6vw, 54px); font-weight: 800; font-stretch: 80%; line-height: 1; text-transform: uppercase; }
+.brand p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 14px; padding: 10px 16px; border-radius: 4px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; text-decoration: none; min-height: 40px; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.06); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 6px 10px; min-height: 32px; font-size: 13px; }
+.btn:focus-visible, .chip:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.notice { background: var(--accent-soft); border-left: 3px solid var(--accent); padding: 10px 14px; font-size: 14px; }
+
+/* KPIs */
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.kpi { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; min-width: 0; }
+.kpi .v { font-family: var(--display); font-size: 26px; font-weight: 700; font-stretch: 85%; line-height: 1.1; }
+.kpi .s { color: var(--muted); font-size: 13px; }
+@media (max-width: 760px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Filtros */
+.filters { display: grid; gap: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: end; }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field.grow { flex: 1 1 260px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 13px var(--body); padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+input[type="search"], input[type="text"], input[type="number"], input[type="date"], input[type="tel"], input[type="email"], select, textarea {
+  font-size: 15px; padding: 9px 11px; border: 1px solid var(--line); background: var(--surface); border-radius: 4px; width: 100%; min-width: 0; }
+textarea { min-height: 90px; resize: vertical; }
+.count { color: var(--muted); font-size: 14px; }
+
+/* Tarjetas */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; grid-template-rows: auto 1fr; cursor: pointer; text-align: left; padding: 0; transition: border-color .15s, transform .15s; }
+.card:hover { border-color: var(--ink); transform: translateY(-1px); }
+.box { --c: var(--c-otros); position: relative; height: 92px; background:
+  repeating-linear-gradient(90deg, rgba(255,255,255,.16) 0 3px, transparent 3px 14px), var(--c); color: #fff; padding: 10px 12px; display: flex; flex-direction: column; justify-content: space-between; }
+.box::after { content: ""; position: absolute; right: 12px; top: 10px; bottom: 10px; width: 18px; border-left: 2px solid rgba(255,255,255,.45); border-right: 2px solid rgba(255,255,255,.45); }
+.box .ctype { font-family: var(--display); font-weight: 800; font-stretch: 80%; font-size: 26px; line-height: 1; text-shadow: 0 1px 1px rgba(0,0,0,.25); }
+.box .badges { display: flex; gap: 6px; flex-wrap: wrap; padding-right: 36px; }
+.tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 2px 7px; border-radius: 3px; background: rgba(0,0,0,.32); color: #fff; white-space: nowrap; }
+.tag.ex { background: #fff; color: #15212b; }
+.tag.want { background: var(--ink); color: var(--bg); }
+.tag.pend { background: var(--warn); color: #fff; }
+.card-body { padding: 14px 14px 16px; display: grid; gap: 8px; align-content: start; }
+.card-body h3 { font-size: 18px; font-weight: 700; font-stretch: 90%; line-height: 1.2; }
+.price { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.price b { font-family: var(--display); font-size: 24px; font-weight: 700; font-stretch: 85%; }
+.price span { color: var(--muted); font-size: 13px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 13px; }
+.facts div { min-width: 0; }
+.facts dt { color: var(--muted); font-size: 11.5px; }
+.facts dd { margin: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.seller { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+.verified { color: var(--good); font-weight: 600; white-space: nowrap; margin-left: auto; }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.st-en-origen { color: var(--muted); } .st-en-transito { color: var(--info); } .st-en-puerto { color: var(--warn); } .st-en-almacen { color: var(--good); }
+.empty { padding: 40px 16px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 6px; }
+
+/* Diálogos */
+dialog { border: 1px solid var(--line); border-top: 3px solid var(--ink); border-radius: 6px; padding: 0; background: var(--surface); color: var(--ink); width: min(720px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+dialog::backdrop { background: rgba(10, 16, 22, .55); }
+.dlg { display: grid; gap: 16px; padding: 20px; }
+.dlg-head { display: flex; justify-content: space-between; gap: 12px; align-items: start; }
+.dlg-head h2 { font-size: 26px; font-weight: 800; font-stretch: 85%; line-height: 1.1; }
+.x { border: 0; background: transparent; font-size: 26px; line-height: 1; cursor: pointer; padding: 4px 8px; color: var(--muted); }
+.spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.spec div { background: var(--surface); padding: 10px 12px; min-width: 0; }
+.spec dt { color: var(--muted); font-size: 12px; }
+.spec dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 560px) { .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.route { display: flex; align-items: center; gap: 10px; font-weight: 600; flex-wrap: wrap; }
+.route .line { flex: 1 1 40px; min-width: 40px; height: 2px; background: repeating-linear-gradient(90deg, var(--muted) 0 6px, transparent 6px 10px); }
+.contact { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.form-grid .full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .form-grid { grid-template-columns: 1fr; } }
+fieldset { border: 1px solid var(--line); border-radius: 4px; padding: 12px; margin: 0; display: grid; gap: 12px; }
+legend { padding: 0 6px; font-weight: 600; font-size: 13px; }
+.radio { display: flex; gap: 14px; flex-wrap: wrap; }
+.radio label, .check { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.hint { color: var(--muted); font-size: 12.5px; }
+.err { color: var(--bad); font-size: 13px; min-height: 1.2em; }
+pre.json { font-family: var(--mono); font-size: 12px; background: var(--bg); border: 1px solid var(--line); padding: 10px; overflow: auto; max-height: 220px; white-space: pre-wrap; word-break: break-word; margin: 0; }
+footer { color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="eyebrow" data-i18n="eyebrow">Mercado · destino Cuba</div>
+      <h1 data-i18n="title">Mercado de Contenedores</h1>
+      <p data-i18n="lead">Compra y vende contenedores completos o por partes. Cada anuncio se revisa antes de publicarse.</p>
+    </div>
+    <div class="actions">
+      <button class="btn ghost small" id="langBtn" type="button" aria-label="Cambiar idioma">EN</button>
+      <button class="btn primary" id="newBtn" type="button" data-i18n="publish">+ Publicar anuncio</button>
+    </div>
+  </header>
+
+  <div class="notice" id="exampleNotice" hidden data-i18n="exampleNotice">Los anuncios marcados EJEMPLO son de muestra para ver cómo funciona el mercado. No son ofertas reales.</div>
+
+  <section class="kpis" aria-label="Resumen">
+    <div class="kpi"><span class="eyebrow" data-i18n="kOffers">Ofertas</span><span class="v mono" id="kOffers">0</span><span class="s" data-i18n="kOffersS">contenedores a la venta</span></div>
+    <div class="kpi"><span class="eyebrow" data-i18n="kWanted">Demandas</span><span class="v mono" id="kWanted">0</span><span class="s" data-i18n="kWantedS">compradores buscando</span></div>
+    <div class="kpi"><span class="eyebrow" data-i18n="kPort">En puerto o almacén</span><span class="v mono" id="kPort">0</span><span class="s" data-i18n="kPortS">disponibles ya</span></div>
+    <div class="kpi"><span class="eyebrow" data-i18n="kValue">Valor ofertado</span><span class="v mono" id="kValue">$0</span><span class="s" data-i18n="kValueS">suma de precios por contenedor</span></div>
+  </section>
+
+  <section class="filters" aria-label="Filtros">
+    <div class="row">
+      <label class="field grow"><span class="eyebrow" data-i18n="search">Buscar</span>
+        <input type="search" id="q" data-i18n-ph="searchPh" placeholder="Producto, vendedor, puerto…"></label>
+      <label class="field"><span class="eyebrow" data-i18n="ctype">Contenedor</span>
+        <select id="fType"></select></label>
+      <label class="field"><span class="eyebrow" data-i18n="status">Estado</span>
+        <select id="fStatus"></select></label>
+      <label class="field"><span class="eyebrow" data-i18n="sort">Ordenar</span>
+        <select id="fSort"></select></label>
+    </div>
+    <div class="row">
+      <div class="chips" id="kindChips" role="group" aria-label="Tipo"></div>
+      <div class="chips" id="catChips" role="group" aria-label="Categoría"></div>
+    </div>
+    <div class="row"><label class="check"><input type="checkbox" id="fFrac"> <span data-i18n="onlyFrac">Solo los que se venden por partes</span></label></div>
+  </section>
+
+  <div class="count" id="count" aria-live="polite"></div>
+  <section class="grid" id="grid" aria-label="Anuncios"></section>
+
+  <footer>
+    <span data-i18n="footer1">Los precios los fija cada vendedor. Verifica documentación y mercancía antes de pagar.</span>
+    <a href="../" data-i18n="footer2">← Comparativa de importaciones</a>
+  </footer>
+</div>
+
+<!-- Ficha de anuncio -->
+<dialog id="detail" aria-labelledby="dTitle"><div class="dlg" id="detailBody"></div></dialog>
+
+<!-- Publicar anuncio -->
+<dialog id="newDlg" aria-labelledby="nTitle">
+  <form class="dlg" id="newForm" novalidate>
+    <div class="dlg-head">
+      <div><div class="eyebrow" data-i18n="newEyebrow">Nuevo anuncio</div><h2 id="nTitle" data-i18n="newTitle">Publicar un contenedor</h2></div>
+      <button class="x" type="button" data-close aria-label="Cerrar">×</button>
+    </div>
+    <div class="form-grid">
+      <fieldset class="full"><legend data-i18n="fKind">¿Qué quieres hacer?</legend>
+        <div class="radio">
+          <label><input type="radio" name="tipo" value="oferta" checked> <span data-i18n="kindOffer">Vender un contenedor</span></label>
+          <label><input type="radio" name="tipo" value="demanda"> <span data-i18n="kindWanted">Busco comprar</span></label>
+        </div>
+      </fieldset>
+      <label class="field full"><span class="eyebrow" data-i18n="fTitle">Producto *</span>
+        <input type="text" name="titulo" required maxlength="90" data-i18n-ph="fTitlePh" placeholder="Ej.: Aceite vegetal 900 ml"></label>
+      <label class="field"><span class="eyebrow" data-i18n="fCat">Categoría *</span><select name="categoria" required></select></label>
+      <label class="field"><span class="eyebrow" data-i18n="ctype">Contenedor</span><select name="contenedor" required></select></label>
+      <label class="field"><span class="eyebrow" data-i18n="fUnits">Unidades por contenedor *</span><input type="number" name="unidades" min="1" step="1" required inputmode="numeric"></label>
+      <label class="field"><span class="eyebrow" data-i18n="fUnit">Unidad</span><input type="text" name="unidad" maxlength="20" value="cajas"></label>
+      <label class="field full"><span class="eyebrow" data-i18n="fUnitDetail">Detalle de la unidad</span><input type="text" name="detalleUnidad" maxlength="60" data-i18n-ph="fUnitDetailPh" placeholder="Ej.: Caja de 12 botellas"></label>
+      <label class="field"><span class="eyebrow" data-i18n="fPrice">Precio por contenedor (USD)</span><input type="number" name="precioContenedor" min="0" step="1" inputmode="numeric"><span class="hint" data-i18n="fPriceHint">Déjalo vacío para "a negociar".</span></label>
+      <label class="field"><span class="eyebrow" data-i18n="fIncoterm">Condición de entrega</span><input type="text" name="incoterm" maxlength="40" placeholder="CIF Mariel"></label>
+      <label class="field"><span class="eyebrow" data-i18n="status">Estado</span><select name="estado"></select></label>
+      <label class="field"><span class="eyebrow" data-i18n="fEta">Llegada prevista</span><input type="date" name="llegada"></label>
+      <label class="field"><span class="eyebrow" data-i18n="fOrigin">Origen</span><input type="text" name="origen" maxlength="60" placeholder="Qingdao, China"></label>
+      <label class="field"><span class="eyebrow" data-i18n="fDest">Destino</span><input type="text" name="destino" maxlength="60"></label>
+      <div class="field full">
+        <label class="check"><input type="checkbox" name="fraccionable"> <span data-i18n="fFrac">Se vende también por partes</span></label>
+        <input type="text" name="parteMinima" maxlength="30" data-i18n-ph="fFracPh" placeholder="Parte mínima, ej.: 1/4 o 50 cajas" hidden>
+      </div>
+      <label class="field full"><span class="eyebrow" data-i18n="fDesc">Descripción</span><textarea name="descripcion" maxlength="600" data-i18n-ph="fDescPh" placeholder="Marca, caducidad, documentación, condiciones de pago…"></textarea></label>
+      <fieldset class="full"><legend data-i18n="fSeller">Tus datos de contacto</legend>
+        <div class="form-grid">
+          <label class="field"><span class="eyebrow" data-i18n="fName">Nombre o empresa *</span><input type="text" name="vNombre" required maxlength="60"></label>
+          <label class="field"><span class="eyebrow" data-i18n="fCity">Ciudad</span><input type="text" name="vCiudad" maxlength="40"></label>
+          <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="vWhatsapp" maxlength="20" placeholder="+53 5…" inputmode="tel"></label>
+          <label class="field"><span class="eyebrow">Email</span><input type="email" name="vEmail" maxlength="80"></label>
+        </div>
+        <span class="hint" data-i18n="fContactHint">Pon al menos un WhatsApp o un email para que te puedan escribir.</span>
+      </fieldset>
+    </div>
+    <p class="err" id="formErr" role="alert"></p>
+    <div class="actions" style="justify-content:flex-end">
+      <button class="btn" type="button" data-close data-i18n="cancel">Cancelar</button>
+      <button class="btn primary" type="submit" data-i18n="send">Enviar para revisión</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Confirmación de envío -->
+<dialog id="sentDlg" aria-labelledby="sTitle"><div class="dlg" id="sentBody"></div></dialog>
+
+<script src="config.js"></script>
+<script src="listings.js"></script>
+<script>
+(() => {
+"use strict";
+const CFG = Object.assign({ whatsappAdmin: "", emailAdmin: "", destinoPorDefecto: "Mariel, Cuba" }, window.MERCADO_CONFIG || {});
+const MINE_KEY = "mercado.misAnuncios", LANG_KEY = "mercado.lang";
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+
+/* ---------- Textos ---------- */
+const T = {
+  es: {
+    eyebrow: "Mercado · destino Cuba", title: "Mercado de Contenedores",
+    lead: "Compra y vende contenedores completos o por partes. Cada anuncio se revisa antes de publicarse.",
+    publish: "+ Publicar anuncio",
+    exampleNotice: "Los anuncios marcados EJEMPLO son de muestra para ver cómo funciona el mercado. No son ofertas reales.",
+    kOffers: "Ofertas", kOffersS: "contenedores a la venta", kWanted: "Demandas", kWantedS: "compradores buscando",
+    kPort: "En puerto o almacén", kPortS: "disponibles ya", kValue: "Valor ofertado", kValueS: "suma de precios por contenedor",
+    search: "Buscar", searchPh: "Producto, vendedor, puerto…", ctype: "Contenedor", status: "Estado", sort: "Ordenar",
+    onlyFrac: "Solo los que se venden por partes", all: "Todos", allF: "Todas",
+    kindAll: "Todo", kindOffer: "Vender un contenedor", kindWanted: "Busco comprar", chipOffer: "Se vende", chipWanted: "Se busca",
+    sNew: "Más recientes", sPriceUp: "Precio: menor a mayor", sPriceDown: "Precio: mayor a menor", sUnit: "Precio por unidad", sEta: "Llegada más próxima",
+    count: n => n === 1 ? "1 anuncio" : `${n} anuncios`, empty: "No hay anuncios con estos filtros.",
+    footer1: "Los precios los fija cada vendedor. Verifica documentación y mercancía antes de pagar.", footer2: "← Comparativa de importaciones",
+    st: { "en-origen": "En origen", "en-transito": "En tránsito", "en-puerto": "En puerto", "en-almacen": "En almacén" },
+    cat: { alimentos: "Alimentos", bebidas: "Bebidas", carnicos: "Cárnicos y congelados", aseo: "Aseo e higiene", energia: "Energía solar", construccion: "Construcción", electrodomesticos: "Electrodomésticos", otros: "Otros" },
+    ex: "Ejemplo", want: "Se busca", pend: "Pendiente", frac: "Por partes", verified: "✓ Verificado", negotiate: "A negociar",
+    perUnit: u => `por ${u}`, perCont: "por contenedor", units: "Unidades", eta: "Llegada", origin: "Origen", dest: "Destino",
+    incoterm: "Entrega", minPart: "Parte mínima", published: "Publicado", unitDetail: "Unidad", price: "Precio", unitPrice: "Precio por unidad",
+    contact: "Contactar", noContact: "Este anuncio no tiene contacto todavía.", contactExample: "Es un anuncio de ejemplo: no tiene contacto real.",
+    waMsg: t => `Hola, vi tu anuncio "${t}" en el Mercado de Contenedores y me interesa.`,
+    pendingNote: "Solo tú ves este anuncio en este navegador hasta que el administrador lo publique.", removeMine: "Quitar de mi lista",
+    newEyebrow: "Nuevo anuncio", newTitle: "Publicar un contenedor", fKind: "¿Qué quieres hacer?", fTitle: "Producto *", fTitlePh: "Ej.: Aceite vegetal 900 ml",
+    fCat: "Categoría *", fUnits: "Unidades por contenedor *", fUnit: "Unidad", fUnitDetail: "Detalle de la unidad", fUnitDetailPh: "Ej.: Caja de 12 botellas",
+    fPrice: "Precio por contenedor (USD)", fPriceHint: "Déjalo vacío para \"a negociar\".", fIncoterm: "Condición de entrega", fEta: "Llegada prevista",
+    fOrigin: "Origen", fDest: "Destino", fFrac: "Se vende también por partes", fFracPh: "Parte mínima, ej.: 1/4 o 50 cajas", fDesc: "Descripción",
+    fDescPh: "Marca, caducidad, documentación, condiciones de pago…", fSeller: "Tus datos de contacto", fName: "Nombre o empresa *", fCity: "Ciudad",
+    fContactHint: "Pon al menos un WhatsApp o un email para que te puedan escribir.", cancel: "Cancelar", send: "Enviar para revisión",
+    errReq: "Rellena producto, categoría, unidades y tu nombre.", errContact: "Pon un WhatsApp o un email de contacto.", errEmail: "El email no parece válido.", errWa: "El WhatsApp debe tener entre 8 y 15 dígitos.",
+    sentEyebrow: "Anuncio preparado", sentTitle: "Falta un paso: envíalo al administrador",
+    sentText: "El anuncio queda guardado en este navegador como pendiente. Para que salga en el mercado, envíalo al administrador:",
+    sendWa: "Enviar por WhatsApp", sendMail: "Enviar por email", copy: "Copiar datos", copied: "Copiado ✓",
+    noAdmin: "El administrador aún no ha configurado un WhatsApp o email de contacto. Copia los datos y envíaselos por tu cuenta.",
+    adminMsg: "Nuevo anuncio para el Mercado de Contenedores:", done: "Listo",
+  },
+  en: {
+    eyebrow: "Marketplace · shipping to Cuba", title: "Container Marketplace",
+    lead: "Buy and sell full or shared containers. Every listing is reviewed before it goes live.",
+    publish: "+ Post a listing",
+    exampleNotice: "Listings marked EXAMPLE are samples that show how the marketplace works. They are not real offers.",
+    kOffers: "Offers", kOffersS: "containers for sale", kWanted: "Wanted", kWantedS: "buyers looking",
+    kPort: "In port or warehouse", kPortS: "available now", kValue: "Value on offer", kValueS: "sum of container prices",
+    search: "Search", searchPh: "Product, seller, port…", ctype: "Container", status: "Status", sort: "Sort",
+    onlyFrac: "Only listings sold in parts", all: "All", allF: "All",
+    kindAll: "All", kindOffer: "Sell a container", kindWanted: "I want to buy", chipOffer: "For sale", chipWanted: "Wanted",
+    sNew: "Newest", sPriceUp: "Price: low to high", sPriceDown: "Price: high to low", sUnit: "Price per unit", sEta: "Soonest arrival",
+    count: n => n === 1 ? "1 listing" : `${n} listings`, empty: "No listings match these filters.",
+    footer1: "Each seller sets their own price. Check documents and goods before paying.", footer2: "← Import comparison",
+    st: { "en-origen": "At origin", "en-transito": "In transit", "en-puerto": "In port", "en-almacen": "In warehouse" },
+    cat: { alimentos: "Food", bebidas: "Drinks", carnicos: "Meat & frozen", aseo: "Toiletries", energia: "Solar energy", construccion: "Construction", electrodomesticos: "Appliances", otros: "Other" },
+    ex: "Example", want: "Wanted", pend: "Pending", frac: "In parts", verified: "✓ Verified", negotiate: "Negotiable",
+    perUnit: u => `per ${u}`, perCont: "per container", units: "Units", eta: "Arrival", origin: "Origin", dest: "Destination",
+    incoterm: "Delivery", minPart: "Minimum part", published: "Posted", unitDetail: "Unit", price: "Price", unitPrice: "Price per unit",
+    contact: "Contact", noContact: "This listing has no contact yet.", contactExample: "This is an example listing: it has no real contact.",
+    waMsg: t => `Hi, I saw your listing "${t}" on the Container Marketplace and I'm interested.`,
+    pendingNote: "Only you can see this listing, in this browser, until the admin publishes it.", removeMine: "Remove from my list",
+    newEyebrow: "New listing", newTitle: "Post a container", fKind: "What do you want to do?", fTitle: "Product *", fTitlePh: "E.g. Vegetable oil 900 ml",
+    fCat: "Category *", fUnits: "Units per container *", fUnit: "Unit", fUnitDetail: "Unit detail", fUnitDetailPh: "E.g. Box of 12 bottles",
+    fPrice: "Price per container (USD)", fPriceHint: "Leave empty for \"negotiable\".", fIncoterm: "Delivery terms", fEta: "Expected arrival",
+    fOrigin: "Origin", fDest: "Destination", fFrac: "Also sold in parts", fFracPh: "Minimum part, e.g. 1/4 or 50 boxes", fDesc: "Description",
+    fDescPh: "Brand, expiry, documents, payment terms…", fSeller: "Your contact details", fName: "Name or company *", fCity: "City",
+    fContactHint: "Add at least a WhatsApp number or an email so buyers can reach you.", cancel: "Cancel", send: "Send for review",
+    errReq: "Fill in product, category, units and your name.", errContact: "Add a WhatsApp number or an email.", errEmail: "That email doesn't look valid.", errWa: "WhatsApp must have 8 to 15 digits.",
+    sentEyebrow: "Listing ready", sentTitle: "One more step: send it to the admin",
+    sentText: "The listing is saved in this browser as pending. To get it on the marketplace, send it to the admin:",
+    sendWa: "Send via WhatsApp", sendMail: "Send via email", copy: "Copy details", copied: "Copied ✓",
+    noAdmin: "The admin hasn't set a WhatsApp number or email yet. Copy the details and send them yourself.",
+    adminMsg: "New listing for the Container Marketplace:", done: "Done",
+  },
+};
+const CONTAINERS = ["20'", "40'", "40' HC", "20' Reefer", "40' Reefer"];
+const STATUSES = ["en-origen", "en-transito", "en-puerto", "en-almacen"];
+const CATS = Object.keys(T.es.cat);
+let lang = store.get(LANG_KEY, (navigator.language || "es").toLowerCase().startsWith("es") ? "es" : "en");
+if (!T[lang]) lang = "es";
+const t = k => T[lang][k];
+
+/* ---------- Estado ---------- */
+const state = { q: "", type: "", status: "", sort: "new", kind: "", cat: "", frac: false };
+const published = (Array.isArray(window.MERCADO_LISTINGS) ? window.MERCADO_LISTINGS : []).filter(l => l && l.id && l.titulo);
+const publishedIds = new Set(published.map(l => l.id));
+let mine = store.get(MINE_KEY, []).filter(l => l && l.id && !publishedIds.has(l.id));
+const all = () => [...mine, ...published];
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const money = (n, d = 0) => "$" + Number(n).toLocaleString(lang === "es" ? "es-ES" : "en-US", { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: true });
+const num = n => Number(n).toLocaleString(lang === "es" ? "es-ES" : "en-US", { useGrouping: true });
+const unitPrice = l => l.precioContenedor > 0 && l.unidades > 0 ? l.precioContenedor / l.unidades : null;
+const fmtDate = d => { if (!d) return "—"; const x = new Date(d + "T12:00:00"); return isNaN(x) ? esc(d) : x.toLocaleDateString(lang === "es" ? "es-ES" : "en-US", { day: "numeric", month: "short", year: "numeric" }); };
+const digits = s => String(s || "").replace(/\D/g, "");
+const catColor = c => `var(--c-${CATS.includes(c) ? c : "otros"})`;
+const isMine = l => mine.some(m => m.id === l.id);
+
+/* ---------- Render ---------- */
+function applyI18n() {
+  document.documentElement.lang = lang;
+  document.title = t("title");
+  document.querySelectorAll("[data-i18n]").forEach(el => { const v = t(el.dataset.i18n); if (typeof v === "string") el.textContent = v; });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $("#langBtn").textContent = lang === "es" ? "EN" : "ES";
+  $("#langBtn").setAttribute("aria-label", lang === "es" ? "Switch to English" : "Cambiar a español");
+  const opts = (sel, list, allLabel, cur) => { sel.innerHTML = (allLabel ? `<option value="">${esc(allLabel)}</option>` : "") + list.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join(""); sel.value = cur; };
+  opts($("#fType"), CONTAINERS.map(c => [c, c]), t("all"), state.type);
+  opts($("#fStatus"), STATUSES.map(s => [s, t("st")[s]]), t("all"), state.status);
+  opts($("#fSort"), [["new", t("sNew")], ["priceUp", t("sPriceUp")], ["priceDown", t("sPriceDown")], ["unit", t("sUnit")], ["eta", t("sEta")]], null, state.sort);
+  const f = $("#newForm");
+  opts(f.categoria, CATS.map(c => [c, t("cat")[c]]), null, f.categoria.value || "alimentos");
+  opts(f.contenedor, CONTAINERS.map(c => [c, c]), null, f.contenedor.value || "40' HC");
+  opts(f.estado, STATUSES.map(s => [s, t("st")[s]]), null, f.estado.value || "en-origen");
+  render();
+}
+
+function chips() {
+  const kinds = [["", t("kindAll")], ["oferta", t("chipOffer")], ["demanda", t("chipWanted")]];
+  $("#kindChips").innerHTML = kinds.map(([v, l]) => `<button type="button" class="chip" data-kind="${v}" aria-pressed="${state.kind === v}">${esc(l)}</button>`).join("");
+  const used = CATS.filter(c => all().some(l => (CATS.includes(l.categoria) ? l.categoria : "otros") === c));
+  $("#catChips").innerHTML = [["", t("allF")], ...used.map(c => [c, t("cat")[c]])].map(([v, l]) => `<button type="button" class="chip" data-cat="${v}" aria-pressed="${state.cat === v}">${esc(l)}</button>`).join("");
+}
+
+function filtered() {
+  const q = state.q.trim().toLowerCase();
+  let list = all().filter(l =>
+    (!state.kind || l.tipo === state.kind) &&
+    (!state.cat || (CATS.includes(l.categoria) ? l.categoria : "otros") === state.cat) &&
+    (!state.type || l.contenedor === state.type) &&
+    (!state.status || l.estado === state.status) &&
+    (!state.frac || l.fraccionable) &&
+    (!q || [l.titulo, l.descripcion, l.origen, l.destino, l.vendedor?.nombre, l.vendedor?.ciudad, t("cat")[l.categoria]].join(" ").toLowerCase().includes(q)));
+  const price = l => l.precioContenedor > 0 ? l.precioContenedor : null;
+  const cmpNull = (a, b, dir) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : (a - b) * dir;
+  const sorters = {
+    new: (a, b) => (isMine(b) - isMine(a)) || String(b.publicado || "").localeCompare(String(a.publicado || "")),
+    priceUp: (a, b) => cmpNull(price(a), price(b), 1),
+    priceDown: (a, b) => cmpNull(price(a), price(b), -1),
+    unit: (a, b) => cmpNull(unitPrice(a), unitPrice(b), 1),
+    eta: (a, b) => String(a.llegada || "9999").localeCompare(String(b.llegada || "9999")),
+  };
+  return list.sort(sorters[state.sort] || sorters.new);
+}
+
+function badges(l) {
+  const b = [];
+  if (isMine(l)) b.push(`<span class="tag pend">${esc(t("pend"))}</span>`);
+  if (l.ejemplo) b.push(`<span class="tag ex">${esc(t("ex"))}</span>`);
+  if (l.tipo === "demanda") b.push(`<span class="tag want">${esc(t("want"))}</span>`);
+  if (l.fraccionable) b.push(`<span class="tag">${esc(t("frac"))}</span>`);
+  return b.join("");
+}
+function statusHtml(s) { return `<span class="status st-${esc(s)}"><i></i>${esc(t("st")[s] || s || "—")}</span>`; }
+function priceHtml(l) {
+  const up = unitPrice(l);
+  if (!(l.precioContenedor > 0)) return `<div class="price"><b>${esc(t("negotiate"))}</b></div>`;
+  return `<div class="price"><b>${money(l.precioContenedor)}</b><span>${esc(t("perCont"))}${up ? ` · ${money(up, 2)} ${esc(t("perUnit")(singular(l.unidad)))}` : ""}</span></div>`;
+}
+function singular(u) { u = String(u || "unidad"); return u.endsWith("es") && u.length > 4 && !/[aeiou]es$/.test(u) ? u.slice(0, -2) : u.endsWith("s") ? u.slice(0, -1) : u; }
+
+function render() {
+  const list = filtered();
+  $("#count").textContent = t("count")(list.length);
+  $("#grid").innerHTML = list.length ? list.map(l => `
+    <button type="button" class="card" data-id="${esc(l.id)}" aria-label="${esc(l.titulo)}">
+      <div class="box" style="--c:${catColor(l.categoria)}">
+        <div class="badges">${badges(l)}</div>
+        <div class="ctype">${esc(l.contenedor || "—")}</div>
+      </div>
+      <div class="card-body">
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span class="eyebrow">${esc(t("cat")[l.categoria] || t("cat").otros)}</span>${statusHtml(l.estado)}</div>
+        <h3>${esc(l.titulo)}</h3>
+        ${priceHtml(l)}
+        <dl class="facts" style="margin:0">
+          <div><dt>${esc(t("units"))}</dt><dd class="mono">${l.unidades ? num(l.unidades) : "—"} ${esc(l.unidad || "")}</dd></div>
+          <div><dt>${esc(t("eta"))}</dt><dd>${fmtDate(l.llegada)}</dd></div>
+          <div><dt>${esc(t("origin"))}</dt><dd title="${esc(l.origen)}">${esc(l.origen || "—")}</dd></div>
+          <div><dt>${esc(t("dest"))}</dt><dd title="${esc(l.destino)}">${esc(l.destino || "—")}</dd></div>
+        </dl>
+        <div class="seller">${esc(l.vendedor?.nombre || "—")}${l.vendedor?.ciudad ? " · " + esc(l.vendedor.ciudad) : ""}${l.vendedor?.verificado ? ` <span class="verified">${esc(t("verified"))}</span>` : ""}</div>
+      </div>
+    </button>`).join("") : `<div class="empty" style="grid-column:1/-1">${esc(t("empty"))}</div>`;
+
+  const items = all(), offers = items.filter(l => l.tipo !== "demanda");
+  $("#kOffers").textContent = num(offers.length);
+  $("#kWanted").textContent = num(items.length - offers.length);
+  $("#kPort").textContent = num(offers.filter(l => l.estado === "en-puerto" || l.estado === "en-almacen").length);
+  $("#kValue").textContent = money(offers.reduce((s, l) => s + (l.precioContenedor > 0 ? l.precioContenedor : 0), 0));
+  $("#exampleNotice").hidden = !items.some(l => l.ejemplo);
+  chips();
+}
+
+/* ---------- Ficha ---------- */
+function openDetail(id) {
+  const l = all().find(x => x.id === id); if (!l) return;
+  const v = l.vendedor || {}, wa = digits(v.whatsapp), up = unitPrice(l);
+  const contact = l.ejemplo ? `<p class="hint">${esc(t("contactExample"))}</p>`
+    : (wa || v.email) ? `<div class="contact">
+        ${wa ? `<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(t("waMsg")(l.titulo))}">WhatsApp</a>` : ""}
+        ${v.email ? `<a class="btn" href="mailto:${esc(encodeURIComponent(v.email).replace(/%40/g, "@"))}?subject=${encodeURIComponent(l.titulo)}&body=${encodeURIComponent(t("waMsg")(l.titulo))}">Email</a>` : ""}
+      </div>` : `<p class="hint">${esc(t("noContact"))}</p>`;
+  const cell = (k, val) => `<div><dt>${esc(k)}</dt><dd>${val}</dd></div>`;
+  $("#detailBody").innerHTML = `
+    <div class="dlg-head">
+      <div><div class="eyebrow">${esc(t("cat")[l.categoria] || t("cat").otros)} · ${esc(l.contenedor || "")}</div><h2 id="dTitle">${esc(l.titulo)}</h2></div>
+      <button class="x" type="button" data-close aria-label="×">×</button>
+    </div>
+    <div class="box" style="--c:${catColor(l.categoria)};height:64px;border-radius:4px"><div class="badges">${badges(l)}</div><div class="ctype" style="font-size:20px">${esc(l.contenedor || "")}</div></div>
+    ${priceHtml(l)}
+    <div class="route"><span>${esc(l.origen || "—")}</span><span class="line" aria-hidden="true"></span>${statusHtml(l.estado)}<span class="line" aria-hidden="true"></span><span>${esc(l.destino || "—")}</span></div>
+    <dl class="spec" style="margin:0">
+      ${cell(t("units"), `<span class="mono">${l.unidades ? num(l.unidades) : "—"}</span> ${esc(l.unidad || "")}`)}
+      ${cell(t("unitDetail"), esc(l.detalleUnidad || "—"))}
+      ${cell(t("unitPrice"), up ? `<span class="mono">${money(up, 2)}</span>` : "—")}
+      ${cell(t("eta"), fmtDate(l.llegada))}
+      ${cell(t("incoterm"), esc(l.incoterm || "—"))}
+      ${cell(t("minPart"), l.fraccionable ? esc(l.parteMinima || t("frac")) : "—")}
+    </dl>
+    ${l.descripcion ? `<p style="margin:0;white-space:pre-line">${esc(l.descripcion)}</p>` : ""}
+    <div class="seller" style="font-size:14px">${esc(v.nombre || "—")}${v.ciudad ? " · " + esc(v.ciudad) : ""}${v.verificado ? ` <span class="verified">${esc(t("verified"))}</span>` : ""}<span style="margin-left:auto">${esc(t("published"))}: ${fmtDate(l.publicado)}</span></div>
+    <div><div class="eyebrow" style="margin-bottom:8px">${esc(t("contact"))}</div>${contact}</div>
+    ${isMine(l) ? `<p class="notice" style="margin:0">${esc(t("pendingNote"))}</p>
+      <div class="actions"><button class="btn small" type="button" data-resend="${esc(l.id)}">${esc(lang === "es" ? "Volver a enviar" : "Send again")}</button>
+      <button class="btn small ghost" type="button" data-remove="${esc(l.id)}">${esc(t("removeMine"))}</button></div>` : ""}`;
+  $("#detail").showModal();
+}
+
+/* ---------- Publicar ---------- */
+function readForm(f) {
+  const s = n => (f[n].value || "").trim();
+  return {
+    id: "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    tipo: f.querySelector("input[name=tipo]:checked").value,
+    titulo: s("titulo"), categoria: s("categoria"), contenedor: s("contenedor"),
+    unidades: Math.round(Number(f.unidades.value) || 0), unidad: s("unidad") || "cajas", detalleUnidad: s("detalleUnidad"),
+    precioContenedor: Math.max(0, Math.round(Number(f.precioContenedor.value) || 0)), moneda: "USD",
+    estado: s("estado"), origen: s("origen"), destino: s("destino") || CFG.destinoPorDefecto, llegada: s("llegada"),
+    incoterm: s("incoterm"), fraccionable: f.fraccionable.checked, parteMinima: f.fraccionable.checked ? s("parteMinima") : "",
+    vendedor: { nombre: s("vNombre"), ciudad: s("vCiudad"), verificado: false, whatsapp: s("vWhatsapp"), email: s("vEmail") },
+    descripcion: s("descripcion"), publicado: new Date().toISOString().slice(0, 10),
+  };
+}
+function validate(l) {
+  if (!l.titulo || !l.categoria || !(l.unidades > 0) || !l.vendedor.nombre) return t("errReq");
+  if (!l.vendedor.whatsapp && !l.vendedor.email) return t("errContact");
+  if (l.vendedor.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(l.vendedor.email)) return t("errEmail");
+  if (l.vendedor.whatsapp) { const d = digits(l.vendedor.whatsapp).length; if (d < 8 || d > 15) return t("errWa"); }
+  return "";
+}
+function listingJson(l) { return JSON.stringify(l, null, 2); }
+function showSent(l) {
+  const json = listingJson(l), msg = `${t("adminMsg")}\n\n${l.titulo} · ${l.contenedor}\n\n${json}`;
+  const wa = digits(CFG.whatsappAdmin), mail = String(CFG.emailAdmin || "").trim();
+  $("#sentBody").innerHTML = `
+    <div class="dlg-head"><div><div class="eyebrow">${esc(t("sentEyebrow"))}</div><h2 id="sTitle">${esc(t("sentTitle"))}</h2></div>
+      <button class="x" type="button" data-close aria-label="×">×</button></div>
+    <p style="margin:0">${esc(t("sentText"))}</p>
+    ${!wa && !mail ? `<p class="notice" style="margin:0">${esc(t("noAdmin"))}</p>` : ""}
+    <div class="contact">
+      ${wa ? `<a class="btn primary" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(msg)}">${esc(t("sendWa"))}</a>` : ""}
+      ${mail ? `<a class="btn ${wa ? "" : "primary"}" href="mailto:${esc(mail)}?subject=${encodeURIComponent(t("adminMsg") + " " + l.titulo)}&body=${encodeURIComponent(msg)}">${esc(t("sendMail"))}</a>` : ""}
+      <button class="btn" type="button" id="copyBtn">${esc(t("copy"))}</button>
+    </div>
+    <pre class="json">${esc(json)}</pre>
+    <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-close>${esc(t("done"))}</button></div>`;
+  $("#copyBtn").onclick = async e => {
+    try { await navigator.clipboard.writeText(json); }
+    catch { const r = document.createRange(); r.selectNodeContents($("#sentBody pre")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); }
+    e.target.textContent = t("copied");
+  };
+  $("#sentDlg").showModal();
+}
+
+/* ---------- Eventos ---------- */
+$("#q").addEventListener("input", e => { state.q = e.target.value; render(); });
+$("#fType").addEventListener("change", e => { state.type = e.target.value; render(); });
+$("#fStatus").addEventListener("change", e => { state.status = e.target.value; render(); });
+$("#fSort").addEventListener("change", e => { state.sort = e.target.value; render(); });
+$("#fFrac").addEventListener("change", e => { state.frac = e.target.checked; render(); });
+document.querySelector(".filters").addEventListener("click", e => {
+  const k = e.target.closest("[data-kind]"), c = e.target.closest("[data-cat]");
+  if (k) { state.kind = k.dataset.kind; render(); }
+  if (c) { state.cat = c.dataset.cat; render(); }
+});
+$("#grid").addEventListener("click", e => { const c = e.target.closest(".card"); if (c) openDetail(c.dataset.id); });
+$("#langBtn").addEventListener("click", () => { lang = lang === "es" ? "en" : "es"; store.set(LANG_KEY, lang); applyI18n(); });
+
+const newForm = $("#newForm");
+$("#newBtn").addEventListener("click", () => { $("#formErr").textContent = ""; if (!newForm.destino.value) newForm.destino.value = CFG.destinoPorDefecto; $("#newDlg").showModal(); newForm.titulo.focus(); });
+newForm.fraccionable.addEventListener("change", e => { newForm.parteMinima.hidden = !e.target.checked; });
+newForm.addEventListener("submit", e => {
+  e.preventDefault();
+  const l = readForm(newForm), err = validate(l);
+  $("#formErr").textContent = err;
+  if (err) return;
+  mine = [l, ...mine]; store.set(MINE_KEY, mine);
+  newForm.reset(); newForm.parteMinima.hidden = true; applyI18n();
+  $("#newDlg").close();
+  showSent(l);
+});
+
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-close]")) { e.target.closest("dialog")?.close(); return; }
+  const rm = e.target.closest("[data-remove]");
+  if (rm) { mine = mine.filter(m => m.id !== rm.dataset.remove); store.set(MINE_KEY, mine); $("#detail").close(); render(); return; }
+  const rs = e.target.closest("[data-resend]");
+  if (rs) { const l = mine.find(m => m.id === rs.dataset.resend); $("#detail").close(); if (l) showSent(l); }
+});
+// Cerrar al pulsar fuera del diálogo
+document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
+
+applyI18n();
+})();
+</script>
+</body>
+</html>

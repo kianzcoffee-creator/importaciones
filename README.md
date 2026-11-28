@@ -44,3 +44,19 @@ python3 scripts/build_data.py product-research.xlsx top-10-private-label.xlsx
 IMPORT_PASSWORD='tu-contraseña' node scripts/encrypt_data.mjs
 git add data.enc.json && git commit -m "Actualizar datos" && git push
 ```
+
+## Mercado de Contenedores (`mercado/`)
+
+Segunda web, pública y sin contraseña: un mercado donde tú y otras personas anuncian
+contenedores a la venta (completos o por partes) o publican lo que buscan comprar.
+Se publica en `https://kianzcoffee-creator.github.io/importaciones/mercado/` cuando el cambio llega a `main`.
+
+- `mercado/index.html`: la web (español/inglés, buscador, filtros por categoría, contenedor y estado, ficha con contacto por WhatsApp o email).
+- `mercado/listings.js`: los anuncios publicados. Los marcados `"ejemplo": true` son de muestra; bórralos cuando haya anuncios reales.
+- `mercado/config.js`: tu WhatsApp y/o email de administrador.
+
+**Cómo entra un anuncio nuevo:** el vendedor rellena "Publicar anuncio"; la web le prepara un
+mensaje con los datos del anuncio (en JSON) y lo envía a tu WhatsApp o email de `config.js`.
+Tú lo revisas, pegas ese bloque JSON en la lista de `mercado/listings.js` y subes el cambio: a
+los pocos minutos aparece en la web. Hasta entonces el vendedor lo ve como "Pendiente" solo en su navegador.
+Para quitar un anuncio, borra su bloque de `listings.js`.
