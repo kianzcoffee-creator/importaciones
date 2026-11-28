@@ -30,5 +30,17 @@ El script solo copia los datos de entrada y quita emails y teléfonos. Los cálc
 
 Abre `index.html` en el navegador (con `data.js` al lado).
 
-> `data.js` no se sube al repositorio (está en `.gitignore`) porque contiene cotizaciones y datos
-> de proveedores y el repo es público. Genéralo en local con el script.
+## Acceso con contraseña (GitHub Pages)
+
+La web pública muestra primero una pantalla de contraseña. Los datos van **cifrados** en
+`data.enc.json` (AES-256-GCM, clave derivada de la contraseña con PBKDF2-SHA256, 600.000
+iteraciones) y solo se descifran en el navegador al escribir la contraseña. `data.js` (sin cifrar)
+no se sube nunca: está en `.gitignore`.
+
+Para actualizar los datos o cambiar la contraseña:
+
+```bash
+python3 scripts/build_data.py product-research.xlsx top-10-private-label.xlsx
+IMPORT_PASSWORD='tu-contraseña' node scripts/encrypt_data.mjs
+git add data.enc.json && git commit -m "Actualizar datos" && git push
+```
