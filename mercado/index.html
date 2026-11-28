@@ -464,9 +464,10 @@ function statusHtml(s) { return `<span class="status st-${esc(s)}"><i></i>${esc(
 function priceHtml(l) {
   const up = unitPrice(l);
   if (!(l.precioContenedor > 0)) return `<div class="price"><b>${esc(t("negotiate"))}</b></div>`;
-  return `<div class="price"><b>${money(l.precioContenedor)}</b><span>${esc(t("perCont"))}${up ? ` · ${money(up, 2)} ${esc(t("perUnit")(singular(l.unidad)))}` : ""}</span></div>`;
+  return `<div class="price"><b>${money(l.precioContenedor)}</b><span>${esc(t("perCont"))}${up ? ` · ${unitMoney(up)} ${esc(t("perUnit")(singular(l.unidad)))}` : ""}</span></div>`;
 }
-function singular(u) { u = String(u || "unidad"); return u.endsWith("es") && u.length > 4 && !/[aeiou]es$/.test(u) ? u.slice(0, -2) : u.endsWith("s") ? u.slice(0, -1) : u; }
+function singular(u) { u = String(u || "unidad"); return /[ln]es$/.test(u) ? u.slice(0, -2) : u.endsWith("s") ? u.slice(0, -1) : u; }
+const unitMoney = v => money(v, v < 0.1 ? 4 : 2);
 
 function render() {
   const list = filtered();
@@ -521,7 +522,7 @@ function openDetail(id) {
     <dl class="spec" style="margin:0">
       ${cell(t("units"), `<span class="mono">${l.unidades ? num(l.unidades) : "—"}</span> ${esc(l.unidad || "")}`)}
       ${cell(t("unitDetail"), esc(l.detalleUnidad || "—"))}
-      ${cell(t("unitPrice"), up ? `<span class="mono">${money(up, 2)}</span>` : "—")}
+      ${cell(t("unitPrice"), up ? `<span class="mono">${unitMoney(up)}</span>` : "—")}
       ${cell(t("eta"), fmtDate(l.llegada))}
       ${cell(t("incoterm"), esc(l.incoterm || "—"))}
       ${cell(t("minPart"), l.fraccionable ? esc(l.parteMinima || t("frac")) : "—")}
