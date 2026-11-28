@@ -3,7 +3,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: manifiesto de carga — cabecera con resumen, ranking de contenedores a escala, tabla + ficha de detalle */
+/* Layout: manifiesto de carga — resumen, ranking por contenedor a escala, tabla + ficha, cotizaciones, ofertas vistas y rutas */
 :root {
   --bg: #eef1f4;
   --surface: #ffffff;
@@ -16,121 +16,140 @@
   --good: #2c7a4d;
   --warn: #a86a08;
   --bad: #b23a32;
+  --reefer: #2f7fb5;
   --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
   --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #0e161c; --surface: #15202a; --ink: #e4eaef; --muted: #91a1ad; --line: #263540;
-  --accent: #ee8a4f; --accent-soft: #3a2519; --cost: #4a5d6c; --good: #5fbf88; --warn: #e0a640; --bad: #e57068;
+  --accent: #ee8a4f; --accent-soft: #3a2519; --cost: #4a5d6c; --good: #5fbf88; --warn: #e0a640; --bad: #e57068; --reefer: #6db3e0;
   color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #0e161c; --surface: #15202a; --ink: #e4eaef; --muted: #91a1ad; --line: #263540;
-  --accent: #ee8a4f; --accent-soft: #3a2519; --cost: #4a5d6c; --good: #5fbf88; --warn: #e0a640; --bad: #e57068;
+  --accent: #ee8a4f; --accent-soft: #3a2519; --cost: #4a5d6c; --good: #5fbf88; --warn: #e0a640; --bad: #e57068; --reefer: #6db3e0;
   color-scheme: dark }
 
 * { box-sizing: border-box; }
 body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5; }
-.wrap { max-width: 1240px; margin: 0 auto; padding-block: 28px 56px;
+.wrap { max-width: 1280px; margin: 0 auto; padding-block: 28px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   display: grid; gap: 28px; }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
-.num, td.n, .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.mono, td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .eyebrow { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.09em; color: var(--muted); font-weight: 600; }
 
-/* Cabecera */
 header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 2px solid var(--ink); padding-bottom: 18px; }
+.brand { min-width: 0; }
 .brand h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 800; font-stretch: 80%; line-height: 1; text-transform: uppercase; }
-.brand p { margin: 8px 0 0; color: var(--muted); max-width: 60ch; }
-.mock { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 12px; padding: 6px 10px; border: 1.5px dashed var(--accent); color: var(--accent); border-radius: 3px; white-space: nowrap; }
-.meta { display: grid; gap: 6px; justify-items: end; text-align: right; }
-.meta .mono { font-size: 12px; color: var(--muted); }
+.brand p { margin: 8px 0 0; color: var(--muted); max-width: 64ch; }
+.meta { display: grid; gap: 4px; justify-items: end; text-align: right; font-size: 12.5px; color: var(--muted); }
+.meta .src { font-family: var(--mono); font-size: 12px; padding: 5px 9px; border: 1.5px solid var(--good); color: var(--good); border-radius: 3px; }
+@media (max-width: 700px) { .meta { justify-items: start; text-align: left; } }
 
-/* KPIs */
 .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.kpi { background: var(--surface); padding: 16px 18px; display: grid; gap: 4px; align-content: start; }
+.kpi { background: var(--surface); padding: 16px 18px; display: grid; gap: 4px; align-content: start; min-width: 0; }
 .kpi .v { font-family: var(--display); font-size: 28px; font-weight: 700; font-stretch: 85%; line-height: 1.1; }
 .kpi .s { color: var(--muted); font-size: 13px; }
 @media (max-width: 820px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
-/* Filtros */
 .filters { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: end; }
 .field { display: grid; gap: 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font: 500 13px var(--body); padding: 6px 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; cursor: pointer; }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-select, input[type="number"] { font: 500 14px var(--body); padding: 7px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px; }
+select, input[type="number"], input[type="search"] { font: 500 14px var(--body); padding: 7px 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 4px; max-width: 100%; }
 button:focus-visible, select:focus-visible, input:focus-visible, tr:focus-visible, .bar-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn { font: 600 13px var(--body); padding: 7px 14px; border: 1px solid var(--ink); background: transparent; color: var(--ink); border-radius: 4px; cursor: pointer; }
 
-/* Ranking */
 .panel { background: var(--surface); border: 1px solid var(--line); padding: 20px; min-width: 0; }
-.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 16px; }
+.panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 14px; }
 .panel-head h2 { font-size: 22px; font-weight: 700; font-stretch: 85%; }
-.legend { display: flex; gap: 16px; font-size: 12.5px; color: var(--muted); }
+.panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; max-width: 72ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 12.5px; color: var(--muted); }
 .legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -2px; margin-right: 6px; border-radius: 2px; }
+
 .bars { display: grid; gap: 4px; }
-.bar-row { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 96px; gap: 14px; align-items: center; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.bar-row { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) 100px; gap: 14px; align-items: center; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
 .bar-row:hover { background: var(--bg); }
 .bar-row.sel { background: var(--accent-soft); }
 .bar-name { min-width: 0; }
 .bar-name b { display: block; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bar-name span { font-size: 12px; color: var(--muted); }
+.bar-name span { font-size: 12px; color: var(--muted); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .track { height: 18px; display: flex; min-width: 0; }
 .track .c { background: var(--cost); }
 .track .p { background: var(--good); }
 .track .p.neg { background: var(--bad); }
 .bar-val { text-align: right; font-family: var(--mono); font-weight: 500; font-size: 14px; }
-.axis { display: grid; grid-template-columns: minmax(150px, 230px) minmax(0, 1fr) 96px; gap: 14px; padding: 4px 8px 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
+.axis { display: grid; grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) 100px; gap: 14px; padding: 4px 8px 0; font-family: var(--mono); font-size: 11px; color: var(--muted); }
 .axis .ticks { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 4px; }
 @media (max-width: 620px) {
-  .bar-row, .axis { grid-template-columns: minmax(0, 1fr) 84px; }
+  .bar-row, .axis { grid-template-columns: minmax(0, 1fr) 90px; }
   .bar-row .track { grid-column: 1 / -1; grid-row: 2; }
   .axis > span:first-child, .axis > span:last-child { display: none; }
   .axis .ticks { grid-column: 1 / -1; }
 }
 
-/* Tabla + detalle */
-.split { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
-@media (max-width: 1040px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; }
+@media (max-width: 1080px) { .split { grid-template-columns: minmax(0, 1fr); } }
 .table-scroll { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 860px; }
-th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+#mainTable { min-width: 940px; }
+#quoteTable { min-width: 1080px; }
+#postTable { min-width: 760px; }
+th { text-align: left; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); font-weight: 600; padding: 8px 10px; border-bottom: 1.5px solid var(--ink); white-space: nowrap; vertical-align: bottom; }
 th button { all: unset; cursor: pointer; }
 th button:focus-visible { outline: 2px solid var(--accent); }
 th.n, td.n { text-align: right; }
 th .arrow { color: var(--accent); }
 td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-tbody tr { cursor: pointer; }
-tbody tr:hover td { background: var(--bg); }
-tbody tr.sel td { background: var(--accent-soft); }
-td .sub { display: block; color: var(--muted); font-size: 12px; }
-.cont { font-family: var(--mono); font-size: 12px; padding: 2px 6px; border: 1px solid var(--line); border-radius: 3px; white-space: nowrap; }
-.cont.rf { border-color: #3d8fc4; color: #3d8fc4; }
-.risk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; }
-.risk::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.risk.bajo { color: var(--good); } .risk.medio { color: var(--warn); } .risk.alto { color: var(--bad); }
+#mainTable tbody tr { cursor: pointer; }
+#mainTable tbody tr:hover td { background: var(--bg); }
+#mainTable tbody tr.sel td { background: var(--accent-soft); }
+td .sub { display: block; color: var(--muted); font-size: 12px; font-family: var(--body); }
+td .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; max-width: 46ch; }
+.conf { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; white-space: nowrap; text-transform: capitalize; }
+.conf::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.conf.alta { color: var(--good); } .conf.media { color: var(--warn); } .conf.baja { color: var(--bad); }
 .pos { color: var(--good); } .neg { color: var(--bad); }
+.pill { font-family: var(--mono); font-size: 11.5px; padding: 2px 7px; border-radius: 3px; background: var(--bg); color: var(--muted); white-space: nowrap; }
+.pill.ok { color: var(--good); } .pill.meta { color: var(--warn); }
 
-.detail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 16px; }
-@media (max-width: 1040px) { .detail { position: static; } }
-.detail h3 { font-size: 26px; font-weight: 700; font-stretch: 85%; line-height: 1.1; }
-.detail .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.detail { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: grid; gap: 16px; max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 1080px) { .detail { position: static; max-height: none; } }
+.detail h3 { font-size: 24px; font-weight: 700; font-stretch: 85%; line-height: 1.15; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tag { font-family: var(--mono); font-size: 11.5px; padding: 2px 7px; background: var(--bg); border-radius: 3px; color: var(--muted); }
-.ledger { display: grid; gap: 0; font-size: 14px; }
+.ladder { display: grid; gap: 5px; }
+.rung { display: grid; grid-template-columns: 128px minmax(0, 1fr) 70px; gap: 8px; align-items: center; font-size: 12.5px; }
+.rung .lbl { color: var(--muted); }
+.rung .bar { height: 10px; background: var(--cost); border-radius: 1px; }
+.rung.you .lbl { color: var(--accent); font-weight: 600; }
+.rung.you .bar { background: var(--accent); }
+.rung.sell .lbl { color: var(--good); font-weight: 600; }
+.rung.sell .bar { background: var(--good); }
+.rung .v { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.ledger { display: grid; font-size: 14px; }
 .ledger div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px dotted var(--line); }
-.ledger div span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.ledger div span:last-child { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
 .ledger .total { border-bottom: none; border-top: 1.5px solid var(--ink); font-weight: 600; padding-top: 8px; }
 .ledger .result { border-bottom: none; font-weight: 600; font-size: 16px; }
-.unit { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; background: var(--line); border: 1px solid var(--line); }
-.unit > div { background: var(--surface); padding: 10px; display: grid; gap: 2px; }
-.unit b { font-family: var(--mono); font-size: 16px; font-weight: 500; }
-.unit span { font-size: 11.5px; color: var(--muted); }
-.spark svg { width: 100%; height: auto; display: block; }
+.facts { display: grid; gap: 10px; font-size: 13.5px; }
+.facts div { display: grid; gap: 2px; }
+.facts p { margin: 0; }
 .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; background: var(--bg); padding: 12px; border-radius: 4px; }
 .calc input { width: 72px; }
-.calc .out { font-family: var(--mono); font-size: 15px; }
-.note { font-size: 13.5px; color: var(--muted); margin: 0; }
+.calc .out { font-family: var(--mono); font-size: 14px; }
 .empty { color: var(--muted); padding: 20px 0; }
+
+.routes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.route { background: var(--surface); padding: 14px 16px; display: grid; gap: 6px; align-content: start; font-size: 13.5px; min-width: 0; }
+.route b { font-family: var(--display); font-size: 16px; font-stretch: 90%; }
+.route .mono { font-size: 12.5px; }
+.route p { margin: 0; color: var(--muted); }
+.post-tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin-bottom: 12px; }
+.post-tools input[type="search"] { width: 260px; }
+.more { margin-top: 12px; }
 footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 4px; }
 @media (prefers-reduced-motion: no-preference) { .track > div { transition: width .35s ease; } }
 </style>
@@ -138,13 +157,13 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
 <div class="wrap">
   <header>
     <div class="brand">
-      <div class="eyebrow">Importación de alimentos · por contenedor · CIF Mariel</div>
+      <div class="eyebrow">Importación a Cuba · por contenedor · Mariel</div>
       <h1>Importaciones</h1>
-      <p>Qué alimentos conviene comprar y vender por contenedor completo: coste en origen, flete, gastos en destino, precio mayorista de venta y beneficio esperado.</p>
+      <p>Qué productos conviene traer por contenedor completo: coste de fábrica, flete, arancel y gastos de puerto, precio de venta en Cuba y ganancia por contenedor.</p>
     </div>
     <div class="meta">
-      <span class="mock">● DATOS SIMULADOS</span>
-      <span class="mono">Corte de precios: 28 nov 2026 · USD</span>
+      <span class="src">Fuente: Drive · Cuba import/export</span>
+      <span id="srcMeta"></span>
     </div>
   </header>
 
@@ -152,8 +171,16 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
 
   <section class="filters" aria-label="Filtros">
     <div class="field">
-      <span class="eyebrow">Contenedor</span>
-      <div class="chips" id="contChips"></div>
+      <span class="eyebrow">Productos</span>
+      <div class="chips" id="scopeChips"></div>
+    </div>
+    <div class="field">
+      <span class="eyebrow">Presupuesto</span>
+      <div class="chips"><button type="button" class="chip" id="budgetChip">Inversión hasta 50.000 USD</button></div>
+    </div>
+    <div class="field">
+      <span class="eyebrow">Vender a</span>
+      <div class="chips" id="sellChips"></div>
     </div>
     <div class="field">
       <label class="eyebrow" for="fCat">Categoría</label>
@@ -166,19 +193,22 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
     <div class="field">
       <label class="eyebrow" for="fSort">Ordenar por</label>
       <select id="fSort">
-        <option value="beneficio">Beneficio por contenedor</option>
+        <option value="ganancia">Ganancia por contenedor</option>
+        <option value="roi">ROI por contenedor</option>
         <option value="margen">Margen sobre venta</option>
-        <option value="roiAnual">ROI anualizado</option>
-        <option value="ciclo">Ciclo más corto</option>
-        <option value="costeTotal">Menor capital necesario</option>
+        <option value="inversion">Menor inversión</option>
+        <option value="listados">Más anunciado (listados)</option>
       </select>
     </div>
   </section>
 
   <section class="panel" aria-labelledby="rankTitle">
     <div class="panel-head">
-      <h2 id="rankTitle">Ranking por contenedor</h2>
-      <div class="legend"><span><i style="background:var(--cost)"></i>Coste puesto en almacén</span><span><i style="background:var(--good)"></i>Beneficio</span></div>
+      <div>
+        <h2 id="rankTitle">Ranking por contenedor</h2>
+        <p id="rankSub"></p>
+      </div>
+      <div class="legend"><span><i style="background:var(--cost)"></i>Inversión (coste puesto en Cuba)</span><span><i style="background:var(--good)"></i>Ganancia</span></div>
     </div>
     <div class="bars" id="bars"></div>
     <div class="axis" id="axis"></div>
@@ -188,7 +218,7 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
     <section class="panel" aria-labelledby="tblTitle">
       <div class="panel-head"><h2 id="tblTitle">Comparativa completa</h2><span class="eyebrow" id="count"></span></div>
       <div class="table-scroll">
-        <table>
+        <table id="mainTable">
           <thead><tr id="thead"></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -197,142 +227,193 @@ footer { color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--lin
     <aside class="panel detail" id="detail" aria-live="polite"></aside>
   </div>
 
-  <footer>
-    <span>Precios FOB, fletes y precios de venta mayorista son simulados para el prototipo. Gastos en destino incluyen descarga, agente de aduanas, almacenaje y transporte a almacén.</span>
-    <span>Seguro calculado al 0,4 % sobre mercancía + flete. Arancel 0 % (régimen de exención para alimentos, supuesto). ROI anualizado = beneficio / coste × 365 / (tránsito + días de venta).</span>
-  </footer>
+  <section class="panel" aria-labelledby="qTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="qTitle">Cotizaciones recibidas</h2>
+        <p>Cotizaciones reales de fábricas y revendedores. Coste puesto = precio cotizado × (1 + arancel y tasa) + gastos fijos de aduana y puerto ÷ unidades.</p>
+      </div>
+      <span class="eyebrow" id="qCount"></span>
+    </div>
+    <div class="table-scroll">
+      <table id="quoteTable"><thead><tr>
+        <th>Proveedor</th><th>Producto</th><th>Base</th><th class="n">Uds.</th><th class="n">Cotizado</th><th class="n">Coste puesto</th><th class="n">Inversión</th><th class="n">Venta usada</th><th class="n">Ganancia</th><th class="n">Margen</th><th class="n">ROI</th><th>Presupuesto</th>
+      </tr></thead><tbody id="qBody"></tbody></table>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="pTitle">
+    <div class="panel-head">
+      <div>
+        <h2 id="pTitle">Ofertas vistas en el mercado</h2>
+        <p>Precios publicados en grupos de WhatsApp y Facebook de mipymes (último mes), con el paso de la cadena de precios al que corresponden.</p>
+      </div>
+      <span class="eyebrow" id="pCount"></span>
+    </div>
+    <div class="post-tools">
+      <div class="field"><label class="eyebrow" for="pSearch">Buscar producto</label><input id="pSearch" type="search" placeholder="arroz, aceite, refresco…"></div>
+      <div class="field"><label class="eyebrow" for="pStep">Paso</label>
+        <select id="pStep">
+          <option value="all">Todos</option><option value="P1">P1–P2 Fábrica / vendedor</option><option value="P3">P3 Sin nacionalizar</option><option value="P4">P4 Importador nacionalizado</option><option value="P5">P5 Mayorista / calle</option><option value="otro">Otros</option>
+        </select></div>
+    </div>
+    <div class="table-scroll">
+      <table id="postTable"><thead><tr><th>Producto</th><th>Precio publicado</th><th class="n">USD / u</th><th>Paso</th><th>Grupo</th><th>Fecha</th></tr></thead><tbody id="pBody"></tbody></table>
+    </div>
+    <div class="more"><button type="button" class="btn" id="pMore" hidden></button></div>
+  </section>
+
+  <section aria-labelledby="rTitle" style="display:grid;gap:14px">
+    <div class="panel-head" style="margin:0"><h2 id="rTitle" style="font-size:22px;font-weight:700;font-stretch:85%">Rutas de envío a Mariel</h2></div>
+    <div class="routes" id="routes"></div>
+  </section>
+
+  <footer id="foot"></footer>
 </div>
 
+<script src="data.js"></script>
 <script>
-// ===== DATOS SIMULADOS — sustituir por los precios de mercado reales =====
-// fob: USD por tonelada · flete: USD por contenedor hasta Mariel · destino: USD por contenedor · venta: USD por kg (o litro) mayorista
-const PRODUCTOS = [
-  { id:"cerdo",  nombre:"Lomo de cerdo congelado", pres:"Cajas 20 kg, -18 °C", cat:"Cárnicos", hs:"0203.29", pais:"Brasil", puerto:"Itajaí", cont:"40RF", t:26, fob:2300, flete:5200, destino:2600, venta:3.85, unidad:"kg", transito:16, rotacion:21, vida:"18 meses", riesgo:"medio", trend:[2210,2240,2265,2290,2280,2300], nota:"Mayor beneficio absoluto, pero exige cadena de frío continua y casi 70.000 USD de capital por contenedor." },
-  { id:"leche",  nombre:"Leche en polvo entera", pres:"Sacos 25 kg, 26 % grasa", cat:"Lácteos", hs:"0402.21", pais:"Uruguay", puerto:"Montevideo", cont:"20DV", t:18, fob:3600, flete:4200, destino:1800, venta:5.55, unidad:"kg", transito:20, rotacion:18, vida:"24 meses", riesgo:"bajo", trend:[3820,3760,3700,3640,3610,3600], nota:"Demanda muy estable (panaderías, dulcerías, reventa fraccionada). FOB a la baja seis meses seguidos." },
-  { id:"pollo",  nombre:"Cuartos traseros de pollo", pres:"Cajas 15 kg, -18 °C", cat:"Cárnicos", hs:"0207.14", pais:"EE. UU.", puerto:"Mobile, AL", cont:"40RF", t:26, fob:1250, flete:4800, destino:2500, venta:2.40, unidad:"kg", transito:4, rotacion:12, vida:"12 meses", riesgo:"bajo", trend:[1190,1210,1230,1260,1240,1250], nota:"El producto de mayor rotación. Tránsito de 4 días desde el Golfo; pago por adelantado obligatorio." },
-  { id:"aceite", nombre:"Aceite de soja refinado", pres:"Botella PET 1 L, 12/caja", cat:"Aceites", hs:"1507.90", pais:"Brasil", puerto:"Santos", cont:"20DV", t:19, fob:1180, flete:3600, destino:1500, venta:2.10, unidad:"L", transito:18, rotacion:14, vida:"18 meses", riesgo:"bajo", trend:[1090,1120,1150,1170,1190,1180], nota:"Venta rápida al por mayor. 19 t equivalen a unos 20.600 litros." },
-  { id:"salchicha", nombre:"Salchichas tipo Viena", pres:"Lata 140 g, 48/caja", cat:"Conservas", hs:"1601.00", pais:"España", puerto:"Valencia", cont:"20DV", t:16, fob:2100, flete:3800, destino:1600, venta:3.40, unidad:"kg", transito:14, rotacion:30, vida:"36 meses", riesgo:"bajo", trend:[2080,2080,2090,2100,2100,2100], nota:"No necesita frío y aguanta mucho en almacén. Margen alto, pero rota despacio." },
-  { id:"frijol", nombre:"Frijol negro", pres:"Sacos 50 kg, cosecha 2026", cat:"Granos", hs:"0713.33", pais:"México", puerto:"Veracruz", cont:"20DV", t:24, fob:1050, flete:2600, destino:1400, venta:1.95, unidad:"kg", transito:5, rotacion:16, vida:"12 meses", riesgo:"medio", trend:[980,1010,1060,1090,1070,1050], nota:"Flete barato y tránsito corto. El precio depende de la cosecha mexicana." },
-  { id:"tomate", nombre:"Puré de tomate", pres:"Lata 400 g, 24/caja", cat:"Conservas", hs:"2002.90", pais:"China", puerto:"Tianjin", cont:"20DV", t:22, fob:900, flete:3500, destino:1500, venta:1.75, unidad:"kg", transito:38, rotacion:25, vida:"24 meses", riesgo:"medio", trend:[930,920,910,905,900,900], nota:"Buen margen. El tránsito largo desde Asia alarga el ciclo de caja." },
-  { id:"mdm",    nombre:"Picadillo de pollo (MDM)", pres:"Bloques 18 kg, -18 °C", cat:"Cárnicos", hs:"0207.14", pais:"EE. UU.", puerto:"Mobile, AL", cont:"40RF", t:27, fob:650, flete:4800, destino:2500, venta:1.40, unidad:"kg", transito:4, rotacion:10, vida:"9 meses", riesgo:"medio", trend:[600,615,630,645,655,650], nota:"Capital bajo para un reefer y la mejor rotación del listado. Muy sensible a cortes de frío." },
-  { id:"pasta",  nombre:"Espagueti de trigo duro", pres:"Paquete 500 g, 20/caja", cat:"Harinas y pastas", hs:"1902.19", pais:"Turquía", puerto:"Mersin", cont:"20DV", t:18, fob:720, flete:4300, destino:1500, venta:1.70, unidad:"kg", transito:24, rotacion:20, vida:"24 meses", riesgo:"bajo", trend:[760,750,740,730,725,720], nota:"Producto ligero: el contenedor se llena por volumen, no por peso." },
-  { id:"azucar", nombre:"Azúcar refino blanco", pres:"Sacos 50 kg, ICUMSA 45", cat:"Granos", hs:"1701.99", pais:"Brasil", puerto:"Santos", cont:"20DV", t:26, fob:560, flete:3600, destino:1400, venta:1.10, unidad:"kg", transito:18, rotacion:15, vida:"24 meses", riesgo:"medio", trend:[610,595,580,570,565,560], nota:"Margen estrecho, pero el capital necesario es bajo y se vende fácil." },
-  { id:"arroz",  nombre:"Arroz grano largo 5 %", pres:"Sacos 25 kg, 5 % partido", cat:"Granos", hs:"1006.30", pais:"Vietnam", puerto:"Ho Chi Minh", cont:"20DV", t:25, fob:520, flete:3900, destino:1500, venta:1.05, unidad:"kg", transito:42, rotacion:14, vida:"18 meses", riesgo:"bajo", trend:[560,545,535,530,525,520], nota:"Básico de demanda segura. El tránsito largo desde Asia penaliza el ROI anual." },
-  { id:"harina", nombre:"Harina de trigo panadera", pres:"Sacos 50 kg, W 280", cat:"Harinas y pastas", hs:"1101.00", pais:"Turquía", puerto:"Mersin", cont:"20DV", t:25, fob:380, flete:4400, destino:1400, venta:0.85, unidad:"kg", transito:24, rotacion:12, vida:"9 meses", riesgo:"alto", trend:[350,360,370,385,390,380], nota:"El flete pesa casi tanto como la mercancía. Solo compensa con un comprador cerrado antes del embarque." }
-];
-const MESES = ["jun","jul","ago","sep","oct","nov"];
-const CONT = { "20DV":"20' DV", "40HC":"40' HC", "40RF":"40' RF" };
-const SEGURO = 0.004;
-
-// ===== Cálculo =====
-const rows = PRODUCTOS.map(p => {
-  const kg = p.t * 1000;
-  const mercancia = p.fob * p.t;
-  const seguro = (mercancia + p.flete) * SEGURO;
-  const costeTotal = mercancia + p.flete + seguro + p.destino;
-  const ingreso = kg * p.venta;
-  const beneficio = ingreso - costeTotal;
-  const ciclo = p.transito + p.rotacion;
-  return { ...p, kg, mercancia, seguro, costeTotal, ingreso, beneficio,
-    margen: beneficio / ingreso, roi: beneficio / costeTotal, ciclo,
-    roiAnual: (beneficio / costeTotal) * 365 / ciclo, costeKg: costeTotal / kg };
-});
+const D = window.DATA;
+const TASA = D.fuente.tasa;
+const FOOD = new Set(["Alimentos", "Bebidas", "Cárnicos", "Lácteos", "Condimentos"]);
+const LIMITE = 50000;
 
 // ===== Formato =====
-const usd0 = new Intl.NumberFormat("es-ES", { style:"currency", currency:"USD", maximumFractionDigits:0, useGrouping:"always" });
-const usd2 = new Intl.NumberFormat("es-ES", { style:"currency", currency:"USD", minimumFractionDigits:2, maximumFractionDigits:2 });
-const pct = v => (v * 100).toLocaleString("es-ES", { maximumFractionDigits:1, minimumFractionDigits:1 }) + " %";
-const k = v => (v / 1000).toLocaleString("es-ES", { maximumFractionDigits:0 }) + "k";
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
+const usd0 = new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD", maximumFractionDigits: 0, useGrouping: "always" });
+const int = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0, useGrouping: "always" });
+function usdU(v) {
+  if (v == null || isNaN(v)) return "—";
+  const a = Math.abs(v);
+  const d = a >= 10 ? 2 : a >= 1 ? 2 : a >= 0.1 ? 3 : 4;
+  return new Intl.NumberFormat("es-ES", { style: "currency", currency: "USD", minimumFractionDigits: Math.min(d, 2), maximumFractionDigits: d }).format(v);
+}
+const pct = v => v == null || !isFinite(v) ? "—" : (v * 100).toLocaleString("es-ES", { maximumFractionDigits: 0 }) + " %";
+const kfmt = v => v >= 1e6 ? (v / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " M" : (v / 1000).toLocaleString("es-ES", { maximumFractionDigits: 0 }) + "k";
+const esc = s => s == null ? "" : String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const confLevel = s => { const w = (s || "").toLowerCase(); return w.startsWith("alta") ? "alta" : w.startsWith("media") ? "media" : w.startsWith("baja") ? "baja" : ""; };
+
+// ===== Cálculo (mismas fórmulas que la hoja Products) =====
+const r4 = v => Math.round(v * 1e4) / 1e4;
+const base = D.productos.map((p0, i) => {
+  const p = { ...p0,
+    p4: p0.p4 ?? (p0.p4CUP != null ? r4(p0.p4CUP / TASA) : null),
+    p5: p0.p5 ?? (p0.p5CUP != null ? r4(p0.p5CUP / TASA) : null) };
+  const u = p.unidades;
+  const fleteU = p.flete / u;
+  const costo = (p.p1 + fleteU) * (1 + p.arancelTasa) + p.gastosFijos / u;
+  const paises = (p.origen || "—").replace(/\(.*?\)/g, "").split(/\s*\/\s*|\s+vía\s+/).map(s => s.trim()).filter(s => s && s !== "—");
+  return { ...p, id: "p" + i, fleteU, costo, paises, conf: confLevel(p.confianza),
+    fabricaC: p.p1 * u, arancelC: (p.p1 * u + p.flete) * p.arancelTasa };
+});
+function withSell(p, sell) {
+  const venta = p[sell];
+  const ganU = venta - p.costo;
+  const inversion = p.costo * p.unidades;
+  const ganancia = ganU * p.unidades;
+  return { ...p, venta, ganU, inversion, ganancia, margen: ganU / venta, roi: ganancia / inversion };
+}
 
 // ===== Estado =====
-const state = { cont:"all", cat:"all", orig:"all", sort:"beneficio", dir:-1, sel:null };
-const ASC_DEFAULT = new Set(["ciclo","costeTotal","nombre","pais"]);
-try { const s = JSON.parse(localStorage.getItem("importaciones-state") || "{}"); Object.assign(state, s); } catch (e) {}
-const save = () => { try { localStorage.setItem("importaciones-state", JSON.stringify(state)); } catch (e) {} };
+const state = { scope: "food", budget: true, sell: "p4", cat: "all", orig: "all", sort: "ganancia", dir: -1, sel: null };
+const KEY = "importaciones-v2";
+try { Object.assign(state, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const ASC = new Set(["inversion", "nombre", "origen"]);
 
 // ===== Controles =====
-const contChips = document.getElementById("contChips");
-[["all","Todos"], ...Object.entries(CONT).filter(([c]) => rows.some(r => r.cont === c))].forEach(([v, l]) => {
-  const b = document.createElement("button");
-  b.className = "chip"; b.type = "button"; b.textContent = l; b.dataset.v = v; b.id = "chip-" + v;
-  b.onclick = () => { state.cont = v; render(); };
-  contChips.appendChild(b);
-});
-function fillSelect(el, label, values) {
-  el.innerHTML = `<option value="all">${label}</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+function chipGroup(el, opts, key) {
+  el.innerHTML = "";
+  opts.forEach(([v, l]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = l; b.dataset.v = v; b.id = key + "-" + v;
+    b.onclick = () => { state[key] = v; render(); };
+    el.appendChild(b);
+  });
 }
+chipGroup(document.getElementById("scopeChips"), [["food", "Alimentos y bebidas"], ["all", "Todos"]], "scope");
+chipGroup(document.getElementById("sellChips"), [["p4", "P4 Importador nacionalizado"], ["p5", "P5 Mayorista"]], "sell");
+const budgetChip = document.getElementById("budgetChip");
+budgetChip.onclick = () => { state.budget = !state.budget; render(); };
 const fCat = document.getElementById("fCat"), fOrig = document.getElementById("fOrig"), fSort = document.getElementById("fSort");
-fillSelect(fCat, "Todas", [...new Set(rows.map(r => r.cat))].sort());
-fillSelect(fOrig, "Todas", [...new Set(rows.map(r => r.pais))].sort());
+function fill(el, values) { el.innerHTML = `<option value="all">Todas</option>` + values.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(""); }
+fill(fCat, [...new Set(base.map(p => p.categoria))].sort((a, b) => a.localeCompare(b, "es")));
+fill(fOrig, [...new Set(base.flatMap(p => p.paises))].sort((a, b) => a.localeCompare(b, "es")));
 fCat.onchange = () => { state.cat = fCat.value; render(); };
 fOrig.onchange = () => { state.orig = fOrig.value; render(); };
-fSort.onchange = () => { state.sort = fSort.value; state.dir = ASC_DEFAULT.has(state.sort) ? 1 : -1; render(); };
+fSort.onchange = () => { state.sort = fSort.value; state.dir = ASC.has(state.sort) ? 1 : -1; render(); };
 
 const COLS = [
-  ["nombre","Producto",""], ["pais","Procedencia",""], ["cont","Cont.",""],
-  ["t","Carga","n"], ["costeTotal","Coste total","n"], ["ingreso","Venta","n"],
-  ["beneficio","Beneficio","n"], ["margen","Margen","n"], ["roiAnual","ROI anual","n"],
-  ["ciclo","Ciclo","n"], ["riesgo","Riesgo",""]
+  ["nombre", "Producto", ""], ["origen", "Procedencia", ""], ["unidades", "Uds. / cont.", "n"],
+  ["costo", "Coste puesto / u", "n"], ["venta", "Venta / u", "n"], ["inversion", "Inversión", "n"],
+  ["ganancia", "Ganancia", "n"], ["margen", "Margen", "n"], ["roi", "ROI", "n"],
+  ["listados", "Listados", "n"], ["conf", "Confianza", ""]
 ];
-const RISK_ORDER = { bajo:0, medio:1, alto:2 };
+const CONF_ORDER = { alta: 2, media: 1, baja: 0, "": -1 };
 
-function filtered() {
-  const list = rows.filter(r =>
-    (state.cont === "all" || r.cont === state.cont) &&
-    (state.cat === "all" || r.cat === state.cat) &&
-    (state.orig === "all" || r.pais === state.orig));
-  const key = state.sort;
-  return list.sort((a, b) => {
-    let x = a[key], y = b[key];
-    if (key === "riesgo") { x = RISK_ORDER[x]; y = RISK_ORDER[y]; }
-    if (typeof x === "string") return x.localeCompare(y, "es") * state.dir;
-    return (x - y) * state.dir;
+function current() {
+  return base.map(p => withSell(p, state.sell)).filter(p =>
+    (state.scope === "all" || FOOD.has(p.categoria)) &&
+    (!state.budget || p.inversion <= LIMITE) &&
+    (state.cat === "all" || p.categoria === state.cat) &&
+    (state.orig === "all" || p.paises.includes(state.orig))
+  ).sort((a, b) => {
+    let x = a[state.sort], y = b[state.sort];
+    if (state.sort === "conf") { x = CONF_ORDER[x]; y = CONF_ORDER[y]; }
+    if (typeof x === "string" || typeof y === "string") return String(x || "").localeCompare(String(y || ""), "es") * state.dir;
+    return ((x ?? 0) - (y ?? 0)) * state.dir;
   });
 }
 
 function render() {
-  if (![...fSort.options].some(o => o.value === state.sort)) fSort.value = "";
-  else fSort.value = state.sort;
+  document.querySelectorAll("#scopeChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.scope));
+  document.querySelectorAll("#sellChips .chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.sell));
+  budgetChip.setAttribute("aria-pressed", state.budget);
   fCat.value = state.cat; fOrig.value = state.orig;
-  contChips.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.cont));
-  const list = filtered();
-  if (!list.find(r => r.id === state.sel)) state.sel = list[0]?.id ?? null;
+  fSort.value = [...fSort.options].some(o => o.value === state.sort) ? state.sort : "";
+  const list = current();
+  if (!list.find(p => p.id === state.sel)) state.sel = list[0]?.id ?? null;
   renderKpis(list); renderBars(list); renderTable(list); renderDetail();
   save();
 }
 
 function renderKpis(list) {
   const el = document.getElementById("kpis");
-  if (!list.length) { el.innerHTML = `<div class="kpi"><span class="s">Sin productos con estos filtros.</span></div>`; return; }
-  const best = [...list].sort((a,b) => b.beneficio - a.beneficio)[0];
-  const bestRoi = [...list].sort((a,b) => b.roiAnual - a.roiAnual)[0];
-  const avgM = list.reduce((s,r) => s + r.margen, 0) / list.length;
-  const fastest = [...list].sort((a,b) => a.ciclo - b.ciclo)[0];
+  if (!list.length) { el.innerHTML = `<div class="kpi"><span class="s">Ningún producto cumple estos filtros. Quita el límite de presupuesto o cambia la categoría.</span></div>`; return; }
+  const best = [...list].sort((a, b) => b.ganancia - a.ganancia)[0];
+  const bestRoi = [...list].sort((a, b) => b.roi - a.roi)[0];
+  const avgM = list.reduce((s, r) => s + r.margen, 0) / list.length;
+  const cheapest = [...list].sort((a, b) => a.inversion - b.inversion)[0];
   el.innerHTML = `
-    <div class="kpi"><span class="eyebrow">Mayor beneficio / contenedor</span><span class="v">${usd0.format(best.beneficio)}</span><span class="s">${esc(best.nombre)} · ${CONT[best.cont]}</span></div>
-    <div class="kpi"><span class="eyebrow">Mejor ROI anualizado</span><span class="v">${pct(bestRoi.roiAnual)}</span><span class="s">${esc(bestRoi.nombre)} · ciclo ${bestRoi.ciclo} días</span></div>
+    <div class="kpi"><span class="eyebrow">Mayor ganancia por contenedor</span><span class="v">${usd0.format(best.ganancia)}</span><span class="s">${esc(best.nombre)}</span></div>
+    <div class="kpi"><span class="eyebrow">Mejor ROI</span><span class="v">${pct(bestRoi.roi)}</span><span class="s">${esc(bestRoi.nombre)}</span></div>
     <div class="kpi"><span class="eyebrow">Margen medio sobre venta</span><span class="v">${pct(avgM)}</span><span class="s">${list.length} producto${list.length > 1 ? "s" : ""} en la selección</span></div>
-    <div class="kpi"><span class="eyebrow">Ciclo de caja más corto</span><span class="v">${fastest.ciclo} días</span><span class="s">${esc(fastest.nombre)} · ${fastest.transito} tránsito + ${fastest.rotacion} venta</span></div>`;
+    <div class="kpi"><span class="eyebrow">Menor inversión</span><span class="v">${usd0.format(cheapest.inversion)}</span><span class="s">${esc(cheapest.nombre)}</span></div>`;
 }
 
-function niceMax(v) { const step = v > 60000 ? 20000 : 10000; return Math.ceil(v / step) * step; }
+function niceMax(v) {
+  const p = Math.pow(10, Math.floor(Math.log10(v)));
+  const m = v / p;
+  return (m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
+}
 
 function renderBars(list) {
   const bars = document.getElementById("bars"), axis = document.getElementById("axis");
-  if (!list.length) { bars.innerHTML = `<p class="empty">Ningún producto coincide con los filtros.</p>`; axis.innerHTML = ""; return; }
-  const max = niceMax(Math.max(...list.map(r => Math.max(r.ingreso, r.costeTotal))));
+  document.getElementById("rankSub").textContent =
+    `Vendiendo a precio ${state.sell === "p4" ? "P4 de importador nacionalizado" : "P5 mayorista"}${state.budget ? ", solo productos con inversión hasta 50.000 USD" : ""}.`;
+  if (!list.length) { bars.innerHTML = `<p class="empty">Ningún producto cumple estos filtros.</p>`; axis.innerHTML = ""; return; }
+  const max = niceMax(Math.max(...list.map(r => Math.max(r.inversion + Math.max(r.ganancia, 0), r.inversion))));
   bars.innerHTML = list.map(r => {
-    const cw = (Math.min(r.costeTotal, r.ingreso) / max) * 100;
-    const pw = (Math.abs(r.beneficio) / max) * 100;
-    return `<div class="bar-row${r.id === state.sel ? " sel" : ""}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.nombre)}: beneficio ${usd0.format(r.beneficio)}">
-      <div class="bar-name"><b>${esc(r.nombre)}</b><span>${esc(r.pais)} · ${CONT[r.cont]} · ${r.t} t</span></div>
-      <div class="track" title="Coste ${usd0.format(r.costeTotal)} · Venta ${usd0.format(r.ingreso)}"><div class="c" style="width:${cw}%"></div><div class="p${r.beneficio < 0 ? " neg" : ""}" style="width:${pw}%"></div></div>
-      <div class="bar-val ${r.beneficio < 0 ? "neg" : "pos"}">${usd0.format(r.beneficio)}</div>
+    const ingreso = r.inversion + r.ganancia;
+    const cw = (Math.min(r.inversion, ingreso) / max) * 100;
+    const pw = (Math.abs(r.ganancia) / max) * 100;
+    return `<div class="bar-row${r.id === state.sel ? " sel" : ""}" data-id="${r.id}" tabindex="0" role="button" aria-label="${esc(r.nombre)}: ganancia ${usd0.format(r.ganancia)}">
+      <div class="bar-name"><b>${esc(r.nombre)}</b><span>${esc(r.origen)} · inversión ${usd0.format(r.inversion)}</span></div>
+      <div class="track" title="Inversión ${usd0.format(r.inversion)} · Venta ${usd0.format(ingreso)}"><div class="c" style="width:${cw}%"></div><div class="p${r.ganancia < 0 ? " neg" : ""}" style="width:${pw}%"></div></div>
+      <div class="bar-val ${r.ganancia < 0 ? "neg" : "pos"}">${usd0.format(r.ganancia)}</div>
     </div>`;
   }).join("");
   const n = 4;
-  axis.innerHTML = `<span></span><div class="ticks">${Array.from({length:n+1}, (_, i) => `<span>${i === 0 ? "0" : k(max * i / n)}</span>`).join("")}</div><span></span>`;
+  axis.innerHTML = `<span></span><div class="ticks">${Array.from({ length: n + 1 }, (_, i) => `<span>${i === 0 ? "0" : kfmt(max * i / n)}</span>`).join("")}</div><span></span>`;
   bars.querySelectorAll(".bar-row").forEach(el => {
     el.onclick = () => select(el.dataset.id);
     el.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(el.dataset.id); } };
@@ -340,103 +421,156 @@ function renderBars(list) {
 }
 
 function renderTable(list) {
-  document.getElementById("count").textContent = `${list.length} de ${rows.length} productos`;
+  document.getElementById("count").textContent = `${list.length} de ${base.length} productos`;
   document.getElementById("thead").innerHTML = COLS.map(([key, label, cls]) =>
     `<th class="${cls}" aria-sort="${state.sort === key ? (state.dir > 0 ? "ascending" : "descending") : "none"}"><button type="button" data-k="${key}">${label}${state.sort === key ? ` <span class="arrow">${state.dir > 0 ? "↑" : "↓"}</span>` : ""}</button></th>`).join("");
   document.querySelectorAll("#thead button").forEach(b => b.onclick = () => {
     const key = b.dataset.k;
-    if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = ASC_DEFAULT.has(key) ? 1 : -1; }
+    if (state.sort === key) state.dir *= -1; else { state.sort = key; state.dir = ASC.has(key) ? 1 : -1; }
     render();
   });
   const tb = document.getElementById("tbody");
   tb.innerHTML = list.length ? list.map(r => `
     <tr data-id="${r.id}" class="${r.id === state.sel ? "sel" : ""}" tabindex="0">
-      <td><b>${esc(r.nombre)}</b><span class="sub">${esc(r.cat)} · HS ${r.hs}</span></td>
-      <td>${esc(r.pais)}<span class="sub">${esc(r.puerto)}</span></td>
-      <td><span class="cont${r.cont.endsWith("RF") ? " rf" : ""}">${CONT[r.cont]}</span></td>
-      <td class="n">${r.t} t</td>
-      <td class="n">${usd0.format(r.costeTotal)}<span class="sub">${usd2.format(r.costeKg)}/${r.unidad}</span></td>
-      <td class="n">${usd0.format(r.ingreso)}<span class="sub">${usd2.format(r.venta)}/${r.unidad}</span></td>
-      <td class="n ${r.beneficio < 0 ? "neg" : "pos"}"><b>${usd0.format(r.beneficio)}</b></td>
+      <td><b>${esc(r.nombre)}</b><span class="sub">${esc(r.categoria)} · HS ${esc(r.hs)}</span></td>
+      <td>${esc(r.origen)}</td>
+      <td class="n">${int.format(r.unidades)}</td>
+      <td class="n">${usdU(r.costo)}</td>
+      <td class="n">${usdU(r.venta)}<span class="sub">${int.format(r.venta * TASA)} CUP</span></td>
+      <td class="n">${usd0.format(r.inversion)}</td>
+      <td class="n ${r.ganancia < 0 ? "neg" : "pos"}"><b>${usd0.format(r.ganancia)}</b></td>
       <td class="n">${pct(r.margen)}</td>
-      <td class="n">${pct(r.roiAnual)}</td>
-      <td class="n">${r.ciclo} d</td>
-      <td><span class="risk ${r.riesgo}">${r.riesgo}</span></td>
-    </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">Ningún producto coincide con los filtros.</td></tr>`;
+      <td class="n">${pct(r.roi)}</td>
+      <td class="n">${r.listados ?? "—"}</td>
+      <td><span class="conf ${r.conf}">${r.conf || "—"}</span></td>
+    </tr>`).join("") : `<tr><td colspan="${COLS.length}" class="empty">Ningún producto cumple estos filtros.</td></tr>`;
   tb.querySelectorAll("tr[data-id]").forEach(tr => {
     tr.onclick = () => select(tr.dataset.id);
     tr.onkeydown = e => { if (e.key === "Enter") select(tr.dataset.id); };
   });
 }
 
-function spark(r) {
-  const W = 300, H = 74, pl = 6, pr = 52, pt = 10, pb = 18;
-  const min = Math.min(...r.trend), max = Math.max(...r.trend), span = (max - min) || 1;
-  const x = i => pl + i * (W - pl - pr) / (r.trend.length - 1);
-  const y = v => pt + (1 - (v - min) / span) * (H - pt - pb);
-  const pts = r.trend.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`);
-  const last = r.trend[r.trend.length - 1], first = r.trend[0];
-  const ch = (last - first) / first;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Precio FOB de junio a noviembre: de ${first} a ${last} USD por tonelada">
-    <line x1="${pl}" x2="${W - pr}" y1="${y(max)}" y2="${y(max)}" stroke="var(--line)" stroke-dasharray="2 3"/>
-    <line x1="${pl}" x2="${W - pr}" y1="${y(min)}" y2="${y(min)}" stroke="var(--line)" stroke-dasharray="2 3"/>
-    <polygon points="${pl},${H - pb} ${pts.join(" ")} ${x(r.trend.length - 1)},${H - pb}" fill="var(--accent)" fill-opacity="0.12"/>
-    <polyline points="${pts.join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="${x(r.trend.length - 1)}" cy="${y(last)}" r="3.5" fill="var(--accent)"/>
-    <text x="${W - pr + 8}" y="${y(max) + 4}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${max}</text>
-    <text x="${W - pr + 8}" y="${y(min) + 4}" font-size="10.5" font-family="IBM Plex Mono, monospace" fill="var(--muted)">${min}</text>
-    ${MESES.map((m, i) => `<text x="${x(i)}" y="${H - 3}" font-size="10" text-anchor="${i === 0 ? "start" : i === MESES.length - 1 ? "end" : "middle"}" font-family="IBM Plex Sans, sans-serif" fill="var(--muted)">${m}</text>`).join("")}
-  </svg>
-  <span class="note">FOB ${usd0.format(last)}/t · ${ch >= 0 ? "+" : ""}${pct(ch)} en 6 meses</span>`;
-}
-
 let qty = 1;
 function renderDetail() {
   const el = document.getElementById("detail");
-  const r = rows.find(x => x.id === state.sel);
-  if (!r) { el.innerHTML = `<p class="empty">Elige un producto para ver su ficha.</p>`; return; }
+  const p0 = base.find(x => x.id === state.sel);
+  if (!p0) { el.innerHTML = `<p class="empty">Elige un producto para ver su ficha.</p>`; return; }
+  const r = withSell(p0, state.sell);
+  const steps = [
+    ["P1 Fábrica", r.p1, ""], ["Tu coste puesto", r.costo, "you"], ["P2 Vendedor", r.p2, ""],
+    ["P3 Sin nacionalizar", r.p3, ""], ["P4 Nacionalizado", r.p4, state.sell === "p4" ? "sell" : ""], ["P5 Mayorista", r.p5, state.sell === "p5" ? "sell" : ""]
+  ].filter(s => s[1] != null);
+  const top = Math.max(...steps.map(s => s[1]));
+  const block = (label, text) => text ? `<div><span class="eyebrow">${label}</span><p>${esc(text)}</p></div>` : "";
   el.innerHTML = `
     <div>
-      <div class="eyebrow">Ficha de contenedor</div>
+      <div class="eyebrow">Ficha de contenedor · ${esc(r.categoria)}</div>
       <h3>${esc(r.nombre)}</h3>
-      <div class="tags"><span class="tag">HS ${r.hs}</span><span class="tag">${CONT[r.cont]}</span><span class="tag">${esc(r.puerto)} → Mariel</span><span class="tag">${esc(r.pres)}</span></div>
+      <div class="tags"><span class="tag">HS ${esc(r.hs)}</span><span class="tag">${esc(r.origen)}</span><span class="tag">${int.format(r.unidades)} uds.</span><span class="tag">${esc(r.tipo)}</span></div>
     </div>
-    <div class="unit">
-      <div><span>Coste puesto</span><b>${usd2.format(r.costeKg)}</b><span>por ${r.unidad}</span></div>
-      <div><span>Venta mayorista</span><b>${usd2.format(r.venta)}</b><span>por ${r.unidad}</span></div>
-      <div><span>Ganancia</span><b class="${r.beneficio < 0 ? "neg" : "pos"}">${usd2.format(r.venta - r.costeKg)}</b><span>por ${r.unidad}</span></div>
-    </div>
-    <div class="ledger">
-      <div><span>Mercancía FOB (${r.t} t × ${usd0.format(r.fob)})</span><span>${usd0.format(r.mercancia)}</span></div>
-      <div><span>Flete ${esc(r.puerto)} → Mariel</span><span>${usd0.format(r.flete)}</span></div>
-      <div><span>Seguro (0,4 %)</span><span>${usd0.format(r.seguro)}</span></div>
-      <div><span>Gastos en destino</span><span>${usd0.format(r.destino)}</span></div>
-      <div class="total"><span>Coste total</span><span>${usd0.format(r.costeTotal)}</span></div>
-      <div><span>Venta (${r.kg.toLocaleString("es-ES", {useGrouping:"always"})} ${r.unidad === "L" ? "kg ≈ litros" : "kg"})</span><span>${usd0.format(r.ingreso)}</span></div>
-      <div class="result"><span>Beneficio</span><span class="${r.beneficio < 0 ? "neg" : "pos"}">${usd0.format(r.beneficio)}</span></div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:8px">Cadena de precios por unidad (USD)</div>
+      <div class="ladder">${steps.map(([l, v, c]) => `<div class="rung ${c}"><span class="lbl">${l}</span><div><div class="bar" style="width:${Math.max(1, v / top * 100)}%"></div></div><span class="v">${usdU(v)}</span></div>`).join("")}</div>
     </div>
     <div class="ledger">
-      <div><span>Margen sobre venta</span><span>${pct(r.margen)}</span></div>
-      <div><span>ROI por operación</span><span>${pct(r.roi)}</span></div>
-      <div><span>Ciclo (tránsito + venta)</span><span>${r.transito} + ${r.rotacion} = ${r.ciclo} días</span></div>
-      <div><span>ROI anualizado</span><span>${pct(r.roiAnual)}</span></div>
-      <div><span>Vida útil · Riesgo</span><span>${esc(r.vida)} · <span class="risk ${r.riesgo}">${r.riesgo}</span></span></div>
+      <div><span>Fábrica (${int.format(r.unidades)} × ${usdU(r.p1)})</span><span>${usd0.format(r.fabricaC)}</span></div>
+      <div><span>Flete del contenedor</span><span>${r.flete ? usd0.format(r.flete) : "incluido"}</span></div>
+      <div><span>Arancel + tasa de cambio (${pct(r.arancelTasa)})</span><span>${usd0.format(r.arancelC)}</span></div>
+      <div><span>Gastos fijos aduana y puerto</span><span>${usd0.format(r.gastosFijos)}</span></div>
+      <div class="total"><span>Inversión</span><span>${usd0.format(r.inversion)}</span></div>
+      <div><span>Venta a ${state.sell === "p4" ? "P4" : "P5"} (${usdU(r.venta)} · ${int.format(r.venta * TASA)} CUP)</span><span>${usd0.format(r.inversion + r.ganancia)}</span></div>
+      <div class="result"><span>Ganancia · margen ${pct(r.margen)}</span><span class="${r.ganancia < 0 ? "neg" : "pos"}">${usd0.format(r.ganancia)}</span></div>
     </div>
-    <div class="spark"><div class="eyebrow" style="margin-bottom:6px">Precio FOB, USD/t (jun–nov 2026)</div>${spark(r)}</div>
     <div class="calc">
       <label for="qty">Contenedores</label>
       <input id="qty" type="number" min="1" max="50" step="1" value="${qty}">
       <span class="out" id="calcOut"></span>
     </div>
-    <p class="note">${esc(r.nota)}</p>`;
+    <div class="facts">
+      ${block("Confianza", r.confianza)}
+      ${block("Señales de demanda", r.demanda)}
+      ${block("Marcas vistas", r.marcas)}
+      ${block("Fábrica candidata / contacto", r.fabrica)}
+      ${block("Arancel", r.arancelEstado)}
+      ${block("Fuentes y notas", r.notas)}
+    </div>`;
   const q = el.querySelector("#qty"), out = el.querySelector("#calcOut");
   const upd = () => {
     qty = Math.max(1, Math.min(50, parseInt(q.value, 10) || 1));
-    out.innerHTML = `Capital ${usd0.format(r.costeTotal * qty)} → beneficio <b class="${r.beneficio < 0 ? "neg" : "pos"}">${usd0.format(r.beneficio * qty)}</b>`;
+    out.innerHTML = `Inversión ${usd0.format(r.inversion * qty)} → ganancia <b class="${r.ganancia < 0 ? "neg" : "pos"}">${usd0.format(r.ganancia * qty)}</b>`;
   };
   q.oninput = upd; upd();
 }
-
 function select(id) { state.sel = id; render(); }
-render();
+
+// ===== Cotizaciones (fórmulas de la hoja "Cotizaciones y ROI") =====
+function renderQuotes() {
+  const rows = D.cotizaciones.map(c => {
+    const costo = Math.round((c.precio * (1 + c.arancelTasa) + (c.gastosFijos / c.unidades)) * 1e4) / 1e4;
+    const venta = c.venta ?? (c.ventaMN != null ? c.ventaMN / TASA : null);
+    const inversion = costo * c.unidades;
+    const ganancia = venta != null ? (venta - costo) * c.unidades : null;
+    return { ...c, costo, venta, inversion, ganancia, margen: venta ? (venta - costo) / venta : null, roi: ganancia != null ? ganancia / inversion : null };
+  }).sort((a, b) => (b.roi ?? -9) - (a.roi ?? -9));
+  document.getElementById("qCount").textContent = `${rows.length} cotizaciones · ordenadas por ROI`;
+  document.getElementById("qBody").innerHTML = rows.map(c => `
+    <tr>
+      <td><b>${esc(c.proveedor)}</b><span class="sub">${esc(c.fecha)}${c.pago ? " · " + esc(c.pago) : ""}</span></td>
+      <td>${esc(c.producto)}<span class="sub clamp" title="${esc(c.notas)}">${esc(c.notas)}</span></td>
+      <td>${esc(c.base)}</td>
+      <td class="n">${int.format(c.unidades)}</td>
+      <td class="n">${usdU(c.precio)}</td>
+      <td class="n">${usdU(c.costo)}</td>
+      <td class="n">${usd0.format(c.inversion)}</td>
+      <td class="n">${usdU(c.venta)}${c.ventaMN ? `<span class="sub">${int.format(c.ventaMN)} CUP</span>` : ""}</td>
+      <td class="n ${c.ganancia < 0 ? "neg" : "pos"}"><b>${c.ganancia == null ? "—" : usd0.format(c.ganancia)}</b></td>
+      <td class="n">${pct(c.margen)}</td>
+      <td class="n">${pct(c.roi)}</td>
+      <td><span class="pill ${c.inversion < LIMITE ? "ok" : "meta"}">${c.inversion < LIMITE ? "≤ 50k" : "Meta > 50k"}</span></td>
+    </tr>`).join("");
+}
+
+// ===== Ofertas vistas =====
+const pSearch = document.getElementById("pSearch"), pStep = document.getElementById("pStep"), pMore = document.getElementById("pMore");
+let pAll = false;
+const stepKey = s => { const t = (s || "").toUpperCase(); return /^P[12]/.test(t) ? "P1" : /^P3/.test(t) ? "P3" : /^P4/.test(t) ? "P4" : /^P5|CALLE|TIENDA/.test(t) ? "P5" : "otro"; };
+const norm = s => (s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+function renderPosts() {
+  const q = norm(pSearch.value.trim());
+  const list = D.posts.filter(p => (pStep.value === "all" || stepKey(p.paso) === pStep.value) && (!q || norm(p.producto + " " + p.notas + " " + p.grupo).includes(q)));
+  const shown = pAll ? list : list.slice(0, 25);
+  document.getElementById("pCount").textContent = `${list.length} de ${D.posts.length} ofertas`;
+  document.getElementById("pBody").innerHTML = shown.length ? shown.map(p => `
+    <tr>
+      <td>${esc(p.producto)}${p.notas ? `<span class="sub">${esc(p.notas)}</span>` : ""}</td>
+      <td>${esc(p.precio)}<span class="sub">${esc(p.moneda)}</span></td>
+      <td class="n">${p.usd != null ? usdU(p.usd) : "—"}</td>
+      <td><span class="pill">${esc(p.paso)}</span></td>
+      <td><span class="sub" style="font-size:12.5px">${esc(p.grupo)}</span></td>
+      <td style="white-space:nowrap">${esc(p.fecha)}</td>
+    </tr>`).join("") : `<tr><td colspan="6" class="empty">No hay ofertas que coincidan con la búsqueda.</td></tr>`;
+  pMore.hidden = list.length <= 25;
+  pMore.textContent = pAll ? "Mostrar menos" : `Mostrar las ${list.length}`;
+}
+pSearch.oninput = () => { pAll = false; renderPosts(); };
+pStep.onchange = () => { pAll = false; renderPosts(); };
+pMore.onclick = () => { pAll = !pAll; renderPosts(); };
+
+// ===== Rutas =====
+document.getElementById("routes").innerHTML = D.rutas.map(r => `
+  <div class="route">
+    <b>${esc(r.origen)}</b>
+    <span>${esc(r.ruta)}</span>
+    <span class="mono">${esc(r.transito)}${r.flete40 && r.flete40 !== "—" ? " · 40' " + esc(r.flete40) + " USD" : ""}</span>
+    <p>${esc(r.uso)}</p>
+    <p>${esc(r.notas)}</p>
+  </div>`).join("");
+
+document.getElementById("srcMeta").textContent = `${D.fuente.archivos.join(" · ")} · tasa elTOQUE ${int.format(TASA)} CUP/USD (${D.fuente.tasaFecha})`;
+document.getElementById("foot").innerHTML = `
+  <span>${esc(D.fuente.escaneo)}.</span>
+  <span>Coste puesto = (precio de fábrica + flete ÷ unidades) × (1 + arancel y tasa de cambio) + gastos fijos de aduana y puerto (${usd0.format(D.productos[0].gastosFijos)} por contenedor) ÷ unidades. Ganancia = (precio de venta − coste puesto) × unidades. ROI = ganancia ÷ inversión.</span>
+  <span>Los datos personales de contacto (emails y teléfonos) se han quitado de la página.</span>`;
+
+render(); renderQuotes(); renderPosts();
 </script>
