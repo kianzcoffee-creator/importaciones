@@ -1,1 +1,20 @@
+# Datos sin cifrar: nunca se suben (solo data.enc.json, que va cifrado)
 data.js
+*.xlsx
+*.xls
+*.csv
+
+# Contraseñas, claves y variables de entorno
+.env
+.env.*
+*.pw
+pw.txt
+password*
+secrets*
+*.key
+*.pem
+
+# Sistema y herramientas
+.DS_Store
+node_modules/
+__pycache__/

@@ -6,8 +6,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
 
 const password = process.env.IMPORT_PASSWORD;
-if (!password || password.length < 12) {
-  console.error("Define IMPORT_PASSWORD (mínimo 12 caracteres).");
+if (!password || password.length < 8) {
+  console.error("Define IMPORT_PASSWORD (mínimo 8 caracteres).");
   process.exit(1);
 }
 const src = readFileSync("data.js", "utf8");
