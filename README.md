@@ -94,15 +94,16 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs campaign d-arroz donantes 14
 MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
 ```
 
-### Tienda, fotos y seguimiento de barcos
+### Diseño, fotos y seguimiento de barcos
 
-- La web del mercado funciona como una tienda: buscador con categorías, portada, ficha de cada
-  producto con su foto, pedido (carrito) que se envía por WhatsApp o email, compra en grupo y donaciones.
-- Fotos: `mercado/img/<id>.jpg` (900×900). Cada anuncio las lista en `fotos`. Sin foto, la web dibuja un saco, lata o caja.
-- **Barcos en camino** (`#/envios`): por cada barco se ve una barra de avance de origen a Cuba,
-  los días que faltan y la etapa (salida, navegando, llegó, aduana, entregado). Con IMO o MMSI se
-  abre el mapa en vivo de VesselFinder y hay enlaces a VesselFinder y MarineTraffic.
-- **Administración** (`#/admin`, enlace en el pie): formulario para añadir o editar barcos con vista
-  previa. "Guardar y publicar" cifra los datos en el navegador y los sube a GitHub con un token
-  *fine-grained* que solo tenga **Contents: Read and write** en este repositorio. También se puede
-  hacer con `node scripts/mercado.mjs shipment-add barco.json`.
+- Portada sencilla: los contenedores con su foto, categorías (Comida y bebidas · Solar · Transporte) y buscador.
+- Al tocar un producto se abre su ficha: foto, precio, datos y tres opciones: **cómpralo entero**,
+  **cómpralo por partes** (compra en grupo con su avance, o proponer compartirlo) y **dónalo a Cuba**
+  (al costo + gestión, con el plan de reparto). Debajo va el **seguimiento del barco**.
+- Fotos: `mercado/img/<id>.jpg` (900×900), listadas en `fotos` de cada anuncio. Sin foto se dibuja un saco, lata o caja.
+- Seguimiento: por cada barco se ve la ruta, el avance según fechas, los días que faltan, la ETA, los
+  números (barco, IMO, naviera, contenedor, BL) y, con IMO o MMSI, el mapa en vivo de VesselFinder.
+- **Administración** (`#/admin`, enlace en el pie): formulario para añadir o editar barcos y marcar qué
+  productos llevan, con vista previa. "Guardar y publicar" cifra los datos en el navegador y los sube a
+  GitHub con un token *fine-grained* con **Contents: Read and write** solo en este repositorio.
+  También: `node scripts/mercado.mjs shipment-add barco.json`.

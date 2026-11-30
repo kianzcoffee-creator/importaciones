@@ -314,6 +314,38 @@ footer b { color: #fff; display: block; margin-bottom: 6px; }
 footer a { color: var(--nav-muted); text-decoration: none; display: block; padding: 2px 0; }
 footer a:hover { color: #fff; }
 
+/* Diseño sencillo */
+.mast { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; padding-block: 24px 18px; border-bottom: 2px solid var(--ink); }
+.mast .brand { text-decoration: none; min-width: 0; }
+.mast h1 { font-size: clamp(32px, 6vw, 54px); font-weight: 800; font-stretch: 80%; line-height: 1; text-transform: uppercase; }
+.lead { margin: 0; color: var(--muted); max-width: 70ch; font-size: 16px; }
+.bar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
+.bar .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bar input { max-width: 320px; }
+@media (max-width: 600px) { .bar input { max-width: none; } }
+a.pcard { text-decoration: none; color: inherit; }
+a.pcard .pbody > span { display: block; }
+.back { color: var(--info); text-decoration: none; font-size: 14px; font-weight: 600; }
+.pdp2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+@media (max-width: 760px) { .pdp2 { grid-template-columns: 1fr; padding: 14px; } }
+.pdp2 .photo { aspect-ratio: 1; background: var(--tile); border-radius: 8px; overflow: hidden; position: relative; border: 1px solid var(--line); }
+.pdp2 .photo img { width: 100%; height: 100%; object-fit: contain; }
+.pdp2 .info { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.pdp2 h1 { font-family: var(--body); font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; line-height: 1.25; letter-spacing: 0; }
+.facts2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin: 0; }
+.facts2 div { background: var(--surface); padding: 8px 12px; min-width: 0; }
+.facts2 dt { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.facts2 dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.opt { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--cta); border-radius: 8px; padding: 18px; display: grid; gap: 10px; align-content: start; }
+.opt:nth-child(2) { border-top-color: var(--accent); }
+.opt.don { border-top-color: var(--good); }
+.opt h2 { font-size: 22px; font-weight: 800; font-stretch: 85%; }
+.btn.good { background: var(--good); color: #fff; border-color: var(--good); }
+.btn.good:hover { filter: brightness(1.08); }
+.footrow { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-block: 16px 28px; }
+.footrow a { color: var(--muted); display: inline; }
+.facts2 div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -338,9 +370,9 @@ footer a:hover { color: #fff; }
 </div>
 
 <div id="app" hidden>
-  <header class="top" id="top"></header>
+  <header id="top"></header>
   <main class="wrap gut" id="main"></main>
-  <footer class="foot" id="foot"></footer>
+  <footer id="foot"></footer>
 </div>
 
 <dialog id="newDlg" aria-labelledby="nTitle"><form class="dlg" id="newForm" novalidate></form></dialog>
@@ -410,24 +442,19 @@ if (lang !== "es" && lang !== "en") lang = "es";
 const L = (es, en) => lang === "es" ? es : en;
 
 /* ---------- Datos ---------- */
-const published = (DATA.listings || []).filter(l => l && l.id && l.titulo);
+const published = (DATA.listings || []).filter(l => l && l.id && l.titulo && !l.ejemplo);
 const pubIds = new Set(published.map(l => l.id));
 let mine = store.get("mercado.misAnuncios", []).filter(l => l && l.id && !pubIds.has(l.id));
 const all = () => [...mine, ...published];
 const CAMPS = (DATA.campanas || []).filter(c => c && c.id);
-let SHIPS = (DATA.envios || []).filter(s => s && s.id);
-let cart = store.get("mercado.pedido", []).filter(i => i && published.some(l => l.id === i.id));
-const saveCart = () => store.set("mercado.pedido", cart);
-const builder = {};
+let SHIPS = (DATA.envios || []).filter(s => s && s.id && !s.ejemplo);
 
-const CATS = ["alimentos", "bebidas", "carnicos", "aseo", "energia", "construccion", "electrodomesticos", "otros"];
-const CAT = { alimentos: ["Alimentos", "Food"], bebidas: ["Bebidas", "Drinks"], carnicos: ["Cárnicos y congelados", "Meat & frozen"], aseo: ["Aseo e higiene", "Toiletries"],
-  energia: ["Energía solar", "Solar energy"], construccion: ["Construcción", "Construction"], electrodomesticos: ["Electrodomésticos", "Appliances"], otros: ["Otros", "Other"] };
-const ST = { "en-origen": ["En origen", "At origin"], "en-transito": ["En tránsito", "In transit"], "en-puerto": ["En puerto", "In port"], "en-almacen": ["En almacén", "In warehouse"] };
+const CATS = ["comida", "solar", "transporte"];
+const CAT = { comida: ["Comida y bebidas", "Food & drinks"], solar: ["Solar", "Solar"], transporte: ["Transporte", "Transport"] };
+// Los datos antiguos usan "alimentos" y "bebidas": cuentan como comida.
+const catOf = l => ({ alimentos: "comida", bebidas: "comida", carnicos: "comida", energia: "solar" })[l.categoria] || (CATS.includes(l.categoria) ? l.categoria : "comida");
+const catName = c => (CAT[c] || CAT.comida)[lang === "es" ? 0 : 1];
 const CONTAINERS = ["20'", "40'", "40' HC", "20' Reefer", "40' Reefer"];
-const catName = c => (CAT[c] || CAT.otros)[lang === "es" ? 0 : 1];
-const stName = s => (ST[s] || ["—", "—"])[lang === "es" ? 0 : 1];
-const catOf = l => CATS.includes(l.categoria) ? l.categoria : "otros";
 
 /* ---------- Utilidades ---------- */
 const $ = s => document.querySelector(s);
@@ -445,21 +472,18 @@ const byId = id => all().find(l => l.id === id);
 const pct = x => Math.round(x * 100) + "%";
 const DAY = 864e5;
 const daysLeft = d => d ? Math.ceil((new Date(d + "T23:59:59") - new Date()) / DAY) : null;
-const campFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "compra" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
-const donable = () => published.filter(l => !l.ejemplo && l.costoUnidad > 0 && l.donable !== false);
+const groupFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "compra" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
+const communityFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "donacion" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
+const canDonate = l => l.costoUnidad > 0 && l.donable !== false;
 const donCost = (l, frac) => l.costoUnidad * l.unidades * frac;
 const today = () => new Date().toISOString().slice(0, 10);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2400); }
-
 function priceHtml(v, big) {
   if (!(v > 0)) return `<div class="price${big ? " big" : ""}"><span class="v" style="font-size:${big ? 30 : 22}px">${esc(L("A negociar", "Negotiable"))}</span></div>`;
   return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(Math.round(v)).toLocaleString(loc())}</span></div>`;
 }
-function statusHtml(s) { return `<span class="status st-${esc(s)}"><i></i>${esc(stName(s))}</span>`; }
-
-/* Ilustración cuando no hay foto: saco, lata o caja según la unidad */
 function placeholder(l) {
-  const u = String(l.unidad || "").toLowerCase(), c = `var(--c-${catOf(l)})`;
+  const u = String(l.unidad || "").toLowerCase(), c = catOf(l) === "solar" ? "#c9a227" : catOf(l) === "transporte" ? "#5b6bb5" : "#b5642a";
   const shape = /saco/.test(u) ? `<path d="M30 22c10-6 50-6 60 0l6 70c1 8-4 12-12 12H36c-8 0-13-4-12-12z" fill="${c}" opacity=".9"/><path d="M34 22c8 5 44 5 52 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><rect x="40" y="48" width="40" height="26" rx="4" fill="#fff" opacity=".9"/>`
     : /lata/.test(u) ? `<rect x="38" y="18" width="44" height="84" rx="10" fill="${c}" opacity=".9"/><rect x="38" y="18" width="44" height="10" rx="5" fill="#cfd6dc"/><rect x="38" y="92" width="44" height="10" rx="5" fill="#cfd6dc"/><rect x="42" y="46" width="36" height="28" rx="4" fill="#fff" opacity=".9"/>`
     : `<rect x="22" y="34" width="76" height="62" rx="6" fill="${c}" opacity=".9"/><path d="M22 52h76" stroke="#fff" stroke-width="3" opacity=".6"/><rect x="44" y="62" width="32" height="20" rx="3" fill="#fff" opacity=".9"/>`;
@@ -470,45 +494,33 @@ function pic(l, eager) {
   return f ? `<img src="${esc(f)}" alt="${esc(l.titulo)}" ${eager ? "" : 'loading="lazy"'} decoding="async" width="900" height="900">` : placeholder(l);
 }
 
-/* ---------- Envíos: seguimiento del barco ---------- */
+/* ---------- Seguimiento del barco ---------- */
 const STAGES = ["salida", "navegando", "llegado", "aduana", "entregado"];
 const stageName = s => ({ salida: L("En puerto de salida", "At departure port"), navegando: L("Navegando", "At sea"), llegado: L("Llegó a Cuba", "Arrived in Cuba"),
   aduana: L("En aduana", "In customs"), entregado: L("Entregado", "Delivered") })[s] || s;
 const shipsFor = id => SHIPS.filter(s => (s.listingIds || []).includes(id));
 function voyage(s) {
   const dep = s.salida ? new Date(s.salida + "T12:00:00") : null, eta = s.eta ? new Date(s.eta + "T12:00:00") : null, now = new Date();
-  let stage = s.estado && s.estado !== "auto" ? s.estado : !dep || now < dep ? "salida" : eta && now >= eta ? "llegado" : "navegando";
+  const stage = s.estado && s.estado !== "auto" ? s.estado : !dep || now < dep ? "salida" : eta && now >= eta ? "llegado" : "navegando";
   let p = 0;
   if (["llegado", "aduana", "entregado"].includes(stage)) p = 1;
   else if (stage === "navegando" && dep && eta && eta > dep) p = Math.min(0.97, Math.max(0.03, (now - dep) / (eta - dep)));
-  const days = eta ? Math.max(0, Math.ceil((eta - now) / DAY)) : null;
-  const total = dep && eta ? Math.round((eta - dep) / DAY) : null;
-  return { stage, p, days, total };
+  return { stage, p, days: eta ? Math.max(0, Math.ceil((eta - now) / DAY)) : null, total: dep && eta ? Math.round((eta - dep) / DAY) : null };
 }
 function sea(s, v) {
-  // Ruta curva de origen (izquierda) a Cuba (derecha); el barco se coloca según el avance.
   const P0 = [60, 120], P1 = [330, -10], P2 = [600, 110], t = v.p;
   const x = (1 - t) ** 2 * P0[0] + 2 * (1 - t) * t * P1[0] + t * t * P2[0], y = (1 - t) ** 2 * P0[1] + 2 * (1 - t) * t * P1[1] + t * t * P2[1];
   const dx = 2 * (1 - t) * (P1[0] - P0[0]) + 2 * t * (P2[0] - P1[0]), dy = 2 * (1 - t) * (P1[1] - P0[1]) + 2 * t * (P2[1] - P1[1]), ang = Math.atan2(dy, dx) * 180 / Math.PI;
-  // trozo recorrido de la curva (de Casteljau)
   const q0 = [P0[0] + (P1[0] - P0[0]) * t, P0[1] + (P1[1] - P0[1]) * t];
   return `<svg viewBox="0 0 660 170" role="img" aria-label="${esc(L(`Avance del viaje: ${Math.round(v.p * 100)}%`, `Voyage progress: ${Math.round(v.p * 100)}%`))}">
     <path d="M0 150c40-8 80 8 120 0s80-8 120 0 80 8 120 0 80-8 120 0 80 8 120 0 60-8 60-8v28H0z" fill="#2f7fb5" opacity=".12"/>
     <path d="M${P0} Q${P1} ${P2}" fill="none" stroke="#7a8d99" stroke-width="2.5" stroke-dasharray="3 7" stroke-linecap="round"/>
     <path d="M${P0} Q${q0} ${x},${y}" fill="none" stroke="#e0651f" stroke-width="4" stroke-linecap="round"/>
-    <g><circle cx="${P0[0]}" cy="${P0[1]}" r="7" fill="#15212b"/><text x="${P0[0] - 20}" y="${P0[1] + 30}" text-anchor="start" font-size="14" font-weight="600" fill="currentColor">${esc(s.puertoSalida || s.origen || L("Origen", "Origin"))}</text></g>
-    <g><path d="M${P2[0] - 30} ${P2[1] + 2}c10-10 30-12 52-4 6 2 4 8-2 8-14 0-30 4-46 2-6 0-8-3-4-6z" fill="#3d8f7a"/><circle cx="${P2[0]}" cy="${P2[1]}" r="7" fill="#2c7a4d"/>
-      <text x="${P2[0] + 30}" y="${P2[1] + 32}" text-anchor="end" font-size="14" font-weight="600" fill="currentColor">${esc(s.puertoLlegada || "Mariel, Cuba")}</text></g>
-    <g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})">
-      <path d="M-22 4h44l-8 10h-28z" fill="#0f1d2b"/><rect x="-16" y="-8" width="9" height="12" fill="#e0651f"/><rect x="-6" y="-8" width="9" height="12" fill="#2f7fb5"/><rect x="4" y="-8" width="9" height="12" fill="#c9a227"/><rect x="13" y="-14" width="5" height="18" fill="#e4eaef"/>
-    </g>
+    <circle cx="${P0[0]}" cy="${P0[1]}" r="7" fill="#15212b"/><text x="${P0[0] - 20}" y="${P0[1] + 30}" font-size="14" font-weight="600" fill="currentColor">${esc(s.puertoSalida || L("Origen", "Origin"))}</text>
+    <path d="M${P2[0] - 30} ${P2[1] + 2}c10-10 30-12 52-4 6 2 4 8-2 8-14 0-30 4-46 2-6 0-8-3-4-6z" fill="#3d8f7a"/><circle cx="${P2[0]}" cy="${P2[1]}" r="7" fill="#2c7a4d"/>
+    <text x="${P2[0] + 30}" y="${P2[1] + 32}" text-anchor="end" font-size="14" font-weight="600" fill="currentColor">${esc(s.puertoLlegada || "Mariel, Cuba")}</text>
+    <g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})"><path d="M-22 4h44l-8 10h-28z" fill="#0f1d2b"/><rect x="-16" y="-8" width="9" height="12" fill="#e0651f"/><rect x="-6" y="-8" width="9" height="12" fill="#2f7fb5"/><rect x="4" y="-8" width="9" height="12" fill="#c9a227"/><rect x="13" y="-14" width="5" height="18" fill="#e4eaef"/></g>
   </svg>`;
-}
-function vesselLinks(s) {
-  const id = digits(s.imo), mmsi = digits(s.mmsi), name = String(s.barco || "").trim();
-  const vf = id ? `https://www.vesselfinder.com/vessels/details/${id}` : mmsi ? `https://www.vesselfinder.com/vessels/details/${mmsi}` : name ? `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(name)}` : "";
-  const mt = id ? `https://www.marinetraffic.com/en/ais/details/ships/imo:${id}` : mmsi ? `https://www.marinetraffic.com/en/ais/details/ships/mmsi:${mmsi}` : "";
-  return { vf, mt, live: !!(id || mmsi) };
 }
 function liveMapFrame(s) {
   const id = digits(s.imo), mmsi = digits(s.mmsi);
@@ -516,308 +528,165 @@ function liveMapFrame(s) {
   const doc = `<!doctype html><html><body style="margin:0"><script>${vars}<\/script><script src="https://www.vesselfinder.com/aismap.js"><\/script></body></html>`;
   return `<iframe title="${esc(L("Mapa en vivo del barco", "Live ship map"))}" sandbox="allow-scripts allow-same-origin allow-popups" srcdoc="${esc(doc)}"></iframe>`;
 }
-function tracker(s, opts = {}) {
-  const v = voyage(s), links = vesselLinks(s), idx = STAGES.indexOf(v.stage), items = (s.listingIds || []).map(byId).filter(Boolean);
-  const head = v.stage === "navegando" ? (v.days != null ? `<b>${v.days}</b><span>${esc(v.days === 1 ? L("día para llegar", "day to arrival") : L("días para llegar", "days to arrival"))}</span>` : "")
-    : v.stage === "salida" ? (s.salida ? `<b>${Math.max(0, daysLeft(s.salida))}</b><span>${esc(L("días para zarpar", "days to departure"))}</span>` : "")
+function tracker(s) {
+  const v = voyage(s), idx = STAGES.indexOf(v.stage), imo = digits(s.imo), mmsi = digits(s.mmsi);
+  const vf = imo ? `https://www.vesselfinder.com/vessels/details/${imo}` : mmsi ? `https://www.vesselfinder.com/vessels/details/${mmsi}` : s.barco ? `https://www.vesselfinder.com/vessels?name=${encodeURIComponent(s.barco)}` : "";
+  const mt = imo ? `https://www.marinetraffic.com/en/ais/details/ships/imo:${imo}` : mmsi ? `https://www.marinetraffic.com/en/ais/details/ships/mmsi:${mmsi}` : "";
+  const head = v.stage === "navegando" && v.days != null ? `<b>${v.days}</b><span>${esc(v.days === 1 ? L("día para llegar", "day to arrival") : L("días para llegar", "days to arrival"))}</span>`
+    : v.stage === "salida" && s.salida ? `<b>${Math.max(0, daysLeft(s.salida))}</b><span>${esc(L("días para zarpar", "days to departure"))}</span>`
     : `<b style="color:var(--good)">✓</b><span>${esc(stageName(v.stage))}</span>`;
-  return `<article class="voyage" id="ship-${esc(s.id)}">
-    <div class="voyage-head"><div><div class="eyebrow">${esc(L("Seguimiento del barco", "Ship tracking"))}${s.ejemplo ? ` · <span class="tag ex">${esc(L("Ejemplo", "Example"))}</span>` : ""}</div>
-      <h3>${esc(s.barco || L("Barco por confirmar", "Ship to be confirmed"))}</h3>
-      <div class="hint">${esc(s.naviera || "")}${items.length && !opts.noItems ? `${s.naviera ? " · " : ""}${items.map(l => `<a href="#/p/${encodeURIComponent(l.id)}" style="color:var(--info)">${esc(l.titulo)}</a>`).join(", ")}` : ""}</div></div>
+  return `<section class="voyage" id="ship-${esc(s.id)}">
+    <div class="voyage-head"><div><div class="eyebrow">🚢 ${esc(L("Seguimiento del barco", "Ship tracking"))}</div><h3>${esc(s.barco || L("Barco por confirmar", "Ship to be confirmed"))}</h3>
+      <div class="hint">${esc(s.puertoSalida || "")} → ${esc(s.puertoLlegada || "Mariel, Cuba")} · ${esc(L("Llegada prevista", "ETA"))} <b style="color:var(--ink)">${fmtDate(s.eta)}</b></div></div>
       <div class="countdown">${head}</div></div>
     <div class="sea">${sea(s, v)}</div>
-    <div class="vbar">${`<div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v.p * 100)}"><div style="width:${(v.p * 100).toFixed(1)}%"></div></div>`}
-      <div class="meter-row"><span>${esc(L("Salida", "Departed"))} ${fmtDate(s.salida)}</span><b>${Math.round(v.p * 100)}% ${esc(L("del viaje", "of the voyage"))}</b><span>${esc(L("Llegada prevista", "ETA"))} ${fmtDate(s.eta)}</span></div></div>
+    <div class="vbar"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(v.p * 100)}"><div style="width:${(v.p * 100).toFixed(1)}%"></div></div>
+      <div class="meter-row"><span>${esc(L("Salida", "Departed"))} ${fmtDate(s.salida)}</span><b>${Math.round(v.p * 100)}% ${esc(L("del viaje", "of the voyage"))}</b><span>${esc(L("Llegada", "Arrival"))} ${fmtDate(s.eta)}</span></div></div>
     <div class="stages">${STAGES.map((st, i) => `<div class="${i < idx ? "done" : i === idx ? "now" : ""}">${esc(stageName(st))}</div>`).join("")}</div>
     ${s.nota ? `<p style="margin:12px 18px 0;font-size:14px">📣 ${esc(s.nota)}</p>` : ""}
-    <dl class="vfacts" style="margin-bottom:0">
-      ${[[L("Barco", "Vessel"), s.barco], ["IMO", s.imo], ["MMSI", s.mmsi], [L("Naviera", "Shipping line"), s.naviera], [L("Contenedor", "Container"), s.contenedor], ["BL", s.bl],
-        [L("Viaje", "Voyage"), v.total ? L(`${v.total} días`, `${v.total} days`) : ""], [L("Actualizado", "Updated"), fmtDate(s.actualizado)]].filter(([, x]) => x).map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}
-    </dl>
-    <div class="vlinks">${links.live ? `<button class="btn small primary" type="button" data-livemap="${esc(s.id)}">${esc(L("Ver el barco en vivo en el mapa", "See the ship live on the map"))}</button>` : ""}
-      ${links.vf ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(links.vf)}">VesselFinder ↗</a>` : ""}${links.mt ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(links.mt)}">MarineTraffic ↗</a>` : ""}
-      <span class="hint">${esc(L("La barra avanza según la fecha de salida y la llegada prevista; el mapa muestra la posición real del barco.", "The bar moves with the departure date and ETA; the map shows the ship's real position."))}</span></div>
-    <div class="livemap" id="map-${esc(s.id)}" hidden></div>
-  </article>`;
+    <dl class="vfacts">${[[L("Barco", "Vessel"), s.barco], ["IMO", s.imo], ["MMSI", s.mmsi], [L("Naviera", "Shipping line"), s.naviera], [L("Nº de contenedor", "Container no."), s.contenedor], ["BL", s.bl],
+      [L("Salida", "Departure"), fmtDate(s.salida)], [L("Llegada prevista", "ETA"), fmtDate(s.eta)], [L("Duración del viaje", "Voyage length"), v.total ? L(`${v.total} días`, `${v.total} days`) : ""], [L("Actualizado", "Updated"), fmtDate(s.actualizado)]]
+      .filter(([, x]) => x && x !== "—").map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
+    <div class="vlinks">${imo || mmsi ? `<button class="btn small primary" type="button" data-livemap="${esc(s.id)}">${esc(L("Ver el barco en vivo en el mapa", "See the ship live on the map"))}</button>` : ""}
+      ${vf ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(vf)}">VesselFinder ↗</a>` : ""}${mt ? `<a class="btn small" target="_blank" rel="noopener" href="${esc(mt)}">MarineTraffic ↗</a>` : ""}</div>
+    <div class="livemap" hidden></div>
+  </section>`;
 }
 function shipChip(l) {
   const s = shipsFor(l.id)[0]; if (!s) return "";
   const v = voyage(s);
   return `<span class="ship-chip">🚢 ${esc(v.stage === "navegando" && v.days != null ? L(`Llega en ${v.days} días`, `Arrives in ${v.days} days`) : stageName(v.stage))}</span>`;
 }
-function badges(l) {
-  const b = [];
-  if (isMine(l)) b.push(`<span class="tag pend">${esc(L("Pendiente", "Pending"))}</span>`);
-  if (l.ejemplo) b.push(`<span class="tag ex">${esc(L("Ejemplo", "Example"))}</span>`);
-  if (l.tipo === "demanda") b.push(`<span class="tag">${esc(L("Se busca", "Wanted"))}</span>`);
-  if (campFor(l.id)) b.push(`<span class="tag grp">${esc(L("Compra en grupo", "Group buy"))}</span>`);
-  if (shipsFor(l.id).length) b.push(`<span class="tag ship">🚢 ${esc(L("En camino", "On its way"))}</span>`);
-  if (l.fraccionable) b.push(`<span class="tag">${esc(L("Por partes", "In parts"))}</span>`);
-  return b.join("");
-}
 
-/* ---------- Estado y rutas ---------- */
-const state = { q: "", cat: "", type: "", status: "", kind: "", frac: false, min: "", max: "", sort: "rel" };
+/* ---------- Rutas ---------- */
+const state = { q: "", cat: "" };
 function route() {
-  const h = location.hash.replace(/^#\/?/, "");
-  const [view, arg] = h.split("/");
-  return { view: ["p", "grupo", "donar", "pedido", "envios", "admin"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
+  const [view, arg] = location.hash.replace(/^#\/?/, "").split("/");
+  return { view: ["p", "admin"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
 }
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
 /* ---------- Cabecera y pie ---------- */
 function renderTop() {
-  const r = route(), count = cart.reduce((s, i) => s + i.qty, 0);
-  $("#top").innerHTML = `
-  <div class="wrap gut top-row">
-    <a class="logo" href="#/" aria-label="${esc(L("Inicio", "Home"))}">
-      <svg viewBox="0 0 38 28" aria-hidden="true"><rect x="1" y="4" width="36" height="20" rx="2" fill="#e0651f"/><path d="M7 7v14M12 7v14M17 7v14M22 7v14M27 7v14M32 7v14" stroke="#fff" stroke-opacity=".45" stroke-width="1.6"/></svg>
-      <span><b>${esc(L("Mercado de Contenedores", "Container Market"))}</b><small>${esc(L("Destino Cuba", "Shipping to Cuba"))}</small></span>
-    </a>
-    <form class="search" id="searchForm" role="search">
-      <select id="sCat" aria-label="${esc(L("Categoría", "Category"))}"><option value="">${esc(L("Todo", "All"))}</option>${CATS.map(c => `<option value="${c}" ${state.cat === c ? "selected" : ""}>${esc(catName(c))}</option>`).join("")}</select>
-      <input type="search" id="sQ" value="${esc(state.q)}" placeholder="${esc(L("Busca arroz, refresco, harina…", "Search rice, soda, flour…"))}" aria-label="${esc(L("Buscar", "Search"))}">
-      <button type="submit" aria-label="${esc(L("Buscar", "Search"))}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-    </form>
-    <div class="top-actions">
-      <button class="top-btn" type="button" id="langBtn" aria-label="${esc(L("Switch to English", "Cambiar a español"))}">${lang === "es" ? "EN" : "ES"}</button>
-      <button class="top-btn" type="button" data-new><span><small>${esc(L("¿Tienes un contenedor?", "Have a container?"))}</small>${esc(L("Publicar", "Sell"))}</span></button>
-      <a class="top-btn cart-btn" href="#/pedido" aria-label="${esc(L("Mi pedido", "My order"))}">
-        <svg viewBox="0 0 32 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M1 3h5l3 14h17l3-10H8"/><circle cx="12" cy="22" r="2"/><circle cx="24" cy="22" r="2"/></svg>
-        <span class="cart-count">${count}</span><span class="hide-sm">${esc(L("Pedido", "Order"))}</span>
-      </a>
-    </div>
-  </div>
-  <nav class="subnav" aria-label="${esc(L("Secciones", "Sections"))}"><div class="wrap gut subnav-row">
-    <a href="#/" ${r.view === "home" && !state.cat ? 'aria-current="page"' : ""} data-cat="">${esc(L("Todos los contenedores", "All containers"))}</a>
-    ${CATS.filter(c => all().some(l => catOf(l) === c)).map(c => `<a href="#/" data-cat="${c}" ${r.view === "home" && state.cat === c ? 'aria-current="page"' : ""}>${esc(catName(c))}</a>`).join("")}
-    <a href="#/envios" class="hl" ${r.view === "envios" ? 'aria-current="page"' : ""}>🚢 ${esc(L("Barcos en camino", "Ships on the way"))}</a>
-    <a href="#/grupo" class="hl" ${r.view === "grupo" ? 'aria-current="page"' : ""}>${esc(L("Compra en grupo", "Group buy"))}</a>
-    <a href="#/donar" class="hl" ${r.view === "donar" ? 'aria-current="page"' : ""}>${esc(L("Dona un contenedor", "Donate a container"))}</a>
-  </div></nav>`;
-}
-function renderFoot() {
-  $("#foot").innerHTML = `<div class="wrap gut">
-    <div><b>${esc(L("Mercado de Contenedores", "Container Market"))}</b>${esc(L("Contenedores completos, por partes o donados, con destino a Cuba.", "Full, shared or donated containers shipping to Cuba."))}</div>
-    <div><b>${esc(L("Comprar", "Buy"))}</b><a href="#/">${esc(L("Todos los contenedores", "All containers"))}</a><a href="#/grupo">${esc(L("Compra en grupo", "Group buy"))}</a><a href="#/envios">${esc(L("Barcos en camino", "Ships on the way"))}</a><a href="#/pedido">${esc(L("Mi pedido", "My order"))}</a></div>
-    <div><b>${esc(L("Ayudar", "Help"))}</b><a href="#/donar">${esc(L("Dona un contenedor", "Donate a container"))}</a><a href="#/donar" data-scroll="community">${esc(L("Contenedores comunitarios", "Community containers"))}</a></div>
-    <div><b>${esc(L("Vender", "Sell"))}</b><a href="#/" data-new>${esc(L("Publicar un contenedor", "List a container"))}</a><a href="../">${esc(L("Comparativa de importaciones", "Import comparison"))}</a><a href="#/admin">${esc(L("Administración", "Admin"))}</a></div>
-    <div class="hint" style="grid-column:1/-1;color:var(--nav-muted)">${esc(L("Los precios los fija cada vendedor. Nada se paga en esta web: cada pedido se confirma por escrito antes de pagar.", "Each seller sets their own price. Nothing is paid on this site: every order is confirmed in writing before payment."))}</div>
+  $("#top").innerHTML = `<div class="wrap gut mast">
+    <a class="brand" href="#/"><div class="eyebrow">${esc(L("Importación directa · destino Cuba", "Direct import · shipping to Cuba"))}</div><h1>${esc(L("Mercado de Contenedores", "Container Market"))}</h1></a>
+    <div class="actions"><button class="btn small" type="button" id="langBtn">${lang === "es" ? "EN" : "ES"}</button><button class="btn small primary" type="button" data-new>${esc(L("+ Publicar un contenedor", "+ List a container"))}</button></div>
   </div>`;
 }
+function renderFoot() {
+  $("#foot").innerHTML = `<div class="wrap gut footrow">
+    <span>${esc(L("Nada se paga en esta web: cada pedido se confirma por escrito antes de pagar.", "Nothing is paid on this site: every order is confirmed in writing before payment."))}</span>
+    <span><a href="../">${esc(L("Comparativa de importaciones", "Import comparison"))}</a> · <a href="#/admin">${esc(L("Administración", "Admin"))}</a></span></div>`;
+}
 
-/* ---------- Portada ---------- */
-function heroArt() {
-  const cols = ["#e0651f", "#2f7fb5", "#c9a227", "#3d8f7a", "#b5642a", "#5b6bb5", "#e0651f", "#7a8d99"];
-  let boxes = "";
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 7 - r; c++) {
-    const x = 90 + c * 46 + r * 23, y = 150 - r * 26, col = cols[(c + r * 3) % cols.length];
-    boxes += `<rect x="${x}" y="${y}" width="44" height="24" rx="2" fill="${col}"/><path d="M${x + 8} ${y + 3}v18M${x + 16} ${y + 3}v18M${x + 24} ${y + 3}v18M${x + 32} ${y + 3}v18" stroke="#fff" stroke-opacity=".35" stroke-width="1.4"/>`;
-  }
-  return `<svg viewBox="0 0 520 260" aria-hidden="true">
-    <circle cx="430" cy="64" r="30" fill="#f3b23c" opacity=".9"/>${boxes}
-    <path d="M60 176h420l-34 52H98z" fill="#0f1d2b"/><path d="M60 176h420l-6 10H66z" fill="#e0651f"/>
-    <rect x="400" y="118" width="40" height="58" fill="#e4eaef"/><rect x="406" y="126" width="28" height="8" fill="#2f7fb5"/><rect x="418" y="96" width="8" height="22" fill="#e4eaef"/>
-    <path d="M0 236c40-10 80 10 120 0s80-10 120 0 80 10 120 0 80-10 120 0 40 10 40 10v24H0z" fill="#2f7fb5" opacity=".55"/>
-    <path d="M0 248c40-8 80 8 120 0s80-8 120 0 80 8 120 0 80-8 120 0 40 8 40 8v12H0z" fill="#9fd0f0" opacity=".45"/></svg>`;
-}
-function filtered() {
-  const q = state.q.trim().toLowerCase(), min = +state.min || 0, max = +state.max || Infinity;
-  const list = all().filter(l =>
-    (!state.cat || catOf(l) === state.cat) && (!state.type || l.contenedor === state.type) && (!state.status || l.estado === state.status) &&
-    (!state.kind || l.tipo === state.kind) && (!state.frac || l.fraccionable || campFor(l.id)) &&
-    (!(min || max < Infinity) || (l.precioContenedor >= min && l.precioContenedor <= max)) &&
-    (!q || [l.titulo, l.marca, l.descripcion, l.origen, l.destino, l.vendedor?.nombre, catName(l.categoria)].join(" ").toLowerCase().includes(q)));
-  const price = l => l.precioContenedor > 0 ? l.precioContenedor : null;
-  const nz = (a, b, d) => a == null && b == null ? 0 : a == null ? 1 : b == null ? -1 : (a - b) * d;
-  const S = {
-    rel: (a, b) => (isMine(b) - isMine(a)) || (!!a.ejemplo - !!b.ejemplo) || ((a.top || 99) - (b.top || 99)) || String(b.publicado).localeCompare(String(a.publicado)),
-    new: (a, b) => String(b.publicado || "").localeCompare(String(a.publicado || "")),
-    up: (a, b) => nz(price(a), price(b), 1), down: (a, b) => nz(price(a), price(b), -1), unit: (a, b) => nz(unitPrice(a), unitPrice(b), 1),
-  };
-  return list.sort(S[state.sort] || S.rel);
-}
+/* ---------- Portada: los contenedores ---------- */
 function card(l) {
-  const up = unitPrice(l), v = l.vendedor || {}, grp = campFor(l.id), href = `#/p/${encodeURIComponent(l.id)}`;
-  return `<article class="pcard">
-    <a class="ph-wrap" href="${href}" tabindex="-1" aria-hidden="true">${pic(l)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}<span class="badges">${badges(l)}</span></a>
-    <div class="pbody">
-      <a class="ptitle" href="${href}">${esc(l.titulo)}</a>
-      <div class="pmeta">${esc(l.contenedor || "")} · ${l.unidades ? num(l.unidades) + " " + esc(l.unidad || "") : ""}</div>
+  const up = unitPrice(l), href = `#/p/${encodeURIComponent(l.id)}`;
+  return `<a class="pcard" href="${href}">
+    <span class="ph-wrap">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}${isMine(l) ? `<span class="badges"><span class="tag pend">${esc(L("Pendiente", "Pending"))}</span></span>` : ""}</span>
+    <span class="pbody">
+      <span class="ptitle">${esc(l.titulo)}</span>
       ${priceHtml(l.precioContenedor)}
-      <div class="punit">${l.precioContenedor > 0 ? esc(L("por contenedor", "per container")) + (up ? ` · ${unitMoney(up)}/${esc(singular(l.unidad))}` : "") : ""}</div>
-      ${grp ? `<div class="punit" style="color:var(--info);font-weight:600">${esc(L(`o por partes desde ${money(grp.precioParte)}`, `or in shares from ${money(grp.precioParte)}`))}</div>` : ""}
-      <div class="pmeta">${esc(l.origen || "—")} → ${esc(l.destino || "—")}</div>
+      <span class="punit">${l.precioContenedor > 0 ? esc(L("por contenedor", "per container")) + (up ? ` · ${unitMoney(up)}/${esc(singular(l.unidad))}` : "") : ""}</span>
+      <span class="pmeta">${esc(l.contenedor || "")} · ${l.unidades ? num(l.unidades) + " " + esc(l.unidad || "") : ""}</span>
       ${shipChip(l)}
-      <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">${statusHtml(l.estado)}<span class="seller">${esc(v.nombre || "")}${v.verificado ? ` <span class="verified">✓</span>` : ""}</span></div>
-      ${l.tipo === "demanda" || l.ejemplo || isMine(l) ? `<a class="btn small" href="${href}">${esc(L("Ver detalles", "See details"))}</a>`
-        : `<button class="btn cta small" type="button" data-add="${esc(l.id)}">${esc(L("Añadir al pedido", "Add to order"))}</button>`}
-    </div></article>`;
-}
-function mini(l) {
-  return `<a class="mini" href="#/p/${encodeURIComponent(l.id)}"><span class="ph-wrap">${pic(l)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}</span>
-    <span class="t">${esc(l.titulo)}</span>${priceHtml(l.precioContenedor)}</a>`;
+    </span></a>`;
 }
 function renderHome() {
-  const real = published.filter(l => !l.ejemplo && l.tipo !== "demanda"), top = real.filter(l => l.top).sort((a, b) => a.top - b.top);
-  const g = CAMPS.find(c => c.tipo === "compra"), gl = g && byId(g.listingId), d = CAMPS.find(c => c.tipo === "donacion"), dl = d && byId(d.listingId);
-  const ship = SHIPS.filter(s => voyage(s).stage !== "entregado").sort((a, b) => !!a.ejemplo - !!b.ejemplo)[0];
-  const list = filtered(), searching = state.q || state.cat;
+  const q = state.q.trim().toLowerCase();
+  const list = all().filter(l => (!state.cat || catOf(l) === state.cat) && (!q || [l.titulo, l.marca, l.descripcion, l.origen].join(" ").toLowerCase().includes(q)))
+    .sort((a, b) => (isMine(b) - isMine(a)) || ((a.top || 99) - (b.top || 99)) || String(b.publicado).localeCompare(String(a.publicado)));
   $("#main").innerHTML = `
-    ${searching ? "" : `<section class="hero">
-      <div class="hero-text">
-        <div class="eyebrow" style="color:#f3b23c">${esc(L("Importación directa · La Habana", "Direct import · Havana"))}</div>
-        <h1>${esc(L("Contenedores completos, directo a Cuba", "Full containers, straight to Cuba"))}</h1>
-        <p>${esc(L("Compra un contenedor entero, comparte uno con otros negocios o dona uno al pueblo cubano. Precios claros por contenedor y por unidad, y el barco a la vista hasta que llega.", "Buy a whole container, share one with other businesses, or donate one to the Cuban people. Clear prices per container and per unit, and the ship in sight until it arrives."))}</p>
-        <div class="ctas"><a class="btn cta" href="#/" data-scroll="results">${esc(L("Ver contenedores", "Browse containers"))}</a><a class="btn ghost" href="#/grupo">${esc(L("Compra en grupo", "Group buy"))}</a><a class="btn ghost" href="#/donar">${esc(L("Dona un contenedor", "Donate a container"))}</a></div>
-        <div class="hero-stats"><span><b>${real.length}</b>${esc(L("contenedores a la venta", "containers for sale"))}</span><span><b>${SHIPS.filter(s => voyage(s).stage === "navegando").length}</b>${esc(L("barcos navegando", "ships at sea"))}</span><span><b>${esc(L("Por escrito", "In writing"))}</b>${esc(L("antes de pagar", "before you pay"))}</span></div>
-      </div>
-      <div class="hero-art">${heroArt()}</div>
-    </section>
-
-    <section class="tiles">
-      <div class="tile"><h2>${esc(L("Top 10 de Kianz", "Kianz Top 10"))}</h2>
-        <div class="quad">${top.slice(0, 4).map(l => `<a href="#/p/${encodeURIComponent(l.id)}"><span class="ph-wrap">${pic(l, true)}</span>${esc(l.titulo.split(",")[0])}</a>`).join("")}</div>
-        <a class="more" href="#/" data-scroll="top10">${esc(L("Ver el Top 10", "See the Top 10"))}</a></div>
-      ${g && gl ? `<div class="tile"><h2>${esc(L("Comparte un contenedor", "Share a container"))}</h2>
-        <a class="one ph-wrap" href="#/grupo">${pic(gl, true)}</a>
-        <div><b>${esc(gl.titulo)}</b><div class="hint">${esc(L(`${g.partes} partes de ${money(g.precioParte)}`, `${g.partes} shares of ${money(g.precioParte)}`))}</div></div>
-        <div class="meter"><div style="width:${Math.min(100, (g.partesTomadas || 0) / g.partes * 100)}%"></div></div>
-        <a class="more" href="#/grupo">${esc(L("Ver compras en grupo", "See group buys"))}</a></div>` : ""}
-      ${dl ? `<div class="tile"><h2>${esc(L("Dona un contenedor a Cuba", "Donate a container to Cuba"))}</h2>
-        <a class="one ph-wrap" href="#/donar">${pic(dl, true)}</a>
-        <div><b>${esc(d.titulo)}</b><div class="hint">${money(d.recaudado || 0)} ${esc(L("de", "of"))} ${money(d.meta)}</div></div>
-        <div class="meter g"><div style="width:${Math.min(100, (d.recaudado || 0) / d.meta * 100)}%"></div></div>
-        <a class="more" href="#/donar">${esc(L("Donar ahora", "Donate now"))}</a></div>` : ""}
-      ${ship ? (() => { const v = voyage(ship); return `<div class="tile"><h2>🚢 ${esc(L("Barcos en camino", "Ships on the way"))}</h2>
-        <div class="one sea-mini" style="background:var(--sea);aspect-ratio:auto">${sea(ship, v)}</div>
-        <div><b>${esc(ship.barco || "")}</b>${ship.ejemplo ? ` <span class="tag ex">${esc(L("Ejemplo", "Example"))}</span>` : ""}<div class="hint">${esc(ship.puertoSalida || "")} → ${esc(ship.puertoLlegada || "Mariel")} · ${v.stage === "navegando" && v.days != null ? esc(L(`llega en ${v.days} días`, `arrives in ${v.days} days`)) : esc(stageName(v.stage))}</div></div>
-        <div class="meter"><div style="width:${(v.p * 100).toFixed(1)}%"></div></div>
-        <a class="more" href="#/envios">${esc(L("Seguir los barcos", "Track the ships"))}</a></div>`; })()
-      : `<div class="tile"><h2>${esc(L("¿Tienes un contenedor?", "Have a container?"))}</h2>
-        <p class="hint" style="margin:0">${esc(L("Publícalo gratis. Revisamos cada anuncio antes de que salga en el mercado.", "List it for free. We review every listing before it goes live."))}</p>
-        <button class="btn primary" type="button" data-new>${esc(L("Publicar un contenedor", "List a container"))}</button></div>`}
-    </section>
-
-    ${top.length ? `<section class="shelf" id="top10"><div class="shelf-head"><h2>${esc(L("Top 10 de Kianz: los que más rinden", "Kianz Top 10: best returns"))}</h2><span class="hint">${esc(L("Ordenados por nuestro ranking de rentabilidad", "Ranked by our profitability ranking"))}</span></div>
-      <div class="scroller">${top.map(mini).join("")}</div></section>` : ""}`}
-
-    <section class="layout" id="results">
-      <aside class="side" aria-label="${esc(L("Filtros", "Filters"))}">
-        <details ${matchMedia("(max-width: 900px)").matches ? "" : "open"}><summary>${esc(L("Filtros", "Filters"))} <span>▾</span></summary>
-        <div style="display:grid;gap:16px;margin-top:12px">
-          <div><h3>${esc(L("Tipo", "Type"))}</h3>${[["", L("Todo", "All")], ["oferta", L("Se vende", "For sale")], ["demanda", L("Se busca", "Wanted")]].map(([v, t]) => `<label><input type="radio" name="fKind" value="${v}" ${state.kind === v ? "checked" : ""}> ${esc(t)}</label>`).join("")}</div>
-          <div><h3>${esc(L("Categoría", "Category"))}</h3><label><input type="radio" name="fCat" value="" ${!state.cat ? "checked" : ""}> ${esc(L("Todas", "All"))}</label>${CATS.filter(c => all().some(l => catOf(l) === c)).map(c => `<label><input type="radio" name="fCat" value="${c}" ${state.cat === c ? "checked" : ""}> ${esc(catName(c))}</label>`).join("")}</div>
-          <div><h3>${esc(L("Contenedor", "Container"))}</h3><label><input type="radio" name="fType" value="" ${!state.type ? "checked" : ""}> ${esc(L("Todos", "All"))}</label>${CONTAINERS.filter(c => all().some(l => l.contenedor === c)).map(c => `<label><input type="radio" name="fType" value="${esc(c)}" ${state.type === c ? "checked" : ""}> ${esc(c)}</label>`).join("")}</div>
-          <div><h3>${esc(L("Disponibilidad", "Availability"))}</h3><label><input type="radio" name="fStatus" value="" ${!state.status ? "checked" : ""}> ${esc(L("Todas", "All"))}</label>${Object.keys(ST).map(s => `<label><input type="radio" name="fStatus" value="${s}" ${state.status === s ? "checked" : ""}> ${esc(stName(s))}</label>`).join("")}</div>
-          <div><h3>${esc(L("Precio por contenedor (USD)", "Price per container (USD)"))}</h3><div class="pricerow"><input type="number" id="fMin" min="0" placeholder="Min" value="${esc(state.min)}" inputmode="numeric"><span>–</span><input type="number" id="fMax" min="0" placeholder="Max" value="${esc(state.max)}" inputmode="numeric"></div></div>
-          <label><input type="checkbox" id="fFrac" ${state.frac ? "checked" : ""}> ${esc(L("Se puede comprar por partes", "Can be bought in shares"))}</label>
-          <button class="linkish" type="button" data-clear>${esc(L("Quitar filtros", "Clear filters"))}</button>
-        </div></details>
-      </aside>
-      <div style="display:grid;gap:14px;min-width:0">
-        <div class="results-head"><span>${esc(list.length === 1 ? L("1 resultado", "1 result") : L(`${list.length} resultados`, `${list.length} results`))}${state.q ? ` ${esc(L("para", "for"))} <b>“${esc(state.q)}”</b>` : ""}${state.cat ? ` ${esc(L("en", "in"))} <b>${esc(catName(state.cat))}</b>` : ""}</span>
-          <label class="hint" style="display:flex;gap:8px;align-items:center">${esc(L("Ordenar:", "Sort:"))} <select id="fSort">${[["rel", L("Destacados", "Featured")], ["new", L("Más recientes", "Newest")], ["up", L("Precio: menor a mayor", "Price: low to high")], ["down", L("Precio: mayor a menor", "Price: high to low")], ["unit", L("Precio por unidad", "Price per unit")]].map(([v, t]) => `<option value="${v}" ${state.sort === v ? "selected" : ""}>${esc(t)}</option>`).join("")}</select></label></div>
-        ${all().some(l => l.ejemplo) && !state.q ? `<div class="notice">${esc(L("Los anuncios marcados EJEMPLO son de muestra para ver cómo funciona el mercado. No son ofertas reales.", "Listings marked EXAMPLE are samples to show how the marketplace works. They are not real offers."))}</div>` : ""}
-        <div class="grid">${list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1">${esc(L("No hay contenedores con estos filtros.", "No containers match these filters."))}</div>`}</div>
-      </div>
-    </section>`;
+    <p class="lead">${esc(L("Contenedores completos con destino a Cuba. Toca un producto para ver el precio, comprarlo entero o por partes, donarlo al pueblo cubano y seguir el barco hasta que llega.", "Full containers shipping to Cuba. Tap a product to see the price, buy it whole or in shares, donate it to the Cuban people, and follow the ship until it arrives."))}</p>
+    <div class="bar">
+      <div class="chips" role="group" aria-label="${esc(L("Categorías", "Categories"))}">${[["", L("Todos", "All")], ...CATS.map(c => [c, catName(c)])].map(([v, t]) => `<button type="button" class="chip" data-cat="${v}" aria-pressed="${state.cat === v}">${esc(t)}</button>`).join("")}</div>
+      <input type="search" id="q" value="${esc(state.q)}" placeholder="${esc(L("Buscar producto…", "Search product…"))}" aria-label="${esc(L("Buscar", "Search"))}">
+    </div>
+    <section class="grid" id="grid">${list.length ? list.map(card).join("") : `<div class="empty" style="grid-column:1/-1">${esc(state.cat && !q ? L(`Todavía no hay contenedores de ${catName(state.cat).toLowerCase()}. Pronto.`, `No ${catName(state.cat).toLowerCase()} containers yet. Coming soon.`) : L("No hay contenedores con esta búsqueda.", "No containers match this search."))}</div>`}</section>`;
 }
 
 /* ---------- Ficha de producto ---------- */
 function renderProduct(id) {
   const l = byId(id);
   if (!l) { $("#main").innerHTML = `<div class="empty">${esc(L("Este anuncio ya no existe.", "This listing no longer exists."))} <a href="#/">${esc(L("Volver", "Back"))}</a></div>`; return; }
-  const v = l.vendedor || {}, up = unitPrice(l), grp = campFor(l.id), canBuy = l.tipo !== "demanda" && !l.ejemplo && !isMine(l);
-  const canDonate = donable().some(x => x.id === l.id), wa = digits(v.whatsapp), ships = shipsFor(l.id);
-  const bullets = [
-    l.unidades && L(`${num(l.unidades)} ${l.unidad} por contenedor de ${l.contenedor}${l.detalleUnidad ? ` (${l.detalleUnidad.toLowerCase()})` : ""}.`, `${num(l.unidades)} ${l.unidad} per ${l.contenedor} container${l.detalleUnidad ? ` (${l.detalleUnidad.toLowerCase()})` : ""}.`),
-    up && L(`Sale a ${unitMoney(up)} por ${singular(l.unidad)}: compáralo con el precio de mayorista en tu zona.`, `Works out at ${unitMoney(up)} per ${singular(l.unidad)}: compare it with the wholesale price in your area.`),
-    l.incoterm && L(`Entrega: ${l.incoterm}.`, `Delivery: ${l.incoterm}.`),
-    L(`Ruta: ${l.origen || "—"} → ${l.destino || "—"}. Estado: ${stName(l.estado)}${l.llegada ? `, llegada prevista ${fmtDate(l.llegada)}` : ""}.`, `Route: ${l.origen || "—"} → ${l.destino || "—"}. Status: ${stName(l.estado)}${l.llegada ? `, expected ${fmtDate(l.llegada)}` : ""}.`),
-    grp && L(`También se puede comprar por partes: ${grp.partes} partes de ${money(grp.precioParte)}.`, `Also available in shares: ${grp.partes} shares of ${money(grp.precioParte)}.`),
-    l.fraccionable && L(`El vendedor vende también por partes${l.parteMinima ? ` (mínimo ${l.parteMinima})` : ""}.`, `The seller also sells in parts${l.parteMinima ? ` (minimum ${l.parteMinima})` : ""}.`),
-  ].filter(Boolean);
-  const specs = [[L("Producto", "Product"), l.titulo], [L("Marca", "Brand"), l.marca], [L("Categoría", "Category"), catName(l.categoria)], [L("Contenedor", "Container"), l.contenedor],
-    [L("Unidades por contenedor", "Units per container"), l.unidades ? `${num(l.unidades)} ${l.unidad || ""}` : ""], [L("Unidad", "Unit"), l.detalleUnidad],
-    [L("Precio por unidad", "Price per unit"), up ? unitMoney(up) : ""], [L("Origen", "Origin"), l.origen], [L("Destino", "Destination"), l.destino], [L("Entrega", "Delivery"), l.incoterm],
-    [L("Publicado", "Listed"), fmtDate(l.publicado)]].filter(([, x]) => x);
-  const related = all().filter(x => x.id !== l.id && !x.ejemplo && x.tipo !== "demanda" && (catOf(x) === catOf(l) || x.top)).slice(0, 10);
-  const sv = ships[0] && voyage(ships[0]);
+  const v = l.vendedor || {}, up = unitPrice(l), g = groupFor(l.id), comm = communityFor(l.id), ships = shipsFor(l.id), pending = isMine(l);
+  const facts = [[L("Contenedor", "Container"), l.contenedor], [L("Unidades", "Units"), l.unidades ? `${num(l.unidades)} ${l.unidad || ""}` : ""], [L("Unidad", "Unit"), l.detalleUnidad],
+    [L("Precio por unidad", "Price per unit"), up ? unitMoney(up) : ""], [L("Marca", "Brand"), l.marca], [L("Origen", "Origin"), l.origen], [L("Destino", "Destination"), l.destino],
+    [L("Entrega", "Delivery"), l.incoterm], [L("Vendedor", "Seller"), `${v.nombre || ""}${v.verificado ? " ✓" : ""}`]].filter(([, x]) => x);
+  const taken = g ? Math.min(g.partesTomadas || 0, g.partes) : 0, perShare = g && l.unidades ? Math.floor(l.unidades / g.partes) : 0;
   $("#main").innerHTML = `
-    <nav class="crumbs" aria-label="${esc(L("Ruta", "Breadcrumb"))}"><a href="#/" data-cat="">${esc(L("Inicio", "Home"))}</a>›<a href="#/" data-cat="${catOf(l)}">${esc(catName(l.categoria))}</a>›<span>${esc(l.titulo)}</span></nav>
-    <section class="pdp">
-      <div class="gallery"><div class="main">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}<span class="badges">${badges(l)}${l.fotoProvisional ? `<span class="tag prov">${esc(L("Foto ilustrativa", "Illustrative photo"))}</span>` : ""}</span></div></div>
-      <div class="pinfo">
+    <a class="back" href="#/">← ${esc(L("Todos los contenedores", "All containers"))}</a>
+    <section class="pdp2">
+      <div class="photo">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}${l.fotoProvisional ? `<span class="badges"><span class="tag prov">${esc(L("Foto ilustrativa", "Illustrative photo"))}</span></span>` : ""}</div>
+      <div class="info">
+        <div class="eyebrow">${esc(catName(catOf(l)))}${l.top ? ` · #${l.top} ${esc(L("en nuestro Top 10", "in our Top 10"))}` : ""}</div>
         <h1>${esc(l.titulo)}</h1>
-        <div class="by hint">${esc(L("Vendido por", "Sold by"))} <b style="color:var(--ink)">${esc(v.nombre || "—")}</b>${v.ciudad ? ` · ${esc(v.ciudad)}` : ""}${v.verificado ? ` · <span class="verified">✓ ${esc(L("Vendedor verificado", "Verified seller"))}</span>` : ""}</div>
-        ${l.top ? `<div class="rankline"><b>#${l.top}</b> ${esc(L("en el Top 10 de Kianz", "in the Kianz Top 10"))}</div>` : ""}
-        <hr class="sep">
         ${priceHtml(l.precioContenedor, true)}
         <div class="hint">${l.precioContenedor > 0 ? esc(L("por contenedor completo", "per full container")) + (up ? ` · <b class="mono" style="color:var(--ink)">${unitMoney(up)}</b> ${esc(L("por", "per"))} ${esc(singular(l.unidad))}` : "") : ""}</div>
-        <div class="route"><span>${esc(l.origen || "—")}</span><span class="line" aria-hidden="true"></span>${statusHtml(l.estado)}<span class="line" aria-hidden="true"></span><span>${esc(l.destino || "—")}</span></div>
-        ${ships.length ? `<a class="ship-chip" href="#ship-${esc(ships[0].id)}" data-scroll="ship-${esc(ships[0].id)}">🚢 ${esc(sv.stage === "navegando" && sv.days != null ? L(`En el mar: llega en ${sv.days} días. Ver el barco ↓`, `At sea: arrives in ${sv.days} days. See the ship ↓`) : stageName(sv.stage) + " ↓")}</a>` : ""}
-        <hr class="sep">
-        <h2>${esc(L("Sobre este contenedor", "About this container"))}</h2>
-        <ul class="bullets">${bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+        ${ships.length ? `<a class="ship-chip" href="#ship-${esc(ships[0].id)}" data-jump="ship-${esc(ships[0].id)}">${shipChip(l).replace(/^<span class="ship-chip">|<\/span>$/g, "")} · ${esc(L("ver el barco ↓", "see the ship ↓"))}</a>` : ""}
+        <dl class="facts2">${facts.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
         ${l.descripcion ? `<p style="margin:0;white-space:pre-line">${esc(l.descripcion)}</p>` : ""}
-        <h2 style="margin-top:6px">${esc(L("Ficha técnica", "Specifications"))}</h2>
-        <table class="spec">${specs.map(([k, x]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(x)}</td></tr>`).join("")}</table>
       </div>
-      <aside class="buybox" aria-label="${esc(L("Comprar", "Buy"))}">
-        ${priceHtml(l.precioContenedor)}
-        <div>${statusHtml(l.estado)}</div>
-        <div class="row"><span class="hint">${esc(L("Llegada", "Arrival"))}</span><b>${ships[0]?.eta ? fmtDate(ships[0].eta) : l.llegada ? fmtDate(l.llegada) : esc(L("Bajo encargo, ~2 meses", "Made to order, ~2 months"))}</b></div>
-        <div class="row"><span class="hint">${esc(L("Entrega", "Delivery"))}</span><b style="text-align:right">${esc(l.incoterm || "—")}</b></div>
-        ${canBuy ? `
-          <label class="q">${esc(L("Contenedores:", "Containers:"))} <select id="qty">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option value="${n}">${n}</option>`).join("")}</select></label>
-          <button class="btn cta block" type="button" data-add="${esc(l.id)}" data-qty-from="#qty">${esc(L("Añadir al pedido", "Add to order"))}</button>
-          <button class="btn primary block" type="button" data-buynow="${esc(l.id)}">${esc(L("Pedir ahora", "Order now"))}</button>
-          ${grp ? `<a class="btn block" href="#/grupo">${esc(L(`Comprar por partes · ${money(grp.precioParte)}`, `Buy in shares · ${money(grp.precioParte)}`))}</a>` : ""}
-          ${canDonate ? `<button class="btn block" type="button" data-donate="${esc(l.id)}">${esc(L("Donar este producto a Cuba", "Donate this product to Cuba"))}</button>` : ""}`
-        : l.ejemplo ? `<p class="hint" style="margin:0">${esc(L("Es un anuncio de ejemplo: no se puede pedir.", "This is an example listing: it can't be ordered."))}</p>`
-        : isMine(l) ? `<p class="notice" style="margin:0">${esc(L("Tu anuncio está pendiente de revisión. Solo tú lo ves, en este navegador.", "Your listing is pending review. Only you can see it, in this browser."))}</p>
-            <button class="btn block" type="button" data-resend="${esc(l.id)}">${esc(L("Volver a enviar", "Send again"))}</button><button class="btn block" type="button" data-remove="${esc(l.id)}">${esc(L("Quitar de mi lista", "Remove from my list"))}</button>` : ""}
-        ${!l.ejemplo && (wa || v.email) ? `<div class="contact">${wa ? `<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(L(`Hola, vi tu anuncio "${l.titulo}" en el Mercado de Contenedores.`, `Hi, I saw your listing "${l.titulo}" on the Container Market.`))}">WhatsApp</a>` : ""}${v.email ? `<a class="btn small" href="mailto:${esc(v.email)}?subject=${encodeURIComponent(l.titulo)}">Email</a>` : ""}</div>` : ""}
-        <div class="secure"><span>🔒 ${esc(L("No pagas nada en la web.", "You pay nothing on the site."))}</span><span>📄 ${esc(L("Precio, plazos y pago se confirman por escrito.", "Price, timing and payment are confirmed in writing."))}</span></div>
-      </aside>
     </section>
-    ${ships.map(s => tracker(s, { noItems: true })).join("")}
-    ${related.length ? `<section class="shelf"><div class="shelf-head"><h2>${esc(L("También te puede interesar", "You may also like"))}</h2></div><div class="scroller">${related.map(mini).join("")}</div></section>` : ""}`;
+
+    ${pending ? `<p class="notice">${esc(L("Tu anuncio está pendiente de revisión. Solo tú lo ves, en este navegador.", "Your listing is pending review. Only you can see it, in this browser."))}
+      <button class="linkish" type="button" data-remove="${esc(l.id)}">${esc(L("Quitar", "Remove"))}</button></p>` : `
+    <section class="opts">
+      <article class="opt">
+        <div class="eyebrow">1 · ${esc(L("Contenedor completo", "Full container"))}</div>
+        <h2>${esc(L("Cómpralo entero", "Buy it whole"))}</h2>
+        ${priceHtml(l.precioContenedor)}
+        <p class="hint">${esc([l.unidades ? `${num(l.unidades)} ${l.unidad}` : "", l.incoterm].filter(Boolean).join(" · "))}</p>
+        <button class="btn cta block" type="button" data-buy="${esc(l.id)}">${esc(L("Pedir este contenedor", "Order this container"))}</button>
+      </article>
+      <article class="opt">
+        <div class="eyebrow">2 · ${esc(L("Comparte un contenedor", "Share a container"))}</div>
+        <h2>${esc(L("Cómpralo por partes", "Buy it in shares"))}</h2>
+        ${g ? `${priceHtml(g.precioParte)}<p class="hint" style="margin:0">${esc(L(`por parte · ${num(perShare)} ${l.unidad} · ${g.partes} partes`, `per share · ${num(perShare)} ${l.unidad} · ${g.partes} shares`))}</p>
+          <div class="slots" aria-hidden="true">${Array.from({ length: g.partes }, (_, i) => `<i class="${i < taken ? "on" : ""}"></i>`).join("")}</div>
+          <div class="meter"><div style="width:${(taken / g.partes * 100).toFixed(1)}%"></div></div>
+          <div class="meter-row"><span><b>${taken}</b> ${esc(L("de", "of"))} ${g.partes} ${esc(L("partes", "shares"))}</span><span>${esc(L("hasta", "until"))} ${fmtDate(g.fechaLimite)}</span></div>
+          <p class="hint" style="margin:0">${esc(L(`El pedido se hace cuando se llenan todas las partes. Reservas con un ${pct(DEPOSIT)} que se devuelve si el grupo no se completa.`, `The order is placed once every share is taken. You reserve with ${pct(DEPOSIT)}, refunded if the group doesn't fill.`))}</p>
+          <button class="btn primary block" type="button" data-join="${esc(g.id)}">${esc(L(`Quiero partes (quedan ${g.partes - taken})`, `I want shares (${g.partes - taken} left)`))}</button>`
+        : `<p class="hint">${esc(L("¿Un contenedor entero es mucho? Divídelo con otros compradores en partes iguales y paga solo tu parte.", "Is a whole container too much? Split it with other buyers into equal shares and pay only for yours."))}</p>
+          <button class="btn primary block" type="button" data-propose="${esc(l.id)}">${esc(L("Proponer compartirlo", "Suggest sharing it"))}</button>`}
+      </article>
+      ${canDonate(l) ? `<article class="opt don">
+        <div class="eyebrow">3 · ${esc(L("Ayuda al pueblo cubano", "Help the Cuban people"))}</div>
+        <h2>${esc(L("Dónalo a Cuba", "Donate it to Cuba"))}</h2>
+        ${priceHtml(donCost(l, 1) * (1 + FEE))}
+        <p class="hint" style="margin:0">${esc(L(`Al costo puesto en Cuba (${money(donCost(l, 1))}) + ${pct(FEE)} de gestión. Tú eliges a quién y dónde llega; te mandamos fotos y la lista firmada de cada entrega.`, `At landed cost in Cuba (${money(donCost(l, 1))}) + ${pct(FEE)} handling. You choose who receives it and where; we send photos and a signed list of every delivery.`))}</p>
+        ${comm ? `<div class="meter g"><div style="width:${Math.min(100, (comm.recaudado || 0) / comm.meta * 100).toFixed(1)}%"></div></div>
+          <div class="meter-row"><span>${esc(L("Contenedor comunitario", "Community container"))}: <b>${money(comm.recaudado || 0)}</b> ${esc(L("de", "of"))} ${money(comm.meta)}</span><span>${num(comm.donantes || 0)} ${esc(L("donantes", "donors"))}</span></div>` : ""}
+        <button class="btn good block" type="button" data-donate="${esc(l.id)}">${esc(L("Donar este contenedor", "Donate this container"))}</button>
+        ${comm ? `<button class="btn block" type="button" data-give="${esc(comm.id)}">${esc(L("O aporta lo que puedas", "Or give what you can"))}</button>` : ""}
+      </article>` : ""}
+    </section>`}
+
+    ${ships.length ? ships.map(tracker).join("") : `<section class="panel"><div class="eyebrow">🚢 ${esc(L("Envío", "Shipping"))}</div>
+      <p style="margin:0">${esc(L("Bajo encargo: unos 2 meses desde el pedido hasta Cuba. Cuando el barco salga, aquí verás su nombre, la ruta, los días que faltan y la fecha de llegada.", "Made to order: about 2 months from order to Cuba. Once the ship sails, you'll see its name, route, days left and arrival date here."))}</p></section>`}`;
 }
 
-/* ---------- Barcos en camino ---------- */
-function renderEnvios() {
-  const list = [...SHIPS].sort((a, b) => (!!a.ejemplo - !!b.ejemplo) || String(a.eta || "").localeCompare(String(b.eta || "")));
-  $("#main").innerHTML = `
-    <section class="band ship"><div class="eyebrow" style="color:#f3b23c">${esc(L("Seguimiento", "Tracking"))}</div>
-      <h1>${esc(L("Barcos en camino a Cuba", "Ships on their way to Cuba"))}</h1>
-      <p>${esc(L("Sigue cada contenedor desde que sale del puerto hasta que llega a Cuba: cuántos días faltan, en qué etapa va y, con el número del barco, su posición real en el mapa.", "Follow each container from the departure port to Cuba: how many days are left, which stage it's at and, with the ship's number, its real position on the map."))}</p></section>
-    ${list.length ? list.map(s => tracker(s)).join("") : `<div class="empty">${esc(L("Todavía no hay barcos en camino.", "No ships on the way yet."))}</div>`}`;
-}
-
-/* ---------- Administración de envíos ---------- */
+/* ---------- Administración de barcos ---------- */
 function shipForm(s = {}) {
-  const opts = published.filter(l => l.tipo !== "demanda");
   const sel = new Set(s.listingIds || []);
   return `<form class="panel" id="shipForm" novalidate>
     <input type="hidden" name="shipId" value="${esc(s.id || "")}">
     <h3>${esc(s.id ? L("Editar barco", "Edit ship") : L("Añadir un barco", "Add a ship"))}</h3>
     <div class="form-grid">
-      <label class="field"><span class="eyebrow">${esc(L("Nombre del barco *", "Ship name *"))}</span><input type="text" name="barco" maxlength="80" value="${esc(s.barco || "")}" placeholder="CMA CGM …"></label>
+      <label class="field"><span class="eyebrow">${esc(L("Nombre del barco *", "Ship name *"))}</span><input type="text" name="barco" maxlength="80" value="${esc(s.barco || "")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Naviera", "Shipping line"))}</span><input type="text" name="naviera" maxlength="60" value="${esc(s.naviera || "")}" placeholder="CMA CGM, NIRINT, MSC…"></label>
-      <label class="field"><span class="eyebrow">IMO <span class="hint">(${esc(L("7 dígitos, para el mapa en vivo", "7 digits, for the live map"))})</span></span><input type="text" name="imo" inputmode="numeric" maxlength="10" value="${esc(s.imo || "")}"></label>
-      <label class="field"><span class="eyebrow">MMSI <span class="hint">(${esc(L("9 dígitos, opcional", "9 digits, optional"))})</span></span><input type="text" name="mmsi" inputmode="numeric" maxlength="12" value="${esc(s.mmsi || "")}"></label>
+      <label class="field"><span class="eyebrow">IMO · ${esc(L("7 dígitos, para el mapa en vivo", "7 digits, for the live map"))}</span><input type="text" name="imo" inputmode="numeric" maxlength="10" value="${esc(s.imo || "")}"></label>
+      <label class="field"><span class="eyebrow">MMSI · ${esc(L("opcional", "optional"))}</span><input type="text" name="mmsi" inputmode="numeric" maxlength="12" value="${esc(s.mmsi || "")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Nº de contenedor", "Container number"))}</span><input type="text" name="contenedor" maxlength="20" value="${esc(s.contenedor || "")}" placeholder="CMAU1234567"></label>
       <label class="field"><span class="eyebrow">BL</span><input type="text" name="bl" maxlength="40" value="${esc(s.bl || "")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Puerto de salida *", "Departure port *"))}</span><input type="text" name="puertoSalida" maxlength="60" value="${esc(s.puertoSalida || "")}" placeholder="Valencia, España"></label>
       <label class="field"><span class="eyebrow">${esc(L("Puerto de llegada", "Arrival port"))}</span><input type="text" name="puertoLlegada" maxlength="60" value="${esc(s.puertoLlegada || "Mariel, Cuba")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Fecha de salida *", "Departure date *"))}</span><input type="date" name="salida" value="${esc(s.salida || "")}"></label>
-      <label class="field"><span class="eyebrow">${esc(L("Llegada prevista (ETA) *", "Expected arrival (ETA) *"))}</span><input type="date" name="eta" value="${esc(s.eta || "")}"></label>
+      <label class="field"><span class="eyebrow">${esc(L("Llegada prevista (ETA) *", "ETA *"))}</span><input type="date" name="eta" value="${esc(s.eta || "")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Etapa", "Stage"))}</span><select name="estado"><option value="auto">${esc(L("Automática (por fechas)", "Automatic (by dates)"))}</option>${STAGES.map(st => `<option value="${st}" ${s.estado === st ? "selected" : ""}>${esc(stageName(st))}</option>`).join("")}</select></label>
-      <fieldset class="full"><legend>${esc(L("¿Qué productos lleva?", "Which products is it carrying?"))}</legend><div class="checks">${opts.map(l => `<label class="check"><input type="checkbox" name="items" value="${esc(l.id)}" ${sel.has(l.id) ? "checked" : ""}> ${esc(l.titulo)}</label>`).join("")}</div></fieldset>
-      <label class="field full"><span class="eyebrow">${esc(L("Aviso para los clientes", "Note for clients"))}</span><input type="text" name="nota" maxlength="200" value="${esc(s.nota || "")}" placeholder="${esc(L("Ej.: El barco hizo escala en Kingston; sin retrasos.", "E.g. The ship called at Kingston; no delays."))}"></label>
+      <fieldset class="full"><legend>${esc(L("¿Qué productos lleva? *", "Which products is it carrying? *"))}</legend><div class="checks">${published.map(l => `<label class="check"><input type="checkbox" name="items" value="${esc(l.id)}" ${sel.has(l.id) ? "checked" : ""}> ${esc(l.titulo)}</label>`).join("")}</div></fieldset>
+      <label class="field full"><span class="eyebrow">${esc(L("Aviso para los clientes", "Note for clients"))}</span><input type="text" name="nota" maxlength="200" value="${esc(s.nota || "")}"></label>
     </div>
     <p class="err" id="shipErr" role="alert"></p>
     <div class="actions"><button class="btn primary" type="submit">${esc(L("Guardar y publicar", "Save and publish"))}</button>${s.id ? `<button class="btn" type="button" data-shipnew>${esc(L("Cancelar", "Cancel"))}</button>` : ""}</div>
@@ -825,27 +694,25 @@ function shipForm(s = {}) {
 }
 function renderAdmin(editId) {
   const tok = store.get("mercado.ghToken", "") || (() => { try { return sessionStorage.getItem("mercado.ghToken") || ""; } catch { return ""; } })();
-  const edit = SHIPS.find(s => s.id === editId);
   $("#main").innerHTML = `
-    <section class="band ship"><div class="eyebrow" style="color:#f3b23c">${esc(L("Administración", "Admin"))}</div><h1>${esc(L("Barcos y envíos", "Ships and shipments"))}</h1>
-      <p>${esc(L("Escribe los datos del barco y la web calcula el avance y los días que faltan. Con el IMO o el MMSI, el cliente ve el barco en vivo en el mapa.", "Enter the ship details and the site works out the progress and days left. With the IMO or MMSI, clients see the ship live on the map."))}</p></section>
+    <a class="back" href="#/">← ${esc(L("Volver al mercado", "Back to the market"))}</a>
+    <h2 class="h2">${esc(L("Administración: barcos", "Admin: ships"))}</h2>
+    <p class="hint" style="margin:0">${esc(L("Escribe los datos del barco y marca qué productos lleva. En la página de cada producto el cliente verá la ruta, el avance, los días que faltan y la fecha de llegada.", "Enter the ship details and tick which products it carries. On each product page clients see the route, progress, days left and arrival date."))}</p>
     <div class="admin-grid">
       <div style="display:grid;gap:16px;min-width:0">
-        ${shipForm(edit)}
+        ${shipForm(SHIPS.find(s => s.id === editId))}
         <section class="panel"><h3>${esc(L("Conexión para publicar", "Publishing connection"))}</h3>
-          <p class="hint" style="margin:0">${esc(L("Para que \"Guardar y publicar\" actualice la web, pega un token de GitHub con permiso de escritura solo para el repositorio importaciones (Contents: Read and write). Se guarda solo en este navegador.", "For \"Save and publish\" to update the site, paste a GitHub token with write access only to the importaciones repository (Contents: Read and write). It is stored only in this browser."))}</p>
+          <p class="hint" style="margin:0">${esc(L("Pega un token de GitHub con permiso Contents: Read and write solo para el repositorio importaciones. Se guarda solo en este navegador.", "Paste a GitHub token with Contents: Read and write on the importaciones repository only. It stays in this browser."))}</p>
           <label class="field"><span class="eyebrow">${esc(L("Token de GitHub", "GitHub token"))}</span><input type="password" id="ghToken" value="${esc(tok)}" autocomplete="off" placeholder="github_pat_…"></label>
           <label class="check"><input type="checkbox" id="ghRemember" ${store.get("mercado.ghToken", "") ? "checked" : ""}> ${esc(L("Recordar en este dispositivo", "Remember on this device"))}</label>
-          <a class="hint" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">${esc(L("Crear un token en GitHub ↗", "Create a token on GitHub ↗"))}</a>
-        </section>
+          <a class="hint" target="_blank" rel="noopener" href="https://github.com/settings/personal-access-tokens/new">${esc(L("Crear un token en GitHub ↗", "Create a token on GitHub ↗"))}</a></section>
       </div>
       <div style="display:grid;gap:16px;min-width:0">
         <section class="panel"><h3>${esc(L("Barcos guardados", "Saved ships"))}</h3>
-          ${SHIPS.length ? SHIPS.map(s => { const v = voyage(s); return `<div class="ship-row"><div><b>${esc(s.barco)}</b>${s.ejemplo ? ` <span class="tag ex">${esc(L("Ejemplo", "Example"))}</span>` : ""}<div class="hint">${esc(s.puertoSalida || "")} → ${esc(s.puertoLlegada || "")} · ${esc(stageName(v.stage))} · ${Math.round(v.p * 100)}%</div></div>
+          ${SHIPS.length ? SHIPS.map(s => { const v = voyage(s); return `<div class="ship-row"><div><b>${esc(s.barco)}</b><div class="hint">${esc(s.puertoSalida || "")} → ${esc(s.puertoLlegada || "")} · ${esc(stageName(v.stage))} · ${Math.round(v.p * 100)}%</div></div>
             <div class="actions"><button class="btn small" type="button" data-shipedit="${esc(s.id)}">${esc(L("Editar", "Edit"))}</button><button class="btn small" type="button" data-shipdel="${esc(s.id)}">${esc(L("Borrar", "Delete"))}</button></div></div>`; }).join("")
-          : `<p class="hint" style="margin:0">${esc(L("Aún no hay barcos.", "No ships yet."))}</p>`}
-        </section>
-        <section style="display:grid;gap:8px"><div class="eyebrow">${esc(L("Vista previa: así lo ve el cliente", "Preview: what the client sees"))}</div><div id="shipPreview"></div></section>
+          : `<p class="hint" style="margin:0">${esc(L("Aún no hay barcos.", "No ships yet."))}</p>`}</section>
+        <section style="display:grid;gap:8px"><div class="eyebrow">${esc(L("Vista previa en la página del producto", "Preview on the product page"))}</div><div id="shipPreview"></div></section>
       </div>
     </div>`;
   updateShipPreview();
@@ -862,175 +729,25 @@ function updateShipPreview() {
   box.innerHTML = s.barco || s.salida ? tracker({ ...s, barco: s.barco || L("Barco", "Ship") }) : `<div class="empty">${esc(L("Rellena el formulario para ver la vista previa.", "Fill in the form to see the preview."))}</div>`;
 }
 async function publishData(newData, message) {
-  const tokenEl = $("#ghToken"), token = (tokenEl?.value || "").trim();
+  const token = ($("#ghToken")?.value || "").trim();
   if (!token) throw new Error(L("Falta el token de GitHub (abajo, en \"Conexión para publicar\").", "Missing GitHub token (below, under \"Publishing connection\")."));
   if ($("#ghRemember")?.checked) store.set("mercado.ghToken", token); else { store.del("mercado.ghToken"); try { sessionStorage.setItem("mercado.ghToken", token); } catch {} }
   const api = `https://api.github.com/repos/${REPO}/contents/${DATA_PATH}`, headers = { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" };
   const cur = await fetch(`${api}?ref=main`, { headers, cache: "no-store" });
-  if (!cur.ok) throw new Error(cur.status === 401 || cur.status === 403 || cur.status === 404 ? L("GitHub no acepta el token: revisa que tenga permiso de escritura en importaciones.", "GitHub rejected the token: check it has write access to importaciones.") : `GitHub ${cur.status}`);
+  if (!cur.ok) throw new Error([401, 403, 404].includes(cur.status) ? L("GitHub no acepta el token: revisa que tenga permiso de escritura en importaciones.", "GitHub rejected the token: check it has write access to importaciones.") : `GitHub ${cur.status}`);
   const { sha } = await cur.json();
-  const body = await MercadoCrypto.encrypt(newData, PASSWORD);
-  const res = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message, content: btoa(body), sha, branch: "main" }) });
+  const res = await fetch(api, { method: "PUT", headers, body: JSON.stringify({ message, content: btoa(await MercadoCrypto.encrypt(newData, PASSWORD)), sha, branch: "main" }) });
   if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(`GitHub ${res.status}: ${j.message || ""}`); }
 }
 async function saveShips(next, message) {
   const err = $("#shipErr");
   if (err) { err.className = "hint"; err.textContent = L("Guardando y cifrando…", "Saving and encrypting…"); }
   try {
-    await publishData({ ...DATA, envios: next }, message);
+    await publishData({ ...DATA, envios: [...(DATA.envios || []).filter(s => s.ejemplo), ...next] }, message);
     SHIPS = next; DATA.envios = next;
     toast(L("Publicado ✓ La web se actualiza en 1–2 minutos.", "Published ✓ The site updates in 1–2 minutes."));
-    go("#/admin");
-  } catch (e) {
-    if (err) { err.className = "err"; err.textContent = e.message; } else alert(e.message);
-  }
-}
-
-/* ---------- Pedido ---------- */
-function renderCart() {
-  const items = cart.map(i => ({ ...i, l: byId(i.id) })).filter(i => i.l);
-  const total = items.reduce((s, i) => s + (i.l.precioContenedor || 0) * i.qty, 0), units = items.reduce((s, i) => s + i.qty, 0);
-  const nego = items.some(i => !(i.l.precioContenedor > 0));
-  $("#main").innerHTML = `<div class="cart">
-    <section class="panel"><h3>${esc(L("Mi pedido", "My order"))}</h3>
-      ${items.length ? items.map(i => `<div class="cart-line">
-        <a class="ph-wrap" href="#/p/${encodeURIComponent(i.id)}">${pic(i.l)}</a>
-        <div style="display:grid;gap:4px;min-width:0"><a class="ptitle" href="#/p/${encodeURIComponent(i.id)}">${esc(i.l.titulo)}</a>
-          <span class="hint">${esc(i.l.contenedor)} · ${num(i.l.unidades * i.qty)} ${esc(i.l.unidad || "")} · ${esc(L("Vendido por", "Sold by"))} ${esc(i.l.vendedor?.nombre || "")}</span>
-          ${statusHtml(i.l.estado)}
-          <div class="actions"><label class="hint" style="display:flex;gap:6px;align-items:center">${esc(L("Contenedores:", "Containers:"))} <select data-qty="${esc(i.id)}" style="width:auto">${[1, 2, 3, 4, 5, 6, 8, 10].map(n => `<option ${n === i.qty ? "selected" : ""}>${n}</option>`).join("")}</select></label>
-          <button class="linkish" type="button" data-del="${esc(i.id)}">${esc(L("Quitar", "Remove"))}</button></div></div>
-        <div class="lp">${priceHtml((i.l.precioContenedor || 0) * i.qty)}</div></div>`).join("")
-      : `<div class="empty">${esc(L("Tu pedido está vacío.", "Your order is empty."))} <a href="#/">${esc(L("Ver contenedores", "Browse containers"))}</a></div>`}
-    </section>
-    <aside class="buybox"><span class="hint">${esc(L(`Subtotal (${units} contenedores)`, `Subtotal (${units} containers)`))}</span>
-      ${priceHtml(total)}${nego ? `<span class="hint">${esc(L("+ productos a negociar", "+ negotiable items"))}</span>` : ""}
-      <button class="btn cta block" type="button" data-checkout ${items.length ? "" : "disabled"}>${esc(L("Solicitar este pedido", "Request this order"))}</button>
-      <div class="secure"><span>🔒 ${esc(L("No pagas nada ahora.", "You pay nothing now."))}</span><span>📄 ${esc(L("Te confirmamos disponibilidad, precio final, fechas y forma de pago por escrito.", "We confirm availability, final price, dates and payment terms in writing."))}</span></div>
-    </aside></div>`;
-}
-
-/* ---------- Compra en grupo ---------- */
-function meter(done, total, left, right, green) {
-  const r = total > 0 ? Math.min(1, done / total) : 0;
-  return `<div class="meter${green ? " g" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(r * 100)}"><div style="width:${(r * 100).toFixed(1)}%"></div></div>
-    <div class="meter-row"><span>${left}</span><span>${right}</span></div>`;
-}
-function deadline(d) { const n = daysLeft(d); return n == null ? "" : n < 0 ? L("Cerrado", "Closed") : `${fmtDate(d)} · ${n === 1 ? L("queda 1 día", "1 day left") : L(`quedan ${n} días`, `${n} days left`)}`; }
-function renderGrupo() {
-  const camps = CAMPS.filter(c => c.tipo === "compra");
-  $("#main").innerHTML = `
-    <section class="band grp"><div class="eyebrow" style="color:#f3b23c">${esc(L("Compra en grupo", "Group buy"))}</div>
-      <h1>${esc(L("Comparte un contenedor", "Share a container"))}</h1>
-      <p>${esc(L("Un contenedor completo es mucho dinero para un solo negocio. Aquí se divide en partes iguales: cada uno compra las partes que puede y, cuando se llenan todas, hacemos el pedido.", "A full container is a lot of money for one business. Here it is split into equal shares: each buyer takes the shares they can afford, and once every share is taken we place the order."))}</p></section>
-    <section class="cards4">
-      <div class="pill"><span class="n">1</span><b>${esc(L("Precio fijo por parte", "Fixed price per share"))}</b><p>${esc(L("El mismo precio para todos. Ves cuántas unidades trae cada parte.", "Same price for everyone. You see how many units each share holds."))}</p></div>
-      <div class="pill"><span class="n">2</span><b>${esc(L("Todo o nada", "All or nothing"))}</b><p>${esc(L("El pedido solo se hace si se completan todas las partes antes de la fecha límite.", "The order is only placed if every share is taken before the deadline."))}</p></div>
-      <div class="pill"><span class="n">3</span><b>${esc(L(`Reserva con ${pct(DEPOSIT)}`, `Reserve with ${pct(DEPOSIT)}`))}</b><p>${esc(L("Reservas tu parte con un depósito. Si el grupo no se completa, te lo devolvemos entero.", "You hold your share with a deposit. If the group doesn't fill, you get it all back."))}</p></div>
-      <div class="pill"><span class="n">4</span><b>${esc(L("Recoges en La Habana", "Pick up in Havana"))}</b><p>${esc(L("Tu parte te espera nacionalizada en almacén. El traslado a provincias se cotiza aparte.", "Your share waits customs-cleared at a warehouse. Transport to provinces is quoted separately."))}</p></div>
-    </section>
-    <div class="actions" style="justify-content:space-between"><h2 class="h2">${esc(L("Grupos abiertos", "Open groups"))}</h2><button class="btn" type="button" data-propose>${esc(L("+ Proponer otro producto", "+ Suggest another product"))}</button></div>
-    <section class="grid">${camps.length ? camps.map(c => {
-      const l = byId(c.listingId) || { titulo: c.titulo }, taken = Math.min(c.partesTomadas || 0, c.partes), left = c.partes - taken;
-      const per = l.unidades ? Math.floor(l.unidades / c.partes) : null, closed = (daysLeft(c.fechaLimite) ?? 1) < 0 || left <= 0, href = `#/p/${encodeURIComponent(l.id || "")}`;
-      return `<article class="pcard">
-        <a class="ph-wrap" href="${href}">${pic(l)}<span class="badges"><span class="tag grp">${esc(L("Compra en grupo", "Group buy"))}</span><span class="tag">${esc(l.contenedor || "")}</span></span></a>
-        <div class="pbody">
-          <a class="ptitle" href="${href}">${esc(c.titulo || l.titulo)}</a>
-          ${priceHtml(c.precioParte)}<div class="punit">${esc(L("por parte", "per share"))}${per ? ` · ${num(per)} ${esc(l.unidad || "")}` : ""}</div>
-          <div class="slots" aria-hidden="true">${Array.from({ length: c.partes }, (_, i) => `<i class="${i < taken ? "on" : ""}"></i>`).join("")}</div>
-          ${meter(taken, c.partes, `<b>${taken}</b> ${esc(L("de", "of"))} ${c.partes} ${esc(L("partes", "shares"))} · ${num(c.participantes || 0)} ${esc(L("compradores", "buyers"))}`, esc(deadline(c.fechaLimite)))}
-          <button class="btn cta" type="button" data-join="${esc(c.id)}" ${closed ? "disabled" : ""}>${esc(closed ? L("Grupo cerrado", "Group closed") : L(`Quiero partes (quedan ${left})`, `I want shares (${left} left)`))}</button>
-        </div></article>`;
-    }).join("") : `<div class="empty" style="grid-column:1/-1">${esc(L("Todavía no hay grupos abiertos. Propón uno.", "No open groups yet. Suggest one."))}</div>`}</section>`;
-}
-
-/* ---------- Dona un contenedor ---------- */
-const PROVINCES = ["Pinar del Río", "Artemisa", "La Habana", "Mayabeque", "Matanzas", "Cienfuegos", "Villa Clara", "Sancti Spíritus", "Ciego de Ávila", "Camagüey", "Las Tunas", "Holguín", "Granma", "Santiago de Cuba", "Guantánamo", "Isla de la Juventud"];
-const RECIPIENTS = () => [["comedores", L("Comedores comunitarios", "Community kitchens")], ["ancianos", L("Hogares de ancianos y abuelos solos", "Elderly homes and seniors living alone")],
-  ["salud", L("Hospitales y policlínicos", "Hospitals and clinics")], ["escuelas", L("Escuelas y círculos infantiles", "Schools and daycare centres")], ["iglesias", L("Parroquias e iglesias", "Parishes and churches")],
-  ["familias", L("Familias vulnerables (madres solas, discapacidad)", "Vulnerable families (single mothers, disability)")], ["desastres", L("Zonas afectadas por huracanes u otros desastres", "Areas hit by hurricanes or other disasters")]];
-const FRACTIONS = [[0, "—"], [0.25, "¼"], [0.5, "½"], [0.75, "¾"], [1, "1"], [2, "2"], [3, "3"]];
-function renderDonar() {
-  const camps = CAMPS.filter(c => c.tipo === "donacion"), items = donable();
-  $("#main").innerHTML = `
-    <section class="band don"><div class="eyebrow" style="color:#ffe08a">${esc(L("Ayuda al pueblo cubano", "Help the Cuban people"))}</div>
-      <h1>${esc(L("Dona un contenedor al pueblo cubano", "Donate a container to the Cuban people"))}</h1>
-      <p>${esc(L("Tú eliges los productos y cómo se reparten. Nosotros te ayudamos con todo lo demás: lo compramos a fábrica, lo enviamos, lo nacionalizamos y lo entregamos, y te mandamos la prueba de cada entrega.", "You choose the products and how they are shared out. We help with everything else: we buy from the factory, ship it, clear customs, deliver it, and send you proof of every delivery."))}</p>
-      <div class="actions"><a class="btn cta" href="#/donar" data-scroll="donForm">${esc(L("Armar mi donación", "Build my donation"))}</a>${camps.length ? `<a class="btn ghost" href="#/donar" data-scroll="community">${esc(L("Aportar a un contenedor comunitario", "Give to a community container"))}</a>` : ""}</div></section>
-    <section class="cards4">
-      <div class="pill"><b>${esc(L("Precio al costo, a la vista", "At cost, in the open"))}</b><p>${esc(L(`Pagas lo que cuesta la mercancía puesta en Cuba (fábrica, flete, aduana y puerto). Nuestra gestión es un ${pct(FEE)} aparte, y se ve en el total.`, `You pay what the goods cost landed in Cuba (factory, freight, customs and port). Our handling fee is a separate ${pct(FEE)}, shown in the total.`))}</p></div>
-      <div class="pill"><b>${esc(L("Solo en especie", "Goods only"))}</b><p>${esc(L("Nunca repartimos dinero: solo alimentos, aseo y otros productos de primera necesidad.", "We never hand out cash: only food, hygiene products and other essentials."))}</p></div>
-      <div class="pill"><b>${esc(L("Prueba de cada entrega", "Proof of every delivery"))}</b><p>${esc(L("Fotos, lista firmada de quién recibe, fecha y lugar de cada reparto, y un informe final.", "Photos, a signed list of recipients, the date and place of each handout, and a final report."))}</p></div>
-      <div class="pill"><b>${esc(L("Con organizaciones locales", "With local organisations"))}</b><p>${esc(L("Repartimos con parroquias, comedores y hogares de ancianos de confianza, o con quien tú elijas.", "We distribute with trusted parishes, community kitchens and elderly homes, or with whoever you choose."))}</p></div>
-    </section>
-    <section class="panel"><div class="eyebrow">${esc(L("Cómo funciona", "How it works"))}</div><ol class="rules">
-      <li>${L("<b>Eliges los productos</b> y la cantidad: un contenedor entero o partes de varios productos.", "<b>Choose the products</b> and amount: a whole container, or parts of several products.")}</li>
-      <li>${L("<b>Nos cuentas cómo imaginas el reparto</b>: provincia, a quién, a través de quién y qué prueba quieres.", "<b>Tell us how you picture the distribution</b>: province, who receives, through whom, and what proof you want.")}</li>
-      <li>${L("<b>Te confirmamos por escrito</b> el costo final y el plan de reparto antes de que pagues nada.", "<b>We confirm in writing</b> the final cost and distribution plan before you pay anything.")}</li>
-      <li>${L("<b>Compramos, enviamos y entregamos.</b> Sigues el barco en la web hasta que llega, y te avisamos en aduana y en el reparto.", "<b>We buy, ship and deliver.</b> You follow the ship on the site until it arrives, and we update you at customs and handout.")}</li></ol></section>
-    ${camps.length ? `<h2 id="community" class="h2">${esc(L("Contenedores comunitarios: aporta lo que puedas", "Community containers: give what you can"))}</h2>
-    <section class="grid">${camps.map(c => {
-      const l = byId(c.listingId) || { titulo: c.titulo }, closed = (daysLeft(c.fechaLimite) ?? 1) < 0 || (c.recaudado || 0) >= c.meta;
-      return `<article class="pcard"><div class="ph-wrap">${pic(l)}<span class="badges"><span class="tag don">${esc(L("Donación", "Donation"))}</span></span></div>
-        <div class="pbody"><span class="ptitle">${esc(c.titulo)}</span>${c.destino ? `<span class="pmeta">${esc(c.destino)}</span>` : ""}
-          <div class="price"><sup>$</sup><span class="v">${Number(c.recaudado || 0).toLocaleString(loc())}</span><span class="hint" style="align-self:flex-end;margin-left:6px;font-family:var(--body)">${esc(L("de", "of"))} ${money(c.meta)}</span></div>
-          ${meter(c.recaudado || 0, c.meta, `${num(c.donantes || 0)} ${esc(L("donantes", "donors"))}`, esc(deadline(c.fechaLimite)), true)}
-          ${c.descripcion ? `<p style="margin:0;font-size:14px">${esc(c.descripcion)}</p>` : ""}
-          <button class="btn primary" type="button" data-give="${esc(c.id)}" ${closed ? "disabled" : ""}>${esc(closed ? L("Meta alcanzada", "Goal reached") : L("Aportar", "Give"))}</button></div></article>`;
-    }).join("")}</section>` : ""}
-    <form class="panel" id="donForm" novalidate>
-      <div><div class="eyebrow">${esc(L("Tu donación", "Your donation"))}</div><h3>${esc(L("1 · Elige los productos", "1 · Choose the products"))}</h3></div>
-      ${items.length ? `<div class="table-scroll"><table class="builder"><thead><tr><th>${esc(L("Producto", "Product"))}</th><th class="hide-sm">${esc(L("Un contenedor trae", "One container holds"))}</th><th class="r">${esc(L("Costo por contenedor", "Cost per container"))}</th><th class="r">${esc(L("Contenedores", "Containers"))}</th></tr></thead>
-        <tbody>${items.map(l => `<tr><td><div class="prod"><span class="thumb ph-wrap">${pic(l)}</span><span><b>${esc(l.titulo)}</b><span class="hint" style="display:block">${esc(catName(l.categoria))} · ${esc(l.contenedor || "")}</span></span></div></td>
-          <td class="hide-sm">${num(l.unidades)} ${esc(l.unidad || "")}<div class="hint">${esc(l.detalleUnidad || "")}</div></td>
-          <td class="r mono">${money(donCost(l, 1))}</td>
-          <td class="r"><select data-frac="${esc(l.id)}" aria-label="${esc(l.titulo)}">${FRACTIONS.map(([v, t]) => `<option value="${v}" ${(builder[l.id] || 0) == v ? "selected" : ""}>${t}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table></div>
-      <div class="totals" id="donTotals"></div>` : `<p class="hint">${esc(L("Aún no hay productos disponibles para donar.", "No products available to donate yet."))}</p>`}
-      <h3>${esc(L("2 · ¿Cómo imaginas el reparto?", "2 · How do you picture the distribution?"))}</h3>
-      <fieldset><legend>${esc(L("Provincias", "Provinces"))}</legend><div class="checks">${PROVINCES.map(p => `<label class="check"><input type="checkbox" name="prov" value="${esc(p)}"> ${esc(p)}</label>`).join("")}</div>
-        <label class="check"><input type="checkbox" name="provAny"> ${esc(L("Donde más falte (que lo decidan ustedes)", "Wherever the need is greatest (you decide)"))}</label></fieldset>
-      <fieldset><legend>${esc(L("¿A quién debe llegar?", "Who should receive it?"))}</legend><div class="checks">${RECIPIENTS().map(([v, t]) => `<label class="check"><input type="checkbox" name="dest" value="${v}"> ${esc(t)}</label>`).join("")}</div></fieldset>
-      <fieldset><legend>${esc(L("¿A través de quién?", "Through whom?"))}</legend>
-        <div class="radio" style="display:grid;gap:6px">
-          <label><input type="radio" name="canal" value="nosotros" checked> ${esc(L("Elijan ustedes una organización local de confianza", "You choose a trusted local organisation"))}</label>
-          <label><input type="radio" name="canal" value="donante"> ${esc(L("Una organización o persona que yo indico", "An organisation or person I name"))}</label>
-          <label><input type="radio" name="canal" value="directo"> ${esc(L("Entrega directa a familias por su equipo, con lista firmada", "Direct delivery to families by your team, with a signed list"))}</label></div>
-        <input type="text" name="canalNombre" maxlength="120" placeholder="${esc(L("Nombre y contacto de la organización o persona", "Name and contact of the organisation or person"))}" hidden></fieldset>
-      <label class="field"><span class="eyebrow">${esc(L("Cuéntanos tu idea del reparto", "Describe your idea for the distribution"))}</span>
-        <textarea name="vision" maxlength="1500" placeholder="${esc(L("Ej.: Que el arroz se reparta en los comedores de las parroquias de Santiago, con prioridad para ancianos que viven solos. Una bolsa de 5 kg por persona, antes de Navidad.", "E.g. Share the rice through parish kitchens in Santiago, prioritising seniors who live alone. A 5 kg bag per person, before Christmas."))}"></textarea></label>
-      <div class="form-grid">
-        <label class="field"><span class="eyebrow">${esc(L("¿Para cuándo?", "By when?"))}</span><input type="date" name="fecha"><span class="hint">${esc(L("Vacío = lo antes posible. Cuenta unos 2 meses desde el pedido.", "Empty = as soon as possible. Allow about 2 months from the order."))}</span></label>
-        <fieldset><legend>${esc(L("Prueba que quieres recibir", "Proof you want to receive"))}</legend>
-          <label class="check"><input type="checkbox" name="prueba" value="fotos" checked> ${esc(L("Fotos de cada entrega", "Photos of each delivery"))}</label>
-          <label class="check"><input type="checkbox" name="prueba" value="lista" checked> ${esc(L("Lista firmada de quién recibe", "Signed list of recipients"))}</label>
-          <label class="check"><input type="checkbox" name="prueba" value="video"> ${esc(L("Vídeo", "Video"))}</label>
-          <label class="check"><input type="checkbox" name="prueba" value="informe" checked> ${esc(L("Informe final", "Final report"))}</label></fieldset></div>
-      <label class="field"><span class="eyebrow">${esc(L("Dedicatoria (opcional)", "Dedication (optional)"))}</span><input type="text" name="dedicatoria" maxlength="140" placeholder="${esc(L("Ej.: En memoria de mi abuela María, de Holguín", "E.g. In memory of my grandmother María, from Holguín"))}"></label>
-      <h3>${esc(L("3 · Tus datos", "3 · Your details"))}</h3>
-      <div class="form-grid">
-        <label class="field"><span class="eyebrow">${esc(L("Nombre u organización *", "Name or organisation *"))}</span><input type="text" name="nombre" maxlength="80"></label>
-        <label class="field"><span class="eyebrow">${esc(L("País", "Country"))}</span><input type="text" name="pais" maxlength="60"></label>
-        <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel"></label>
-        <label class="field"><span class="eyebrow">Email</span><input type="email" name="email" maxlength="80"></label></div>
-      <label class="check"><input type="checkbox" name="anonimo"> ${esc(L("Quiero que la donación sea anónima", "I want the donation to be anonymous"))}</label>
-      <label class="check"><input type="checkbox" name="usa"> ${esc(L("Soy ciudadano o residente de EE. UU. (o la donación sale de EE. UU.)", "I am a US citizen or resident (or the donation comes from the US)"))}</label>
-      <p class="legal" id="usaNote" hidden>${esc(L("Las donaciones a Cuba desde EE. UU. o por personas de EE. UU. deben cumplir las normas de la OFAC (Cuba, Licencia General 1). Te orientamos y lo revisamos contigo antes de comprar, pero esto no es asesoría legal.", "Donations to Cuba from the US or by US persons must follow OFAC rules (Cuba General License 1). We guide you and review it with you before buying, but this is not legal advice."))}</p>
-      <p class="err" id="donErr" role="alert"></p>
-      <div class="actions" style="justify-content:flex-end"><button class="btn primary" type="submit">${esc(L("Enviar mi propuesta de donación", "Send my donation proposal"))}</button></div>
-      <p class="legal">${esc(L("No pagas nada al enviar: te contestamos con el costo final y el plan por escrito. Los precios cambian con el mercado y el flete.", "You pay nothing by sending this: we reply with the final cost and plan in writing. Prices move with the market and freight."))}</p>
-    </form>`;
-  updateDonTotals();
-}
-const donSelection = () => donable().map(l => ({ l, frac: +(builder[l.id] || 0) })).filter(x => x.frac > 0);
-function updateDonTotals() {
-  const box = $("#donTotals"); if (!box) return;
-  const sel = donSelection(), cost = sel.reduce((s, x) => s + donCost(x.l, x.frac), 0), conts = sel.reduce((s, x) => s + x.frac, 0);
-  box.innerHTML = sel.length ? `<span>${esc(L("Mercancía puesta en Cuba", "Goods landed in Cuba"))}: <b class="mono">${money(cost)}</b></span>
-    <span>${esc(L(`Nuestra gestión (${pct(FEE)})`, `Our handling (${pct(FEE)})`))}: <b class="mono">${money(cost * FEE)}</b></span>
-    <span class="big mono">${money(cost * (1 + FEE))}</span>
-    <span class="hint">${esc(L(`≈ ${num(conts)} contenedores. Las partes de distintos productos viajan juntas.`, `≈ ${num(conts)} containers. Parts of different products travel together.`))}</span>`
-    : `<span class="hint">${esc(L("Elige al menos un producto para ver el total.", "Choose at least one product to see the total."))}</span>`;
+    renderAdmin();
+  } catch (e) { if (err) { err.className = "err"; err.textContent = e.message; } else alert(e.message); }
 }
 
 /* ---------- Envío al administrador ---------- */
@@ -1053,14 +770,12 @@ function sendAdmin(subject, intro, payload) {
   };
   $("#sentDlg").showModal();
 }
-function contactFields() {
-  return `<div class="form-grid">
-    <label class="field"><span class="eyebrow">${esc(L("Nombre o empresa *", "Name or company *"))}</span><input type="text" name="nombre" maxlength="80"></label>
-    <label class="field"><span class="eyebrow">${esc(L("Ciudad", "City"))}</span><input type="text" name="ciudad" maxlength="40"></label>
-    <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel"></label>
-    <label class="field"><span class="eyebrow">Email</span><input type="email" name="email" maxlength="80"></label></div>`;
-}
-function readContact(f) { const v = n => (f.elements[n]?.value || "").trim(); return { nombre: v("nombre"), ciudad: v("ciudad"), pais: v("pais"), whatsapp: v("whatsapp"), email: v("email") }; }
+const contactFields = () => `<div class="form-grid">
+  <label class="field"><span class="eyebrow">${esc(L("Nombre o empresa *", "Name or company *"))}</span><input type="text" name="nombre" maxlength="80"></label>
+  <label class="field"><span class="eyebrow">${esc(L("Ciudad / país", "City / country"))}</span><input type="text" name="ciudad" maxlength="60"></label>
+  <label class="field"><span class="eyebrow">WhatsApp</span><input type="tel" name="whatsapp" maxlength="20" inputmode="tel"></label>
+  <label class="field"><span class="eyebrow">Email</span><input type="email" name="email" maxlength="80"></label></div>`;
+const readContact = f => { const v = n => (f.elements[n]?.value || "").trim(); return { nombre: v("nombre"), ciudad: v("ciudad"), whatsapp: v("whatsapp"), email: v("email") }; };
 function contactError(c) {
   if (!c.nombre) return L("Pon tu nombre.", "Add your name.");
   if (!c.whatsapp && !c.email) return L("Pon un WhatsApp o un email de contacto.", "Add a WhatsApp number or an email.");
@@ -1072,167 +787,166 @@ let actSubmit = null;
 function openAct(title, eyebrow, body, onSubmit, sum) {
   const f = $("#actForm");
   f.innerHTML = `<div class="dlg-head"><div><div class="eyebrow">${esc(eyebrow)}</div><h2 id="aTitle">${esc(title)}</h2></div><button class="x" type="button" data-close aria-label="×">×</button></div>
-    ${body}${contactFields()}<p class="err" id="actErr" role="alert"></p>
+    ${body}<h3 style="font-family:var(--body);font-size:15px">${esc(L("Tus datos", "Your details"))}</h3>${contactFields()}<p class="err" id="actErr" role="alert"></p>
     <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-close>${esc(L("Cancelar", "Cancel"))}</button><button class="btn primary" type="submit">${esc(L("Continuar", "Continue"))}</button></div>`;
   actSubmit = onSubmit; f._sum = sum || null; if (sum) $("#actSum").innerHTML = sum(f);
   $("#actDlg").showModal();
 }
-function checkout() {
-  const items = cart.map(i => ({ ...i, l: byId(i.id) })).filter(i => i.l), total = items.reduce((s, i) => s + (i.l.precioContenedor || 0) * i.qty, 0);
-  openAct(L("Solicitar pedido", "Request order"), L("Mi pedido", "My order"), `<div class="panel" style="padding:12px">${items.map(i => `<div class="meter-row"><span>${i.qty} × ${esc(i.l.titulo)}</span><b class="mono">${i.l.precioContenedor > 0 ? money(i.l.precioContenedor * i.qty) : esc(L("A negociar", "Negotiable"))}</b></div>`).join("")}
-      <div class="meter-row" style="border-top:1px solid var(--line);padding-top:6px"><span>${esc(L("Total", "Total"))}</span><b class="mono">${money(total)}</b></div></div>
+
+function buyFull(l) {
+  openAct(l.titulo, L("Pedir el contenedor completo", "Order the full container"), `
+    <label class="field"><span class="eyebrow">${esc(L("¿Cuántos contenedores?", "How many containers?"))}</span><select name="qty" data-live="1">${[1, 2, 3, 4, 5].map(n => `<option>${n}</option>`).join("")}</select></label>
+    <div class="panel" id="actSum" style="padding:12px"></div>
     <label class="field"><span class="eyebrow">${esc(L("Comentario (forma de pago, fechas…)", "Comment (payment, dates…)"))}</span><textarea name="nota" maxlength="600"></textarea></label>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
-      sendAdmin(L("Nuevo pedido de contenedores", "New container order"), L(`Pedido de ${items.length} producto(s) por ${money(total)}.`, `Order of ${items.length} product(s) for ${money(total)}.`),
-        { tipo: "pedido", productos: items.map(i => ({ id: i.id, producto: i.l.titulo, contenedores: i.qty, precio: i.l.precioContenedor * i.qty })), total, nota: f.elements.nota.value.trim(), contacto: ct, fecha: today() });
+      const n = +f.elements.qty.value;
+      sendAdmin(L("Pedido de contenedor", "Container order"), L(`${n} × "${l.titulo}" por ${money(n * l.precioContenedor)}.`, `${n} × "${l.titulo}" for ${money(n * l.precioContenedor)}.`),
+        { tipo: "pedido", producto: { id: l.id, titulo: l.titulo }, contenedores: n, total: n * l.precioContenedor, nota: f.elements.nota.value.trim(), contacto: ct, fecha: today() });
       return "";
-    });
+    }, f => { const n = +f.elements.qty.value; return `<div class="meter-row"><span>${num(n * l.unidades)} ${esc(l.unidad || "")}</span><b class="mono">${l.precioContenedor > 0 ? money(n * l.precioContenedor) : esc(L("A negociar", "Negotiable"))}</b></div>`; });
 }
-function joinGroup(id) {
-  const c = CAMPS.find(x => x.id === id); if (!c) return;
-  const l = byId(c.listingId) || {}, left = c.partes - Math.min(c.partesTomadas || 0, c.partes), per = l.unidades ? Math.floor(l.unidades / c.partes) : 0;
-  openAct(c.titulo || l.titulo, L("Unirme a la compra en grupo", "Join the group buy"), `
+function joinGroup(g) {
+  const l = byId(g.listingId) || {}, left = g.partes - Math.min(g.partesTomadas || 0, g.partes), per = l.unidades ? Math.floor(l.unidades / g.partes) : 0;
+  openAct(l.titulo, L("Comprar por partes", "Buy in shares"), `
     <label class="field"><span class="eyebrow">${esc(L("¿Cuántas partes quieres?", "How many shares?"))}</span><select name="partes" data-live="1">${Array.from({ length: left }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select></label>
     <div class="panel" id="actSum" style="padding:12px"></div>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
       const n = +f.elements.partes.value;
-      sendAdmin(L("Quiero unirme a una compra en grupo", "I want to join a group buy"),
-        L(`${n} ${n === 1 ? "parte" : "partes"} de "${c.titulo || l.titulo}": ${money(n * c.precioParte)} en total, depósito de ${money(n * c.precioParte * DEPOSIT)}.`, `${n} ${n === 1 ? "share" : "shares"} of "${c.titulo || l.titulo}": ${money(n * c.precioParte)} in total, ${money(n * c.precioParte * DEPOSIT)} deposit.`),
-        { tipo: "compra-en-grupo", campana: c.id, producto: c.titulo || l.titulo, partes: n, precioParte: c.precioParte, total: n * c.precioParte, deposito: Math.round(n * c.precioParte * DEPOSIT), contacto: ct, fecha: today() });
+      sendAdmin(L("Quiero partes de un contenedor", "I want shares of a container"),
+        L(`${n} ${n === 1 ? "parte" : "partes"} de "${l.titulo}": ${money(n * g.precioParte)} en total, depósito de ${money(n * g.precioParte * DEPOSIT)}.`, `${n} ${n === 1 ? "share" : "shares"} of "${l.titulo}": ${money(n * g.precioParte)} in total, ${money(n * g.precioParte * DEPOSIT)} deposit.`),
+        { tipo: "compra-en-grupo", campana: g.id, producto: l.titulo, partes: n, precioParte: g.precioParte, total: n * g.precioParte, deposito: Math.round(n * g.precioParte * DEPOSIT), contacto: ct, fecha: today() });
       return "";
     }, f => { const n = +f.elements.partes.value; return `
       <div class="meter-row"><span>${esc(L("Unidades", "Units"))}</span><b class="mono">${num(n * per)} ${esc(l.unidad || "")}</b></div>
-      <div class="meter-row"><span>${esc(L("Total", "Total"))}</span><b class="mono">${money(n * c.precioParte)}</b></div>
-      <div class="meter-row"><span>${esc(L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`))}</span><b class="mono">${money(n * c.precioParte * DEPOSIT)}</b></div>
-      <span class="hint">${esc(L("Si el grupo no se completa antes de la fecha límite, se devuelve el depósito entero.", "If the group doesn't fill before the deadline, the full deposit is returned."))}</span>`; });
+      <div class="meter-row"><span>${esc(L("Total", "Total"))}</span><b class="mono">${money(n * g.precioParte)}</b></div>
+      <div class="meter-row"><span>${esc(L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`))}</span><b class="mono">${money(n * g.precioParte * DEPOSIT)}</b></div>`; });
 }
-function proposeGroup() {
-  const opts = published.filter(l => !l.ejemplo && l.tipo !== "demanda");
-  openAct(L("Proponer una compra en grupo", "Suggest a group buy"), L("Compra en grupo", "Group buy"), `
-    <label class="field"><span class="eyebrow">${esc(L("Producto", "Product"))}</span><select name="producto">${opts.map(l => `<option value="${esc(l.id)}">${esc(l.titulo)} · ${esc(l.contenedor || "")}</option>`).join("")}<option value="otro">${esc(L("Otro (lo explico abajo)", "Other (explained below)"))}</option></select></label>
-    <div class="form-grid"><label class="field"><span class="eyebrow">${esc(L("Dividir en", "Split into"))}</span><select name="partes">${[2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} ${esc(L("partes", "shares"))}</option>`).join("")}</select></label>
-      <label class="field"><span class="eyebrow">${esc(L("Partes que me quedo yo", "Shares I'll take"))}</span><input type="number" name="mias" min="1" value="1" inputmode="numeric"></label></div>
-    <label class="field"><span class="eyebrow">${esc(L("Comentario", "Comment"))}</span><textarea name="nota" maxlength="500"></textarea></label>`, (f, ct) => {
+function proposeShare(l) {
+  openAct(l.titulo, L("Proponer compartir el contenedor", "Suggest sharing the container"), `
+    <div class="form-grid"><label class="field"><span class="eyebrow">${esc(L("Dividir en", "Split into"))}</span><select name="partes" data-live="1">${[2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} ${esc(L("partes", "shares"))}</option>`).join("")}</select></label>
+      <label class="field"><span class="eyebrow">${esc(L("Partes que me quedo yo", "Shares I'll take"))}</span><input type="number" name="mias" min="1" value="1" inputmode="numeric" data-live="1"></label></div>
+    <div class="panel" id="actSum" style="padding:12px"></div>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
-      const l = byId(f.elements.producto.value);
-      sendAdmin(L("Propuesta de compra en grupo", "Group buy suggestion"), L(`Propongo comprar en grupo: ${l ? l.titulo : "otro producto"}.`, `I suggest a group buy: ${l ? l.titulo : "another product"}.`),
-        { tipo: "propuesta-grupo", producto: l ? { id: l.id, titulo: l.titulo } : "otro", partes: +f.elements.partes.value, partesMias: +f.elements.mias.value || 1, nota: f.elements.nota.value.trim(), contacto: ct, fecha: today() });
+      sendAdmin(L("Propuesta para compartir un contenedor", "Suggestion to share a container"), L(`Propongo dividir "${l.titulo}" en ${f.elements.partes.value} partes; me quedo ${f.elements.mias.value}.`, `I suggest splitting "${l.titulo}" into ${f.elements.partes.value} shares; I'll take ${f.elements.mias.value}.`),
+        { tipo: "propuesta-grupo", producto: { id: l.id, titulo: l.titulo }, partes: +f.elements.partes.value, partesMias: +f.elements.mias.value || 1, contacto: ct, fecha: today() });
       return "";
-    });
+    }, f => { const p = +f.elements.partes.value, m = Math.max(1, +f.elements.mias.value || 1); return l.precioContenedor > 0 ? `<div class="meter-row"><span>${esc(L("Cada parte", "Each share"))} ≈</span><b class="mono">${money(l.precioContenedor / p)}</b></div><div class="meter-row"><span>${esc(L("Tu parte", "Your part"))} ≈</span><b class="mono">${money(l.precioContenedor / p * m)}</b></div>` : ""; });
 }
-function giveCampaign(id) {
-  const c = CAMPS.find(x => x.id === id); if (!c) return;
+const PROVINCES = ["Pinar del Río", "Artemisa", "La Habana", "Mayabeque", "Matanzas", "Cienfuegos", "Villa Clara", "Sancti Spíritus", "Ciego de Ávila", "Camagüey", "Las Tunas", "Holguín", "Granma", "Santiago de Cuba", "Guantánamo", "Isla de la Juventud"];
+const RECIPIENTS = () => [["comedores", L("Comedores comunitarios", "Community kitchens")], ["ancianos", L("Hogares de ancianos y abuelos solos", "Elderly homes and seniors living alone")],
+  ["salud", L("Hospitales y policlínicos", "Hospitals and clinics")], ["escuelas", L("Escuelas y círculos infantiles", "Schools and daycare centres")], ["iglesias", L("Parroquias e iglesias", "Parishes and churches")],
+  ["familias", L("Familias vulnerables", "Vulnerable families")], ["desastres", L("Zonas afectadas por desastres", "Disaster-hit areas")]];
+function donate(l) {
+  openAct(l.titulo, L("Donar a Cuba", "Donate to Cuba"), `
+    <fieldset><legend>${esc(L("¿Cuánto quieres donar?", "How much do you want to donate?"))}</legend><div class="radio" style="display:grid;gap:6px">
+      ${[[1, L("El contenedor completo", "The full container")], [0.5, L("Medio contenedor", "Half a container")], [0.25, L("Un cuarto de contenedor", "A quarter container")]].map(([v, t], i) =>
+        `<label><input type="radio" name="frac" value="${v}" ${i === 0 ? "checked" : ""} data-live="1"> ${esc(t)} · <b class="mono">${money(donCost(l, v) * (1 + FEE))}</b> <span class="hint">(${num(Math.round(l.unidades * v))} ${esc(l.unidad || "")})</span></label>`).join("")}</div>
+      <div id="actSum" class="hint"></div></fieldset>
+    <fieldset><legend>${esc(L("¿Dónde?", "Where?"))}</legend><div class="checks">${PROVINCES.map(p => `<label class="check"><input type="checkbox" name="prov" value="${esc(p)}"> ${esc(p)}</label>`).join("")}</div>
+      <label class="check"><input type="checkbox" name="provAny"> ${esc(L("Donde más falte (que lo decidan ustedes)", "Wherever the need is greatest (you decide)"))}</label></fieldset>
+    <fieldset><legend>${esc(L("¿A quién debe llegar?", "Who should receive it?"))}</legend><div class="checks">${RECIPIENTS().map(([v, t]) => `<label class="check"><input type="checkbox" name="dest" value="${v}"> ${esc(t)}</label>`).join("")}</div></fieldset>
+    <fieldset><legend>${esc(L("¿A través de quién?", "Through whom?"))}</legend><div class="radio" style="display:grid;gap:6px">
+      <label><input type="radio" name="canal" value="nosotros" checked> ${esc(L("Elijan ustedes una organización local de confianza", "You choose a trusted local organisation"))}</label>
+      <label><input type="radio" name="canal" value="donante"> ${esc(L("Una organización o persona que yo indico", "An organisation or person I name"))}</label>
+      <label><input type="radio" name="canal" value="directo"> ${esc(L("Entrega directa a familias, con lista firmada", "Direct to families, with a signed list"))}</label></div>
+      <input type="text" name="canalNombre" maxlength="120" placeholder="${esc(L("Nombre y contacto de la organización o persona", "Name and contact of the organisation or person"))}" hidden></fieldset>
+    <label class="field"><span class="eyebrow">${esc(L("Cuéntanos cómo imaginas el reparto", "Tell us how you picture the distribution"))}</span><textarea name="vision" maxlength="1500" placeholder="${esc(L("Ej.: Que se reparta en los comedores de las parroquias de Santiago, con prioridad para ancianos que viven solos, antes de Navidad.", "E.g. Share it through parish kitchens in Santiago, prioritising seniors who live alone, before Christmas."))}"></textarea></label>
+    <label class="field"><span class="eyebrow">${esc(L("Dedicatoria (opcional)", "Dedication (optional)"))}</span><input type="text" name="dedicatoria" maxlength="140"></label>
+    <div class="radio"><label class="check"><input type="checkbox" name="anonimo"> ${esc(L("Donación anónima", "Anonymous donation"))}</label><label class="check"><input type="checkbox" name="usa"> ${esc(L("Soy de EE. UU. o la donación sale de EE. UU.", "I'm in the US or the donation comes from the US"))}</label></div>
+    <p class="legal" id="usaNote" hidden>${esc(L("Las donaciones desde EE. UU. deben cumplir las normas de la OFAC (Cuba, Licencia General 1). Lo revisamos contigo antes de comprar; no es asesoría legal.", "Donations from the US must follow OFAC rules (Cuba General License 1). We review it with you before buying; this is not legal advice."))}</p>
+    <p class="hint" style="margin:0">${esc(L("No pagas nada al enviar: te contestamos con el costo final y el plan por escrito. Te mandamos fotos y la lista firmada de cada entrega.", "You pay nothing by sending this: we reply with the final cost and plan in writing, and send photos and a signed list of every delivery."))}</p>`, (f, ct) => {
+      const err = contactError(ct); if (err) return err;
+      const canal = f.querySelector("input[name=canal]:checked").value;
+      if (canal === "donante" && !f.elements.canalNombre.value.trim()) return L("Indica la organización o persona que hará el reparto.", "Name the organisation or person who will distribute.");
+      const frac = +f.querySelector("input[name=frac]:checked").value, cost = donCost(l, frac), checked = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
+      sendAdmin(L("Propuesta de donación para Cuba", "Donation proposal for Cuba"), L(`Donación de ${num(Math.round(l.unidades * frac))} ${l.unidad} de "${l.titulo}" por ${money(cost * (1 + FEE))}.`, `Donation of ${num(Math.round(l.unidades * frac))} ${l.unidad} of "${l.titulo}" for ${money(cost * (1 + FEE))}.`),
+        { tipo: "donacion", producto: { id: l.id, titulo: l.titulo }, contenedores: frac, unidades: Math.round(l.unidades * frac), costoMercancia: Math.round(cost), gestion: Math.round(cost * FEE), total: Math.round(cost * (1 + FEE)),
+          reparto: { provincias: f.elements.provAny.checked ? ["donde más falte"] : checked("prov"), destinatarios: checked("dest"), canal, organizacion: f.elements.canalNombre.value.trim(), vision: f.elements.vision.value.trim(), dedicatoria: f.elements.dedicatoria.value.trim() },
+          donante: { ...ct, anonimo: f.elements.anonimo.checked, eeuu: f.elements.usa.checked }, fecha: today() });
+      return "";
+    }, f => { const v = +f.querySelector("input[name=frac]:checked").value, c = donCost(l, v); return esc(L(`Mercancía puesta en Cuba ${money(c)} + gestión ${pct(FEE)} ${money(c * FEE)}`, `Goods landed in Cuba ${money(c)} + ${pct(FEE)} handling ${money(c * FEE)}`)); });
+}
+function giveCampaign(c) {
   openAct(c.titulo, L("Aportar al contenedor comunitario", "Give to the community container"), `
     <div class="field"><span class="eyebrow">${esc(L("Tu aporte (USD)", "Your gift (USD)"))}</span><div class="amounts">${[25, 50, 100, 250, 500].map(a => `<button type="button" class="chip" data-amt="${a}">${money(a)}</button>`).join("")}</div>
       <input type="number" name="monto" min="5" step="1" inputmode="numeric" placeholder="${esc(L("Otra cantidad", "Other amount"))}"></div>
-    <label class="field"><span class="eyebrow">${esc(L("Dedicatoria (opcional)", "Dedication (optional)"))}</span><input type="text" name="dedicatoria" maxlength="140"></label>
     <label class="check"><input type="checkbox" name="anonimo"> ${esc(L("Anónimo", "Anonymous"))}</label>
     <p class="hint" style="margin:0">${esc(L("Si la meta no se alcanza a tiempo, eliges: te devolvemos el aporte o pasa al siguiente contenedor.", "If the goal isn't reached in time, you choose: we refund you or it moves to the next container."))}</p>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
       const m = Math.round(+f.elements.monto.value || 0);
       if (m < 5) return L("Elige una cantidad (mínimo 5 USD).", "Choose an amount (minimum 5 USD).");
-      sendAdmin(L("Quiero aportar a un contenedor comunitario", "I want to give to a community container"), L(`Aporte de ${money(m)} para "${c.titulo}".`, `Gift of ${money(m)} for "${c.titulo}".`),
-        { tipo: "aporte-donacion", campana: c.id, monto: m, dedicatoria: f.elements.dedicatoria.value.trim(), anonimo: f.elements.anonimo.checked, contacto: ct, fecha: today() });
+      sendAdmin(L("Aporte a un contenedor comunitario", "Gift to a community container"), L(`Aporte de ${money(m)} para "${c.titulo}".`, `Gift of ${money(m)} for "${c.titulo}".`),
+        { tipo: "aporte-donacion", campana: c.id, monto: m, anonimo: f.elements.anonimo.checked, contacto: ct, fecha: today() });
       return "";
     });
 }
-function submitDonation(f) {
-  const sel = donSelection(), ct = readContact(f), checked = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
-  let err = !sel.length ? L("Elige al menos un producto.", "Choose at least one product.") : contactError(ct);
-  const canal = f.querySelector("input[name=canal]:checked").value;
-  if (!err && canal === "donante" && !f.elements.canalNombre.value.trim()) err = L("Indica la organización o persona que hará el reparto.", "Name the organisation or person who will distribute.");
-  $("#donErr").textContent = err; if (err) return;
-  const cost = sel.reduce((s, x) => s + donCost(x.l, x.frac), 0);
-  const payload = { tipo: "donacion",
-    productos: sel.map(x => ({ id: x.l.id, producto: x.l.titulo, contenedores: x.frac, unidades: Math.round(x.l.unidades * x.frac), costo: Math.round(donCost(x.l, x.frac)) })),
-    costoMercancia: Math.round(cost), gestion: Math.round(cost * FEE), total: Math.round(cost * (1 + FEE)),
-    reparto: { provincias: f.elements.provAny.checked ? ["donde más falte"] : checked("prov"), destinatarios: checked("dest"), canal, organizacion: f.elements.canalNombre.value.trim(),
-      vision: f.elements.vision.value.trim(), fecha: f.elements.fecha.value || "lo antes posible", prueba: checked("prueba"), dedicatoria: f.elements.dedicatoria.value.trim() },
-    donante: { ...ct, anonimo: f.elements.anonimo.checked, eeuu: f.elements.usa.checked }, fecha: today() };
-  sendAdmin(L("Propuesta de donación de un contenedor para Cuba", "Proposal to donate a container to Cuba"),
-    L(`Donación de ${sel.map(x => x.l.titulo).join(", ")} por ${money(payload.total)} (incluye ${pct(FEE)} de gestión).`, `Donation of ${sel.map(x => x.l.titulo).join(", ")} for ${money(payload.total)} (includes ${pct(FEE)} handling).`), payload);
-}
-
-/* ---------- Publicar anuncio ---------- */
 function openNew() {
   const f = $("#newForm");
   f.innerHTML = `<div class="dlg-head"><div><div class="eyebrow">${esc(L("Nuevo anuncio", "New listing"))}</div><h2 id="nTitle">${esc(L("Publicar un contenedor", "List a container"))}</h2></div><button class="x" type="button" data-close aria-label="×">×</button></div>
     <div class="form-grid">
-      <fieldset class="full"><legend>${esc(L("¿Qué quieres hacer?", "What do you want to do?"))}</legend><div class="radio">
-        <label><input type="radio" name="tipo" value="oferta" checked> ${esc(L("Vender un contenedor", "Sell a container"))}</label><label><input type="radio" name="tipo" value="demanda"> ${esc(L("Busco comprar", "I want to buy"))}</label></div></fieldset>
       <label class="field full"><span class="eyebrow">${esc(L("Producto *", "Product *"))}</span><input type="text" name="titulo" maxlength="90" placeholder="${esc(L("Ej.: Aceite vegetal 900 ml", "E.g. Vegetable oil 900 ml"))}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Categoría", "Category"))}</span><select name="categoria">${CATS.map(c => `<option value="${c}">${esc(catName(c))}</option>`).join("")}</select></label>
-      <label class="field"><span class="eyebrow">${esc(L("Contenedor", "Container"))}</span><select name="contenedor">${CONTAINERS.map(c => `<option ${c === "20'" ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+      <label class="field"><span class="eyebrow">${esc(L("Contenedor", "Container"))}</span><select name="contenedor">${CONTAINERS.map(c => `<option>${esc(c)}</option>`).join("")}</select></label>
       <label class="field"><span class="eyebrow">${esc(L("Unidades por contenedor *", "Units per container *"))}</span><input type="number" name="unidades" min="1" inputmode="numeric"></label>
       <label class="field"><span class="eyebrow">${esc(L("Unidad", "Unit"))}</span><input type="text" name="unidad" maxlength="20" value="${esc(L("cajas", "boxes"))}"></label>
-      <label class="field full"><span class="eyebrow">${esc(L("Detalle de la unidad", "Unit detail"))}</span><input type="text" name="detalleUnidad" maxlength="60" placeholder="${esc(L("Ej.: Caja de 12 botellas", "E.g. Box of 12 bottles"))}"></label>
-      <label class="field"><span class="eyebrow">${esc(L("Precio por contenedor (USD)", "Price per container (USD)"))}</span><input type="number" name="precioContenedor" min="0" inputmode="numeric"><span class="hint">${esc(L("Vacío = a negociar.", "Empty = negotiable."))}</span></label>
-      <label class="field"><span class="eyebrow">${esc(L("Condición de entrega", "Delivery terms"))}</span><input type="text" name="incoterm" maxlength="40" placeholder="CIF Mariel"></label>
-      <label class="field"><span class="eyebrow">${esc(L("Estado", "Status"))}</span><select name="estado">${Object.keys(ST).map(s => `<option value="${s}">${esc(stName(s))}</option>`).join("")}</select></label>
-      <label class="field"><span class="eyebrow">${esc(L("Llegada prevista", "Expected arrival"))}</span><input type="date" name="llegada"></label>
+      <label class="field"><span class="eyebrow">${esc(L("Precio por contenedor (USD)", "Price per container (USD)"))}</span><input type="number" name="precioContenedor" min="0" inputmode="numeric"></label>
       <label class="field"><span class="eyebrow">${esc(L("Origen", "Origin"))}</span><input type="text" name="origen" maxlength="60"></label>
-      <label class="field"><span class="eyebrow">${esc(L("Destino", "Destination"))}</span><input type="text" name="destino" maxlength="60" value="${esc(CFG.destinoPorDefecto)}"></label>
-      <label class="field full"><span class="eyebrow">${esc(L("Enlace a una foto (opcional)", "Photo link (optional)"))}</span><input type="text" name="foto" maxlength="300" placeholder="https://…"><span class="hint">${esc(L("O mándanos la foto por WhatsApp al enviar el anuncio.", "Or send us the photo on WhatsApp when you submit."))}</span></label>
-      <label class="check full"><input type="checkbox" name="fraccionable"> ${esc(L("Se vende también por partes", "Also sold in parts"))}</label>
-      <label class="field full"><span class="eyebrow">${esc(L("Descripción", "Description"))}</span><textarea name="descripcion" maxlength="600" placeholder="${esc(L("Marca, caducidad, documentación, condiciones de pago…", "Brand, expiry, documents, payment terms…"))}"></textarea></label>
-    </div>
-    ${contactFields()}<p class="err" id="newErr" role="alert"></p>
+      <label class="field full"><span class="eyebrow">${esc(L("Enlace a una foto (opcional)", "Photo link (optional)"))}</span><input type="text" name="foto" maxlength="300" placeholder="https://…"></label>
+      <label class="field full"><span class="eyebrow">${esc(L("Descripción", "Description"))}</span><textarea name="descripcion" maxlength="600"></textarea></label>
+    </div>${contactFields()}<p class="err" id="newErr" role="alert"></p>
     <div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-close>${esc(L("Cancelar", "Cancel"))}</button><button class="btn primary" type="submit">${esc(L("Enviar para revisión", "Send for review"))}</button></div>`;
   $("#newDlg").showModal(); f.elements.titulo.focus();
 }
 
 /* ---------- Eventos ---------- */
-function addToCart(id, qty) {
-  const it = cart.find(i => i.id === id);
-  if (it) it.qty = Math.min(20, it.qty + qty); else cart.push({ id, qty });
-  saveCart(); renderTop(); toast(L("Añadido a tu pedido ✓", "Added to your order ✓"));
-}
 document.addEventListener("click", e => {
   const el = sel => e.target.closest(sel);
   if (el("[data-close]")) { e.target.closest("dialog")?.close(); return; }
-  if (el("[data-new]")) { e.preventDefault(); openNew(); return; }
+  if (el("[data-new]")) { openNew(); return; }
   if (el("#langBtn")) { lang = lang === "es" ? "en" : "es"; store.set("mercado.lang", lang); render(); return; }
-  const a = el("[data-add]"); if (a) { const q = a.dataset.qtyFrom ? +$(a.dataset.qtyFrom).value : 1; addToCart(a.dataset.add, q || 1); return; }
-  const b = el("[data-buynow]"); if (b) { addToCart(b.dataset.buynow, +($("#qty")?.value || 1)); go("#/pedido"); return; }
-  const dn = el("[data-donate]"); if (dn) { builder[dn.dataset.donate] = 1; go("#/donar"); setTimeout(() => $("#donForm")?.scrollIntoView({ behavior: "smooth" }), 60); return; }
-  const c = el("a[data-cat]"); if (c) { e.preventDefault(); state.cat = c.dataset.cat; state.q = ""; go("#/"); setTimeout(() => $("#results")?.scrollIntoView({ behavior: "smooth" }), 30); return; }
-  const sc = el("[data-scroll]"); if (sc) { e.preventDefault(); const id = sc.dataset.scroll, target = sc.getAttribute("href"); if (!document.getElementById(id) && target && target.startsWith("#/")) go(target.split("#ship")[0]); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 40); return; }
-  if (el("[data-clear]")) { Object.assign(state, { q: "", cat: "", type: "", status: "", kind: "", frac: false, min: "", max: "" }); render(); return; }
-  const del = el("[data-del]"); if (del) { cart = cart.filter(i => i.id !== del.dataset.del); saveCart(); render(); return; }
-  if (el("[data-checkout]")) { checkout(); return; }
-  const j = el("[data-join]"); if (j) { joinGroup(j.dataset.join); return; }
-  const g = el("[data-give]"); if (g) { giveCampaign(g.dataset.give); return; }
-  if (el("[data-propose]")) { proposeGroup(); return; }
+  const c = el("[data-cat]"); if (c && route().view === "home") { state.cat = c.dataset.cat; renderHome(); return; }
+  const j = el("[data-jump]"); if (j) { e.preventDefault(); document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
+  const b = el("[data-buy]"); if (b) { buyFull(byId(b.dataset.buy)); return; }
+  const jg = el("[data-join]"); if (jg) { joinGroup(CAMPS.find(x => x.id === jg.dataset.join)); return; }
+  const pr = el("[data-propose]"); if (pr) { proposeShare(byId(pr.dataset.propose)); return; }
+  const dn = el("[data-donate]"); if (dn) { donate(byId(dn.dataset.donate)); return; }
+  const gv = el("[data-give]"); if (gv) { giveCampaign(CAMPS.find(x => x.id === gv.dataset.give)); return; }
   const amt = el("[data-amt]"); if (amt) { const f = amt.closest("form"); f.elements.monto.value = amt.dataset.amt; f.querySelectorAll("[data-amt]").forEach(x => x.setAttribute("aria-pressed", x === amt)); return; }
   const rm = el("[data-remove]"); if (rm) { mine = mine.filter(m => m.id !== rm.dataset.remove); store.set("mercado.misAnuncios", mine); go("#/"); return; }
-  const rs = el("[data-resend]"); if (rs) { const l = mine.find(m => m.id === rs.dataset.resend); if (l) sendAdmin(L("Nuevo anuncio para el Mercado de Contenedores", "New listing for the Container Market"), l.titulo, l); return; }
-  const lm = el("[data-livemap]"); if (lm) { const s = SHIPS.find(x => x.id === lm.dataset.livemap) || ($("#shipForm") && readShip($("#shipForm"))); const box = lm.closest(".voyage").querySelector(".livemap"); if (s && box) { box.hidden = !box.hidden; if (!box.hidden && !box.firstChild) box.innerHTML = liveMapFrame(s); } return; }
+  const lm = el("[data-livemap]"); if (lm) { const box = lm.closest(".voyage").querySelector(".livemap"), s = SHIPS.find(x => x.id === lm.dataset.livemap) || ($("#shipForm") && readShip($("#shipForm"))); if (s && box) { box.hidden = !box.hidden; if (!box.hidden && !box.firstChild) box.innerHTML = liveMapFrame(s); } return; }
   const se = el("[data-shipedit]"); if (se) { renderAdmin(se.dataset.shipedit); window.scrollTo(0, 0); return; }
   if (el("[data-shipnew]")) { renderAdmin(); return; }
   const sd = el("[data-shipdel]"); if (sd) { const s = SHIPS.find(x => x.id === sd.dataset.shipdel); if (s && confirm(L(`¿Borrar el barco ${s.barco}?`, `Delete ship ${s.barco}?`))) saveShips(SHIPS.filter(x => x.id !== s.id), `Mercado: quitar barco ${s.barco}`); return; }
 });
+document.addEventListener("input", e => {
+  if (e.target.id === "q") { state.q = e.target.value; const pos = e.target.selectionStart; renderHome(); const q = $("#q"); q.focus(); q.setSelectionRange(pos, pos); }
+  else if (e.target.closest("#shipForm")) updateShipPreview();
+  else if (e.target.dataset.live && e.target.form?._sum) $("#actSum").innerHTML = e.target.form._sum(e.target.form);
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.closest("#shipForm")) { updateShipPreview(); return; }
+  if (t.dataset.live && t.form?._sum) $("#actSum").innerHTML = t.form._sum(t.form);
+  if (t.name === "canal") t.form.elements.canalNombre.hidden = t.value !== "donante";
+  if (t.name === "usa") $("#usaNote").hidden = !t.checked;
+  if (t.name === "provAny") t.form.querySelectorAll("input[name=prov]").forEach(i => { i.disabled = t.checked; });
+});
 document.addEventListener("submit", e => {
-  const f = e.target;
-  if (f.id === "searchForm") { e.preventDefault(); state.q = $("#sQ").value.trim(); state.cat = $("#sCat").value; go("#/"); setTimeout(() => $("#results")?.scrollIntoView({ behavior: "smooth" }), 30); }
-  if (f.id === "donForm") { e.preventDefault(); submitDonation(f); }
-  if (f.id === "actForm") { e.preventDefault(); const err = actSubmit ? actSubmit(f, readContact(f)) : ""; $("#actErr").textContent = err || ""; if (!err) $("#actDlg").close(); }
+  const f = e.target; e.preventDefault();
+  if (f.id === "actForm") { const err = actSubmit ? actSubmit(f, readContact(f)) : ""; $("#actErr").textContent = err || ""; if (!err) $("#actDlg").close(); }
   if (f.id === "shipForm") {
-    e.preventDefault();
     const s = readShip(f), err = !s.barco ? L("Pon el nombre del barco.", "Add the ship name.") : !s.puertoSalida ? L("Pon el puerto de salida.", "Add the departure port.")
       : !s.salida || !s.eta ? L("Pon la fecha de salida y la llegada prevista.", "Add the departure date and ETA.") : s.eta < s.salida ? L("La llegada no puede ser antes de la salida.", "Arrival can't be before departure.")
-      : s.imo && s.imo.length !== 7 ? L("El IMO tiene 7 dígitos.", "The IMO has 7 digits.") : "";
+      : s.imo && s.imo.length !== 7 ? L("El IMO tiene 7 dígitos.", "The IMO has 7 digits.") : !s.listingIds.length ? L("Marca al menos un producto.", "Tick at least one product.") : "";
     if (err) { $("#shipErr").className = "err"; $("#shipErr").textContent = err; return; }
     const next = SHIPS.some(x => x.id === s.id) ? SHIPS.map(x => x.id === s.id ? { ...x, ...s } : x) : [...SHIPS, s];
     saveShips(next, `Mercado: barco ${s.barco} (${s.puertoSalida} → ${s.puertoLlegada})`);
   }
   if (f.id === "newForm") {
-    e.preventDefault();
     const s = n => (f.elements[n]?.value || "").trim(), ct = readContact(f);
-    const l = { id: "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo: f.querySelector("input[name=tipo]:checked").value,
-      titulo: s("titulo"), categoria: s("categoria"), contenedor: s("contenedor"), unidades: Math.round(+s("unidades") || 0), unidad: s("unidad") || "cajas",
-      detalleUnidad: s("detalleUnidad"), precioContenedor: Math.max(0, Math.round(+s("precioContenedor") || 0)), moneda: "USD", estado: s("estado"), origen: s("origen"),
-      destino: s("destino"), llegada: s("llegada"), incoterm: s("incoterm"), fraccionable: f.elements.fraccionable.checked, parteMinima: "",
-      fotos: /^https:\/\//.test(s("foto")) ? [s("foto")] : [], vendedor: { nombre: ct.nombre, ciudad: ct.ciudad, verificado: false, whatsapp: ct.whatsapp, email: ct.email },
+    const l = { id: "u-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), tipo: "oferta", titulo: s("titulo"), categoria: s("categoria"), contenedor: s("contenedor"),
+      unidades: Math.round(+s("unidades") || 0), unidad: s("unidad") || "cajas", precioContenedor: Math.max(0, Math.round(+s("precioContenedor") || 0)), moneda: "USD", estado: "en-origen",
+      origen: s("origen"), destino: CFG.destinoPorDefecto, fotos: /^https:\/\//.test(s("foto")) ? [s("foto")] : [], vendedor: { nombre: ct.nombre, ciudad: ct.ciudad, verificado: false, whatsapp: ct.whatsapp, email: ct.email },
       descripcion: s("descripcion"), publicado: today() };
     const err = !l.titulo || !(l.unidades > 0) ? L("Rellena producto y unidades.", "Fill in product and units.") : contactError(ct);
     $("#newErr").textContent = err; if (err) return;
@@ -1240,37 +954,13 @@ document.addEventListener("submit", e => {
     sendAdmin(L("Nuevo anuncio para el Mercado de Contenedores", "New listing for the Container Market"), L(`Anuncio: ${l.titulo} · ${l.contenedor}. Queda pendiente hasta que lo revisemos.`, `Listing: ${l.titulo} · ${l.contenedor}. It stays pending until we review it.`), l);
   }
 });
-document.addEventListener("input", e => { if (e.target.closest("#shipForm")) updateShipPreview(); });
-document.addEventListener("change", e => {
-  const t = e.target;
-  if (t.closest("#shipForm")) { updateShipPreview(); return; }
-  if (t.name === "fKind") { state.kind = t.value; renderHome(); }
-  else if (t.name === "fCat") { state.cat = t.value; render(); }
-  else if (t.name === "fType") { state.type = t.value; renderHome(); }
-  else if (t.name === "fStatus") { state.status = t.value; renderHome(); }
-  else if (t.id === "fFrac") { state.frac = t.checked; renderHome(); }
-  else if (t.id === "fSort") { state.sort = t.value; renderHome(); }
-  else if (t.id === "fMin" || t.id === "fMax") { state[t.id === "fMin" ? "min" : "max"] = t.value; renderHome(); }
-  else if (t.dataset.qty) { const it = cart.find(i => i.id === t.dataset.qty); if (it) { it.qty = +t.value; saveCart(); render(); } }
-  else if (t.dataset.frac) { builder[t.dataset.frac] = +t.value; updateDonTotals(); }
-  else if (t.name === "canal") { t.form.elements.canalNombre.hidden = t.value !== "donante"; }
-  else if (t.name === "usa") { $("#usaNote").hidden = !t.checked; }
-  else if (t.name === "provAny") { t.form.querySelectorAll("input[name=prov]").forEach(i => { i.disabled = t.checked; }); }
-  else if (t.dataset.live && t.form?._sum) { $("#actSum").innerHTML = t.form._sum(t.form); }
-});
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 
 function render() {
   document.documentElement.lang = lang;
   const r = route();
   renderTop(); renderFoot();
-  if (r.view === "p") renderProduct(r.arg);
-  else if (r.view === "grupo") renderGrupo();
-  else if (r.view === "donar") renderDonar();
-  else if (r.view === "pedido") renderCart();
-  else if (r.view === "envios") renderEnvios();
-  else if (r.view === "admin") renderAdmin();
-  else renderHome();
+  if (r.view === "p") renderProduct(r.arg); else if (r.view === "admin") renderAdmin(); else renderHome();
   const l = r.view === "p" && byId(r.arg);
   document.title = l ? `${l.titulo} · ${L("Mercado de Contenedores", "Container Market")}` : L("Mercado de Contenedores", "Container Market");
 }
