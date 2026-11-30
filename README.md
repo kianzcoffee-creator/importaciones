@@ -117,3 +117,10 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
   espaguetis, paneles solares, baterías e inversores. Los que no tienen costo muestran "Precio a confirmar".
 - Fotos y vídeos de entregas: súbelos a `mercado/img/entregas/` y añádelos con
   `MERCADO_PASSWORD='…' node scripts/mercado.mjs delivery-add entrega.json`.
+
+### Compartir un contenedor (reglas)
+
+- Cada contenedor se divide en **4 cuartos**: como mucho **4 compradores**.
+- Cada comprador se queda **¼, ½ o ¾** (nunca el contenedor entero: así siempre hay al menos 2).
+- El contenedor **sale en cuanto 2 compradores se comprometen** y entre todos cubren el contenedor.
+- Para actualizar el avance: `campaign g-santa partesTomadas 2` (cuartos ocupados) y `campaign g-santa participantes 1`.

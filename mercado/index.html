@@ -356,6 +356,8 @@ a.pcard .pbody > span { display: block; }
 .don-hero { background: linear-gradient(115deg, #173f2c, #2c7a4d 55%, #4f9e6e); }
 .don-hero .hero-art { align-items: center; padding: 16px; }
 .don-hero .hero-art svg { border-radius: 8px; max-height: 300px; }
+a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
+.slots.big { gap: 6px; } .slots.big i { width: auto; flex: 1; height: 22px; border-radius: 4px; }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -482,6 +484,10 @@ const byId = id => all().find(l => l.id === id);
 const pct = x => Math.round(x * 100) + "%";
 const DAY = 864e5;
 const daysLeft = d => d ? Math.ceil((new Date(d + "T23:59:59") - new Date()) / DAY) : null;
+const SHARES = 4, MIN_BUYERS = 2, MAX_PER_BUYER = 3;
+const quarter = n => ({ 1: L("¼ · un cuarto", "¼ · one quarter"), 2: L("½ · la mitad", "½ · half"), 3: L("¾ · tres cuartos", "¾ · three quarters"), 4: L("el contenedor entero", "the whole container") })[n] || `${n}/4`;
+const groupState = g => { const taken = Math.min(g.partesTomadas || 0, SHARES), buyers = g.participantes || 0;
+  return { taken, buyers, left: SHARES - taken, ready: buyers >= MIN_BUYERS && taken >= SHARES, full: buyers >= SHARES || taken >= SHARES }; };
 const groupFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "compra" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
 const communityFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "donacion" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
 const DONS = (DATA.donaciones || []).filter(d => d && d.id);
@@ -495,7 +501,7 @@ const today = () => new Date().toISOString().slice(0, 10);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2400); }
 function priceHtml(v, big) {
   if (!(v > 0)) return `<div class="price${big ? " big" : ""}"><span class="v" style="font-size:${big ? 30 : 22}px">${esc(L("A negociar", "Negotiable"))}</span></div>`;
-  return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(Math.round(v)).toLocaleString(loc())}</span></div>`;
+  return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(Math.round(v)).toLocaleString(loc(), { useGrouping: "always" })}</span></div>`;
 }
 function placeholder(l) {
   const u = String(l.unidad || "").toLowerCase(), c = catOf(l) === "solar" ? "#c9a227" : catOf(l) === "transporte" ? "#5b6bb5" : "#b5642a";
@@ -613,18 +619,18 @@ function renderCompartir() {
   $("#main").innerHTML = `
     <section class="band grp"><div class="eyebrow" style="color:#f3b23c">${esc(L("Comparte un contenedor", "Split a container"))}</div>
       <h1>${esc(L("Compra solo la parte que necesitas", "Buy only the share you need"))}</h1>
-      <p>${esc(L("Un contenedor completo es mucho dinero para un solo negocio. Lo dividimos en partes iguales entre varios compradores: cada uno paga su parte y, cuando se llenan todas, hacemos el pedido.", "A full container is a lot of money for one business. We split it into equal shares between several buyers: each pays for their share, and once every share is taken we place the order."))}</p></section>
+      <p>${esc(L("Un contenedor completo es mucho dinero para un solo negocio. Lo compartes con hasta 3 compradores más: cada uno se queda un cuarto, la mitad o tres cuartos, y el contenedor sale en cuanto se comprometen 2.", "A full container is a lot of money for one business. Share it with up to 3 other buyers: each takes a quarter, half or three quarters, and the container goes ahead as soon as 2 commit."))}</p></section>
     <h2 class="h2">${esc(L("Cómo funciona", "How it works"))}</h2>
     <section class="cards4">
-      <div class="pill"><span class="n">1</span><b>${esc(L("Elige un contenedor", "Choose a container"))}</b><p>${esc(L("Abre el producto y mira cuántas partes tiene, cuánto cuesta cada una y cuántas unidades trae.", "Open the product and see how many shares it has, what each costs and how many units it holds."))}</p></div>
-      <div class="pill"><span class="n">2</span><b>${esc(L(`Reserva con un ${pct(DEPOSIT)}`, `Reserve with ${pct(DEPOSIT)}`))}</b><p>${esc(L("Pide tus partes y reserva con un depósito. El precio por parte es fijo e igual para todos.", "Request your shares and reserve with a deposit. The price per share is fixed and the same for everyone."))}</p></div>
-      <div class="pill"><span class="n">3</span><b>${esc(L("Todo o nada", "All or nothing"))}</b><p>${esc(L("El pedido solo se hace si se llenan todas las partes antes de la fecha límite. Si no, te devolvemos el depósito entero.", "The order is only placed if every share is taken before the deadline. If not, your full deposit is returned."))}</p></div>
+      <div class="pill"><span class="n">1</span><b>${esc(L("Elige tu parte", "Choose your share"))}</b><p>${esc(L("Un cuarto, la mitad o tres cuartos del contenedor. Ves el precio y las unidades de cada opción.", "A quarter, half or three quarters of the container. You see the price and units for each option."))}</p></div>
+      <div class="pill"><span class="n">2</span><b>${esc(L("Máximo 4 compradores", "Maximum 4 buyers"))}</b><p>${esc(L("Cada contenedor se divide en 4 cuartos, así que lo comparten como mucho 4 personas o negocios.", "Each container is split into 4 quarters, so at most 4 people or businesses share it."))}</p></div>
+      <div class="pill"><span class="n">3</span><b>${esc(L("Sale con 2", "Goes ahead with 2"))}</b><p>${esc(L(`En cuanto 2 compradores se comprometen y cubren el contenedor, hacemos el pedido. Reservas con un ${pct(DEPOSIT)}; si no sale a tiempo, te lo devolvemos.`, `As soon as 2 buyers commit and cover the container, we place the order. You reserve with ${pct(DEPOSIT)}; if it doesn't go ahead in time, you get it back.`))}</p></div>
       <div class="pill"><span class="n">4</span><b>${esc(L("Sigue el barco y recoge", "Follow the ship and collect"))}</b><p>${esc(L("Ves el barco en la página del producto hasta que llega. Recoges tu parte nacionalizada en La Habana.", "You follow the ship on the product page until it arrives. You collect your share, customs-cleared, in Havana."))}</p></div>
     </section>
     <h2 class="h2">${esc(L("Contenedores que se están compartiendo", "Containers being split now"))}</h2>
-    <section class="grid">${groups.length ? groups.map(g => { const l = byId(g.listingId), taken = Math.min(g.partesTomadas || 0, g.partes); return miniCard(l,
-      `${priceHtml(g.precioParte)}<span class="punit">${esc(L(`por parte · ${g.partes} partes`, `per share · ${g.partes} shares`))}</span>`,
-      `<span class="meter" style="display:block"><span style="display:block;height:100%;background:var(--accent);width:${(taken / g.partes * 100).toFixed(1)}%"></span></span><span class="pmeta">${taken} ${esc(L("de", "of"))} ${g.partes} ${esc(L("partes", "shares"))} · ${esc(L("hasta", "until"))} ${fmtDate(g.fechaLimite)}</span><span class="btn small primary" style="margin-top:6px">${esc(L("Ver y elegir partes", "See and choose shares"))}</span>`); }).join("")
+    <section class="grid">${groups.length ? groups.map(g => { const l = byId(g.listingId), st = groupState(g); return miniCard(l,
+      `${priceHtml(g.precioParte)}<span class="punit">${esc(L("por cuarto de contenedor", "per quarter container"))}</span>`,
+      `<span class="slots big" aria-hidden="true">${Array.from({ length: SHARES }, (_, i) => `<i class="${i < st.taken ? "on" : ""}"></i>`).join("")}</span><span class="pmeta">${esc(st.ready ? L("✓ Ya sale", "✓ Going ahead") : L(`${st.buyers} de 4 compradores · sale con 2`, `${st.buyers} of 4 buyers · goes ahead with 2`))} · ${esc(L("hasta", "until"))} ${fmtDate(g.fechaLimite)}</span><span class="btn small primary" style="margin-top:6px">${esc(L("Ver y elegir mi parte", "See and choose my share"))}</span>`); }).join("")
       : `<div class="empty" style="grid-column:1/-1">${esc(L("Ahora mismo no hay grupos abiertos.", "No open groups right now."))}</div>`}</section>
     ${others.length ? `<h2 class="h2">${esc(L("¿Quieres compartir otro? Propónlo desde su página", "Want to split another? Suggest it from its page"))}</h2>
       <section class="grid">${others.map(l => miniCard(l, `${priceHtml(l.precioContenedor)}<span class="punit">${esc(L("contenedor completo", "full container"))}</span>`, `<span class="btn small" style="margin-top:6px">${esc(L("Proponer compartirlo", "Suggest splitting it"))}</span>`)).join("")}</section>` : ""}`;
@@ -773,7 +779,7 @@ function renderProduct(id) {
   const facts = [[L("Contenedor", "Container"), l.contenedor], [L("Unidades", "Units"), l.unidades ? `${num(l.unidades)} ${l.unidad || ""}` : ""], [L("Unidad", "Unit"), l.detalleUnidad],
     [L("Precio por unidad", "Price per unit"), up ? unitMoney(up) : ""], [L("Marca", "Brand"), l.marca], [L("Origen", "Origin"), l.origen], [L("Destino", "Destination"), l.destino],
     [L("Entrega", "Delivery"), l.incoterm], [L("Vendedor", "Seller"), `${v.nombre || ""}${v.verificado ? " ✓" : ""}`]].filter(([, x]) => x);
-  const taken = g ? Math.min(g.partesTomadas || 0, g.partes) : 0, perShare = g && l.unidades ? Math.floor(l.unidades / g.partes) : 0;
+  const taken = g ? Math.min(g.partesTomadas || 0, g.partes) : 0, perShare = g && l.unidades ? Math.floor(l.unidades / SHARES) : 0;
   $("#main").innerHTML = `
     <a class="back" href="#/">← ${esc(L("Todos los contenedores", "All containers"))}</a>
     <section class="pdp2">
@@ -803,13 +809,13 @@ function renderProduct(id) {
       <article class="opt">
         <div class="eyebrow">2 · ${esc(L("Comparte un contenedor", "Share a container"))}</div>
         <h2>${esc(L("Cómpralo por partes", "Buy it in shares"))}</h2>
-        ${g ? `${priceHtml(g.precioParte)}<p class="hint" style="margin:0">${esc(L(`por parte · ${num(perShare)} ${l.unidad} · ${g.partes} partes`, `per share · ${num(perShare)} ${l.unidad} · ${g.partes} shares`))}</p>
-          <div class="slots" aria-hidden="true">${Array.from({ length: g.partes }, (_, i) => `<i class="${i < taken ? "on" : ""}"></i>`).join("")}</div>
-          <div class="meter"><div style="width:${(taken / g.partes * 100).toFixed(1)}%"></div></div>
-          <div class="meter-row"><span><b>${taken}</b> ${esc(L("de", "of"))} ${g.partes} ${esc(L("partes", "shares"))}</span><span>${esc(L("hasta", "until"))} ${fmtDate(g.fechaLimite)}</span></div>
-          <p class="hint" style="margin:0">${esc(L(`El pedido se hace cuando se llenan todas las partes. Reservas con un ${pct(DEPOSIT)} que se devuelve si el grupo no se completa.`, `The order is placed once every share is taken. You reserve with ${pct(DEPOSIT)}, refunded if the group doesn't fill.`))}</p>
-          <button class="btn primary block" type="button" data-join="${esc(g.id)}">${esc(L(`Quiero partes (quedan ${g.partes - taken})`, `I want shares (${g.partes - taken} left)`))}</button>`
-        : `<p class="hint">${esc(L("¿Un contenedor entero es mucho? Divídelo con otros compradores en partes iguales y paga solo tu parte.", "Is a whole container too much? Split it with other buyers into equal shares and pay only for yours."))}</p>
+        ${g ? (() => { const st = groupState(g); return `${priceHtml(g.precioParte)}<p class="hint" style="margin:0">${esc(L(`por cuarto de contenedor · ${num(perShare)} ${l.unidad}`, `per quarter container · ${num(perShare)} ${l.unidad}`))}</p>
+          <div class="slots big" aria-hidden="true">${Array.from({ length: SHARES }, (_, i) => `<i class="${i < st.taken ? "on" : ""}"></i>`).join("")}</div>
+          <div class="meter-row"><span><b>${st.buyers}</b> ${esc(L(`de 4 compradores · ${st.taken}/4 cuartos`, `of 4 buyers · ${st.taken}/4 quarters`))}</span><span>${esc(L("hasta", "until"))} ${fmtDate(g.fechaLimite)}</span></div>
+          <p class="hint" style="margin:0">${esc(st.ready ? L("✓ Este contenedor ya sale.", "✓ This container is going ahead.") : st.buyers < MIN_BUYERS ? L(`Sale en cuanto se comprometan 2 compradores${st.buyers ? " (falta 1)" : ""}. Máximo 4 por contenedor.`, `It goes ahead as soon as 2 buyers commit${st.buyers ? " (1 more needed)" : ""}. Maximum 4 per container.`) : L(`Ya hay ${st.buyers} compradores: faltan ${st.left} cuartos para completarlo.`, `${st.buyers} buyers so far: ${st.left} quarters left to complete it.`))}</p>
+          <p class="hint" style="margin:0">${esc(L(`Reservas con un ${pct(DEPOSIT)}; si no sale antes de la fecha límite, te lo devolvemos entero.`, `You reserve with ${pct(DEPOSIT)}; if it doesn't go ahead by the deadline, you get it all back.`))}</p>
+          <button class="btn primary block" type="button" data-join="${esc(g.id)}" ${st.full ? "disabled" : ""}>${esc(st.full ? L("Completo", "Full") : L("Quiero mi parte", "I want my share"))}</button>`; })()
+        : `<p class="hint">${esc(L("¿Un contenedor entero es mucho? Compártelo con hasta 3 compradores más: sale en cuanto se comprometan 2 y cada uno paga su cuarto, su mitad o sus tres cuartos.", "Is a whole container too much? Share it with up to 3 other buyers: it goes ahead as soon as 2 commit, and each pays for their quarter, half or three quarters."))}</p>
           <button class="btn primary block" type="button" data-propose="${esc(l.id)}">${esc(L("Proponer compartirlo", "Suggest sharing it"))}</button>`}
       </article>
       ${canDonate(l) ? `<article class="opt don">
@@ -966,33 +972,37 @@ function buyFull(l) {
     }, f => { const n = +f.elements.qty.value; return `<div class="meter-row"><span>${num(n * l.unidades)} ${esc(l.unidad || "")}</span><b class="mono">${l.precioContenedor > 0 ? money(n * l.precioContenedor) : esc(L("A negociar", "Negotiable"))}</b></div>`; });
 }
 function joinGroup(g) {
-  const l = byId(g.listingId) || {}, left = g.partes - Math.min(g.partesTomadas || 0, g.partes), per = l.unidades ? Math.floor(l.unidades / g.partes) : 0;
-  openAct(l.titulo, L("Comprar por partes", "Buy in shares"), `
-    <label class="field"><span class="eyebrow">${esc(L("¿Cuántas partes quieres?", "How many shares?"))}</span><select name="partes" data-live="1">${Array.from({ length: left }, (_, i) => `<option value="${i + 1}">${i + 1}</option>`).join("")}</select></label>
-    <div class="panel" id="actSum" style="padding:12px"></div>`, (f, ct) => {
+  const l = byId(g.listingId) || {}, st = groupState(g), per = l.unidades ? Math.floor(l.unidades / SHARES) : 0, price = l.precioContenedor / SHARES;
+  // Nadie se queda más de 3 cuartos: así siempre hay al menos 2 compradores.
+  const max = Math.min(MAX_PER_BUYER, st.left), opts = Array.from({ length: max }, (_, i) => i + 1);
+  openAct(l.titulo, L("Comparte este contenedor", "Share this container"), `
+    <fieldset><legend>${esc(L("¿Qué parte quieres?", "Which share do you want?"))}</legend><div class="radio" style="display:grid;gap:6px">
+      ${opts.map((n, i) => `<label><input type="radio" name="partes" value="${n}" ${i === 0 ? "checked" : ""} data-live="1"> ${esc(quarter(n))} · <b class="mono">${money(n * price)}</b> <span class="hint">(${num(n * per)} ${esc(l.unidad || "")})</span></label>`).join("")}</div></fieldset>
+    <div class="panel" id="actSum" style="padding:12px"></div>
+    <p class="hint" style="margin:0">${esc(L("Máximo 4 compradores por contenedor. Sale en cuanto 2 se comprometen y entre todos cubren el contenedor.", "Maximum 4 buyers per container. It goes ahead once 2 commit and together they cover the container."))}</p>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
-      const n = +f.elements.partes.value;
-      sendAdmin(L("Quiero partes de un contenedor", "I want shares of a container"),
-        L(`${n} ${n === 1 ? "parte" : "partes"} de "${l.titulo}": ${money(n * g.precioParte)} en total, depósito de ${money(n * g.precioParte * DEPOSIT)}.`, `${n} ${n === 1 ? "share" : "shares"} of "${l.titulo}": ${money(n * g.precioParte)} in total, ${money(n * g.precioParte * DEPOSIT)} deposit.`),
-        { tipo: "compra-en-grupo", campana: g.id, producto: l.titulo, partes: n, precioParte: g.precioParte, total: n * g.precioParte, deposito: Math.round(n * g.precioParte * DEPOSIT), contacto: ct, fecha: today() });
+      const n = +f.querySelector("input[name=partes]:checked").value;
+      sendAdmin(L("Quiero mi parte de un contenedor", "I want my share of a container"),
+        L(`${quarter(n)} de "${l.titulo}": ${money(n * price)}, depósito de ${money(n * price * DEPOSIT)}.`, `${quarter(n)} of "${l.titulo}": ${money(n * price)}, ${money(n * price * DEPOSIT)} deposit.`),
+        { tipo: "compra-en-grupo", campana: g.id, producto: l.titulo, cuartos: n, total: Math.round(n * price), deposito: Math.round(n * price * DEPOSIT), contacto: ct, fecha: today() });
       return "";
-    }, f => { const n = +f.elements.partes.value; return `
-      <div class="meter-row"><span>${esc(L("Unidades", "Units"))}</span><b class="mono">${num(n * per)} ${esc(l.unidad || "")}</b></div>
-      <div class="meter-row"><span>${esc(L("Total", "Total"))}</span><b class="mono">${money(n * g.precioParte)}</b></div>
-      <div class="meter-row"><span>${esc(L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`))}</span><b class="mono">${money(n * g.precioParte * DEPOSIT)}</b></div>`; });
+    }, f => { const n = +f.querySelector("input[name=partes]:checked").value; return `
+      <div class="meter-row"><span>${esc(L("Tu parte", "Your share"))}</span><b class="mono">${money(n * price)}</b></div>
+      <div class="meter-row"><span>${esc(L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`))}</span><b class="mono">${money(n * price * DEPOSIT)}</b></div>`; });
 }
 function proposeShare(l) {
+  const per = l.unidades ? Math.floor(l.unidades / SHARES) : 0, price = l.precioContenedor / SHARES;
   openAct(l.titulo, L("Proponer compartir el contenedor", "Suggest sharing the container"), `
-    <div class="form-grid"><label class="field"><span class="eyebrow">${esc(L("Dividir en", "Split into"))}</span><select name="partes" data-live="1">${[2, 4, 5, 10, 20].map(n => `<option value="${n}" ${n === 10 ? "selected" : ""}>${n} ${esc(L("partes", "shares"))}</option>`).join("")}</select></label>
-      <label class="field"><span class="eyebrow">${esc(L("Partes que me quedo yo", "Shares I'll take"))}</span><input type="number" name="mias" min="1" value="1" inputmode="numeric" data-live="1"></label></div>
-    <div class="panel" id="actSum" style="padding:12px"></div>`, (f, ct) => {
+    <fieldset><legend>${esc(L("¿Qué parte te quedas tú?", "Which share will you take?"))}</legend><div class="radio" style="display:grid;gap:6px">
+      ${[1, 2, 3].map((n, i) => `<label><input type="radio" name="partes" value="${n}" ${i === 1 ? "checked" : ""}> ${esc(quarter(n))}${l.precioContenedor > 0 ? ` · <b class="mono">${money(n * price)}</b>` : ""} <span class="hint">(${num(n * per)} ${esc(l.unidad || "")})</span></label>`).join("")}</div></fieldset>
+    <p class="hint" style="margin:0">${esc(L("Abrimos el grupo con tu parte y buscamos al resto: máximo 4 compradores, y sale en cuanto haya 2 que cubran el contenedor.", "We open the group with your share and find the rest: maximum 4 buyers, and it goes ahead once there are 2 covering the container."))}</p>`, (f, ct) => {
       const err = contactError(ct); if (err) return err;
-      sendAdmin(L("Propuesta para compartir un contenedor", "Suggestion to share a container"), L(`Propongo dividir "${l.titulo}" en ${f.elements.partes.value} partes; me quedo ${f.elements.mias.value}.`, `I suggest splitting "${l.titulo}" into ${f.elements.partes.value} shares; I'll take ${f.elements.mias.value}.`),
-        { tipo: "propuesta-grupo", producto: { id: l.id, titulo: l.titulo }, partes: +f.elements.partes.value, partesMias: +f.elements.mias.value || 1, contacto: ct, fecha: today() });
+      const n = +f.querySelector("input[name=partes]:checked").value;
+      sendAdmin(L("Propuesta para compartir un contenedor", "Suggestion to share a container"), L(`Propongo compartir "${l.titulo}"; me quedo ${quarter(n)}.`, `I suggest sharing "${l.titulo}"; I'll take ${quarter(n)}.`),
+        { tipo: "propuesta-grupo", producto: { id: l.id, titulo: l.titulo }, cuartos: n, total: Math.round(n * price), contacto: ct, fecha: today() });
       return "";
-    }, f => { const p = +f.elements.partes.value, m = Math.max(1, +f.elements.mias.value || 1); return l.precioContenedor > 0 ? `<div class="meter-row"><span>${esc(L("Cada parte", "Each share"))} ≈</span><b class="mono">${money(l.precioContenedor / p)}</b></div><div class="meter-row"><span>${esc(L("Tu parte", "Your part"))} ≈</span><b class="mono">${money(l.precioContenedor / p * m)}</b></div>` : ""; });
+    });
 }
-const PROVINCES = ["Pinar del Río", "Artemisa", "La Habana", "Mayabeque", "Matanzas", "Cienfuegos", "Villa Clara", "Sancti Spíritus", "Ciego de Ávila", "Camagüey", "Las Tunas", "Holguín", "Granma", "Santiago de Cuba", "Guantánamo", "Isla de la Juventud"];
 const PREFS = () => [["ninos", L("Familias con niños pequeños", "Families with young children")], ["ancianos", L("Ancianos que viven solos", "Seniors living alone")],
   ["madres", L("Madres solas", "Single mothers")], ["discapacidad", L("Personas con discapacidad", "People with disabilities")], ["enfermos", L("Enfermos encamados", "Bedridden patients")]];
 function donate(d) {
