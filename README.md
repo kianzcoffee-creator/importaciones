@@ -96,10 +96,11 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
 
 ### Diseño, fotos y seguimiento de barcos
 
-- Portada sencilla: los contenedores con su foto, categorías (Comida y bebidas · Solar · Transporte) y buscador.
+- Pestañas: **Contenedores** (portada con el barco de contenedores, categorías Comida y bebidas · Solar · Transporte y buscador),
+  **Comparte un contenedor** (cómo funciona y grupos abiertos) y **Dona a Cuba** (cómo funciona, contenedores comunitarios y qué donar).
 - Al tocar un producto se abre su ficha: foto, precio, datos y tres opciones: **cómpralo entero**,
   **cómpralo por partes** (compra en grupo con su avance, o proponer compartirlo) y **dónalo a Cuba**
-  (al costo + gestión, con el plan de reparto). Debajo va el **seguimiento del barco**.
+  (al costo + gestión, con el plan de reparto). Debajo va siempre la **barra de envío**: sin barco, el plazo estimado; con barco, la ruta y la cuenta atrás.
 - Fotos: `mercado/img/<id>.jpg` (900×900), listadas en `fotos` de cada anuncio. Sin foto se dibuja un saco, lata o caja.
 - Seguimiento: por cada barco se ve la ruta, el avance según fechas, los días que faltan, la ETA, los
   números (barco, IMO, naviera, contenedor, BL) y, con IMO o MMSI, el mapa en vivo de VesselFinder.
