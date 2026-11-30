@@ -108,3 +108,12 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
   productos llevan, con vista previa. "Guardar y publicar" cifra los datos en el navegador y los sube a
   GitHub con un token *fine-grained* con **Contents: Read and write** solo en este repositorio.
   También: `node scripts/mercado.mjs shipment-add barco.json`.
+
+### Dona a Cuba
+
+- La página explica a quién se ayuda (familias de los barrios más pobres) y cómo: compramos a fábrica,
+  enviamos, entregamos casa por casa y subimos fotos y vídeos de cada entrega.
+- Solo se puede donar lo que está en `donaciones` (en los datos cifrados): arroz, frijoles, aceite, carne,
+  espaguetis, paneles solares, baterías e inversores. Los que no tienen costo muestran "Precio a confirmar".
+- Fotos y vídeos de entregas: súbelos a `mercado/img/entregas/` y añádelos con
+  `MERCADO_PASSWORD='…' node scripts/mercado.mjs delivery-add entrega.json`.

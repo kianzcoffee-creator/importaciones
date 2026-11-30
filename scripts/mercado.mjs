@@ -19,6 +19,9 @@
 // Barcos (también se pueden añadir desde la web, en #/admin):
 //   … shipment-add barco.json    # { id, barco, imo, mmsi, naviera, contenedor, bl, puertoSalida, puertoLlegada, salida, eta, estado, listingIds, nota }
 //   … shipment-remove b-123
+//
+// Entregas de donaciones (fotos en mercado/img/entregas/):
+//   … delivery-add entrega.json  # { foto: "img/entregas/2027-01-10-santiago.jpg", lugar: "Los Sitios, Centro Habana", fecha, texto }
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -63,7 +66,7 @@ const readJson = f => JSON.parse(f === "-" ? readFileSync(0, "utf8") : readFileS
 const [cmd, a, b] = process.argv.slice(2);
 const password = need("MERCADO_PASSWORD");
 const data = await load(password);
-data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= [];
+data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= []; data.entregas ??= []; data.donaciones ??= [];
 
 switch (cmd) {
   case "list":
@@ -110,6 +113,15 @@ switch (cmd) {
     for (const sh of [].concat(readJson(a))) {
       if (!sh.id || !sh.barco || !sh.salida || !sh.eta) { console.error("Cada barco necesita id, barco, salida y eta."); process.exit(1); }
       data.envios = data.envios.filter(x => x.id !== sh.id); data.envios.push(sh); console.log("Barco:", sh.id, sh.barco);
+    }
+    await save(data, password); break;
+  }
+  case "delivery-add": {
+    // Fotos o vídeos de entregas para la página "Dona a Cuba": { foto | video, lugar, fecha, texto }
+    if (!a) { console.error("Uso: delivery-add <entrega.json | ->"); process.exit(1); }
+    for (const e of [].concat(readJson(a))) {
+      if (!e.foto && !e.video) { console.error("Cada entrega necesita 'foto' o 'video' (ruta como img/entregas/xxx.jpg)."); process.exit(1); }
+      data.entregas.unshift({ fecha: new Date().toISOString().slice(0, 10), ...e }); console.log("Entrega:", e.lugar || e.foto || e.video);
     }
     await save(data, password); break;
   }
