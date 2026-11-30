@@ -15,6 +15,10 @@
 //   … campaign-add campana.json                  # crear o reemplazar campañas
 //   … campaign g-santa partesTomadas 3           # actualizar un dato (también participantes, recaudado, donantes, fechaLimite…)
 //   … campaign-remove g-santa
+//
+// Barcos (también se pueden añadir desde la web, en #/admin):
+//   … shipment-add barco.json    # { id, barco, imo, mmsi, naviera, contenedor, bl, puertoSalida, puertoLlegada, salida, eta, estado, listingIds, nota }
+//   … shipment-remove b-123
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
 import { fileURLToPath } from "node:url";
@@ -59,12 +63,13 @@ const readJson = f => JSON.parse(f === "-" ? readFileSync(0, "utf8") : readFileS
 const [cmd, a, b] = process.argv.slice(2);
 const password = need("MERCADO_PASSWORD");
 const data = await load(password);
-data.config ??= {}; data.listings ??= []; data.campanas ??= [];
+data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= [];
 
 switch (cmd) {
   case "list":
     for (const l of data.listings) console.log(`${l.id}\t${l.ejemplo ? "[ejemplo] " : ""}${l.tipo}\t${l.contenedor}\t${l.precioContenedor || "a negociar"}\t${l.titulo}`);
     for (const c of data.campanas) console.log(`campaña ${c.id}\t${c.tipo}\t${c.tipo === "compra" ? `${c.partesTomadas || 0}/${c.partes} partes, ${c.participantes || 0} compradores` : `${c.recaudado || 0}/${c.meta} USD, ${c.donantes || 0} donantes`}\thasta ${c.fechaLimite || "—"}\t${c.titulo}`);
+    for (const sh of data.envios) console.log(`barco ${sh.id}\t${sh.barco}\t${sh.puertoSalida} → ${sh.puertoLlegada}\t${sh.salida} → ${sh.eta}\tIMO ${sh.imo || "—"}`);
     console.log("config:", JSON.stringify(data.config));
     break;
   case "add": {
@@ -98,6 +103,19 @@ switch (cmd) {
     if (!c || !field) { console.error("Uso: campaign <id> <campo> <valor>"); process.exit(1); }
     c[field] = value !== undefined && value !== "" && !isNaN(+value) ? +value : value ?? "";
     console.log(`${c.id}.${field} = ${JSON.stringify(c[field])}`);
+    await save(data, password); break;
+  }
+  case "shipment-add": {
+    if (!a) { console.error("Uso: shipment-add <barco.json | ->"); process.exit(1); }
+    for (const sh of [].concat(readJson(a))) {
+      if (!sh.id || !sh.barco || !sh.salida || !sh.eta) { console.error("Cada barco necesita id, barco, salida y eta."); process.exit(1); }
+      data.envios = data.envios.filter(x => x.id !== sh.id); data.envios.push(sh); console.log("Barco:", sh.id, sh.barco);
+    }
+    await save(data, password); break;
+  }
+  case "shipment-remove": {
+    const n = data.envios.length; data.envios = data.envios.filter(x => x.id !== a);
+    if (data.envios.length === n) { console.error("No existe el barco", a); process.exit(1); }
     await save(data, password); break;
   }
   case "campaign-remove": {
