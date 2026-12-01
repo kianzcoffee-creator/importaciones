@@ -358,9 +358,11 @@ a.pcard .pbody > span { display: block; }
 .don-hero .hero-art svg { border-radius: 8px; max-height: 300px; }
 a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 .slots.big { gap: 6px; } .slots.big i { width: auto; flex: 1; height: 22px; border-radius: 4px; }
-.wa-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px 12px 14px; font: 600 15px var(--body); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
-.wa-fab:hover { filter: brightness(1.05); }
-@media (max-width: 600px) { .wa-fab span { display: none; } .wa-fab { padding: 14px; } }
+.wa-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; background: #25d366; color: #fff; border: 0; border-radius: 999px; padding: 14px; font: 600 15px var(--body); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
+.wa-fab svg { flex: none; }
+.wa-fab span { max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0; transition: max-width .25s ease, opacity .2s ease, margin .25s ease; }
+.wa-fab:hover span, .wa-fab:focus-visible span, .wa-fab.open span { max-width: 140px; opacity: 1; margin: 0 6px 0 10px; }
+@media (prefers-reduced-motion: reduce) { .wa-fab span { transition: none; } }
 .btn.wa { background: #25d366; color: #fff; border-color: #25d366; }
 .nat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
 .opt.invest { border-top-color: #2f7fb5; grid-column: 1 / -1; }
@@ -786,8 +788,8 @@ function renderFoot() {
   const wa = waLink(L("Hola, vengo del Mercado de Contenedores y tengo una pregunta.", "Hi, I'm coming from the Container Market and have a question."));
   let fab = document.getElementById("waFab");
   if (!fab) { fab = document.createElement("div"); fab.id = "waFab"; document.body.appendChild(fab); }
-  fab.innerHTML = wa ? `<a class="wa-fab" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("¿Dudas? Escríbenos", "Questions? Message us"))}</span></a>`
-    : `<button class="wa-fab" type="button" data-nowa aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("¿Dudas? Escríbenos", "Questions? Message us"))}</span></button>`;
+  fab.innerHTML = wa ? `<a class="wa-fab" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("Preguntas", "Questions"))}</span></a>`
+    : `<button class="wa-fab" type="button" data-nowa aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("Preguntas", "Questions"))}</span></button>`;
   $("#foot").innerHTML = `<div class="wrap gut footrow">
     <span>${esc(L("Nada se paga en esta web: cada pedido se confirma por escrito antes de pagar.", "Nothing is paid on this site: every order is confirmed in writing before payment."))}</span>
     <span><a href="../">${esc(L("Comparativa de importaciones", "Import comparison"))}</a> · <a href="#/admin">${esc(L("Administración", "Admin"))}</a></span></div>`;
