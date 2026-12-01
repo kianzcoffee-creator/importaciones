@@ -382,6 +382,13 @@ a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 .quote { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 18px; display: grid; gap: 8px; }
 .quote blockquote { margin: 0; font-size: 17px; font-weight: 500; }
 .quote figcaption { font-size: 13px; color: var(--muted); }
+.gal { display: grid; grid-template-columns: 70px minmax(0, 1fr); gap: 10px; align-items: start; }
+.gal:not(:has(.thumbs)) { grid-template-columns: 1fr; }
+.thumbs { display: grid; gap: 8px; }
+.thumb { border: 2px solid var(--line); border-radius: 6px; padding: 0; background: var(--tile); aspect-ratio: 1; overflow: hidden; cursor: pointer; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; }
+.thumb.on { border-color: var(--accent); }
+@media (max-width: 760px) { .gal { grid-template-columns: 1fr; } .thumbs { grid-auto-flow: column; grid-auto-columns: 64px; order: 2; } }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -644,6 +651,45 @@ function pendingTracker(l) {
 function miniCard(l, priceLine, extra = "") {
   return `<a class="pcard" href="#/p/${encodeURIComponent(l.id)}"><span class="ph-wrap">${pic(l, true)}</span><span class="pbody"><span class="ptitle">${esc(l.titulo)}</span>${priceLine}${extra}</span></a>`;
 }
+function renderNosotros() {
+  $("#main").innerHTML = `
+    <section class="band ship"><div class="eyebrow" style="color:#f3b23c">${esc(L("Quiénes somos", "Who we are"))}</div>
+      <h1>${esc(L("Importamos para Cuba. Con conciencia.", "We import for Cuba. With a conscience."))}</h1>
+      <p>${esc(L("Somos un equipo de importación y exportación con conciencia social. Llevamos contenedores completos de la fábrica a Cuba y respondemos por cada uno.", "We are an import and export team with a social conscience. We bring full containers from the factory to Cuba, and we stand behind every one."))}</p></section>
+    <section class="two-col">
+      <article class="panel"><div class="eyebrow">${esc(L("Lo que hacemos", "What we do"))}</div><h3>${esc(L("Comercio serio, directo de fábrica", "Serious trade, straight from the factory"))}</h3>
+        <p style="margin:0">${esc(L("Negociamos directamente con los fabricantes, sin intermediarios. Cuidamos cada envío, desde el puerto de salida hasta el Mariel, y cumplimos lo que firmamos.", "We negotiate directly with manufacturers, with no middlemen. We look after every shipment, from the departure port to Mariel, and we deliver on what we sign."))}</p></article>
+      <article class="panel"><div class="eyebrow">${esc(L("Por qué lo hacemos", "Why we do it"))}</div><h3>${esc(L("No todo es ganar dinero", "It's not all about profit"))}</h3>
+        <p style="margin:0">${esc(L("Un negocio también tiene que dejar el mundo mejor de lo que lo encontró. Por eso, además de vender contenedores, llevamos comida y energía a las familias cubanas que más lo necesitan, y lo demostramos con cada entrega.", "A business should also leave the world better than it found it. So beyond selling containers, we bring food and power to the Cuban families who need it most, and we prove it with every delivery."))}</p></article>
+    </section>
+    <section class="cards4">
+      <div class="pill"><b>${esc(L("Directo de fábrica", "Factory direct"))}</b><p>${esc(L("Compramos a fabricantes de España, Turquía, Brasil y más, sin intermediarios.", "We buy from manufacturers in Spain, Turkey, Brazil and beyond, with no middlemen."))}</p></div>
+      <div class="pill"><b>${esc(L("Palabra cumplida", "We keep our word"))}</b><p>${esc(L("Precio, fechas y condiciones por escrito antes de que pagues.", "Price, dates and terms in writing before you pay."))}</p></div>
+      <div class="pill"><b>${esc(L("Todo a la vista", "Everything in view"))}</b><p>${esc(L("Sigues el barco en la web desde que zarpa hasta que llega a Cuba.", "You follow the ship on the site from departure until it reaches Cuba."))}</p></div>
+      <div class="pill"><b>${esc(L("Conciencia social", "Social conscience"))}</b><p>${esc(L("Llevamos ayuda a los barrios más pobres, con foto y vídeo de cada entrega.", "We bring aid to the poorest neighbourhoods, with photo and video of every delivery."))}</p></div>
+    </section>
+    <section class="cta-band"><p class="big">${esc(L("Comercio justo para Cuba. Ayuda real para su gente.", "Fair trade for Cuba. Real help for its people."))}</p>
+      <div class="actions"><a class="btn cta" href="#/">${esc(L("Ver contenedores", "Browse containers"))}</a><a class="btn ghost" href="#/donar">${esc(L("Dona a Cuba", "Donate to Cuba"))}</a><a class="btn ghost" href="#/contacto">${esc(L("Contáctanos", "Contact us"))}</a></div></section>`;
+}
+function renderContacto() {
+  const mail = String(CFG.emailAdmin || "").trim();
+  $("#main").innerHTML = `
+    <section class="band ship"><div class="eyebrow" style="color:#f3b23c">${esc(L("Contacto", "Contact"))}</div>
+      <h1>${esc(L("Hablemos", "Let's talk"))}</h1>
+      <p>${esc(L("¿Quieres un contenedor, compartir uno, que lo gestionemos por ti o donar a Cuba? Escríbenos y te respondemos en persona.", "Want a container, to share one, for us to handle it for you, or to donate to Cuba? Write to us and a real person will reply."))}</p></section>
+    <section class="two-col">
+      <article class="panel"><div class="eyebrow">${esc(L("La forma más rápida", "The fastest way"))}</div><h3>WhatsApp</h3>
+        <p style="margin:0">${esc(L("Escríbenos por WhatsApp y te contestamos lo antes posible.", "Message us on WhatsApp and we'll reply as soon as we can."))}</p>
+        <div class="actions">${waButton(L("Hola, vengo del Mercado de Contenedores.", "Hi, I'm coming from the Container Market."), L("Escribir por WhatsApp", "Message on WhatsApp"), "btn wa")}
+          ${mail ? `<a class="btn" href="mailto:${esc(mail)}">${esc(mail)}</a>` : ""}</div></article>
+      <form class="panel" id="contactForm" novalidate><div class="eyebrow">${esc(L("O déjanos un mensaje", "Or leave us a message"))}</div>
+        <label class="field"><span class="eyebrow">${esc(L("Tema", "Topic"))}</span><select name="tema">${[L("Comprar un contenedor", "Buy a container"), L("Compartir un contenedor", "Share a container"), L("Que lo gestionen por mí", "Have you handle it for me"), L("Donar a Cuba", "Donate to Cuba"), L("Vender mi contenedor", "Sell my container"), L("Otra cosa", "Something else")].map(t => `<option>${esc(t)}</option>`).join("")}</select></label>
+        ${contactFields()}
+        <label class="field"><span class="eyebrow">${esc(L("Mensaje *", "Message *"))}</span><textarea name="mensaje" maxlength="1500"></textarea></label>
+        <p class="err" id="contactErr" role="alert"></p>
+        <div class="actions"><button class="btn primary" type="submit">${esc(L("Enviar", "Send"))}</button></div></form>
+    </section>`;
+}
 function renderCompartir() {
   const groups = CAMPS.filter(c => c.tipo === "compra" && (daysLeft(c.fechaLimite) ?? 1) >= 0 && byId(c.listingId));
   const others = published.filter(l => !groups.some(g => g.listingId === l.id) && l.precioContenedor > 0);
@@ -771,7 +817,7 @@ function renderDonar() {
 const state = { q: "", cat: "" };
 function route() {
   const [view, arg] = location.hash.replace(/^#\/?/, "").split("/");
-  return { view: ["p", "admin", "donar", "compartir"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
+  return { view: ["p", "admin", "donar", "compartir", "nosotros", "contacto"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
 }
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
@@ -781,7 +827,7 @@ function renderTop() {
     <a class="brand" href="#/"><div class="eyebrow">${esc(L("Importación directa · destino Cuba", "Direct import · shipping to Cuba"))}</div><h1>${esc(L("Mercado de Contenedores", "Container Market"))}</h1></a>
     <div class="actions"><button class="btn small" type="button" id="langBtn">${lang === "es" ? "EN" : "ES"}</button><button class="btn small primary" type="button" data-new>${esc(L("+ Publicar un contenedor", "+ List a container"))}</button></div>
   </div>
-  <nav class="wrap gut tabs" aria-label="${esc(L("Secciones", "Sections"))}">${[["home", "#/", L("Contenedores", "Containers")], ["compartir", "#/compartir", L("Comparte un contenedor", "Split a container")], ["donar", "#/donar", L("Dona a Cuba", "Donate to Cuba")]]
+  <nav class="wrap gut tabs" aria-label="${esc(L("Secciones", "Sections"))}">${[["home", "#/", L("Contenedores", "Containers")], ["compartir", "#/compartir", L("Comparte un contenedor", "Split a container")], ["donar", "#/donar", L("Dona a Cuba", "Donate to Cuba")], ["nosotros", "#/nosotros", L("Quiénes somos", "Who we are")], ["contacto", "#/contacto", L("Contacto", "Contact")]]
     .map(([v, h, t]) => `<a href="${h}" ${(route().view === v || (v === "home" && route().view === "p")) ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</nav>`;
 }
 function renderFoot() {
@@ -840,7 +886,8 @@ function renderProduct(id) {
   $("#main").innerHTML = `
     <a class="back" href="#/">← ${esc(L("Todos los contenedores", "All containers"))}</a>
     <section class="pdp2">
-      <div class="photo">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}${l.fotoProvisional ? `<span class="badges"><span class="tag prov">${esc(L("Foto ilustrativa", "Illustrative photo"))}</span></span>` : ""}</div>
+      <div class="gal">${(l.fotos || []).length > 1 ? `<div class="thumbs">${l.fotos.map((f, i) => `<button type="button" class="thumb${i === 0 ? " on" : ""}" data-photo="${esc(f)}" aria-label="${esc(L(`Foto ${i + 1}`, `Photo ${i + 1}`))}"><img src="${esc(f)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}
+      <div class="photo">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}${l.fotoProvisional ? `<span class="badges"><span class="tag prov">${esc(L("Foto ilustrativa", "Illustrative photo"))}</span></span>` : ""}</div></div>
       <div class="info">
         <div class="eyebrow">${esc(catName(catOf(l)))}${l.top ? ` · #${l.top} ${esc(L("en nuestro Top 10", "in our Top 10"))}` : ""}</div>
         <h1>${esc(l.titulo)}</h1>
@@ -1159,6 +1206,7 @@ document.addEventListener("click", e => {
   const j = el("[data-jump]"); if (j) { e.preventDefault(); document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
   const b = el("[data-buy]"); if (b) { buyFull(byId(b.dataset.buy)); return; }
   const jg = el("[data-join]"); if (jg) { joinGroup(CAMPS.find(x => x.id === jg.dataset.join)); return; }
+  const ph = el("[data-photo]"); if (ph) { const img = ph.closest(".gal").querySelector(".photo img"); if (img) img.src = ph.dataset.photo; ph.closest(".thumbs").querySelectorAll(".thumb").forEach(t => t.classList.toggle("on", t === ph)); return; }
   const iv = el("[data-invest]"); if (iv) { invest(byId(iv.dataset.invest)); return; }
   if (el("[data-nowa]")) { toast(L("El número de WhatsApp aún no está configurado.", "The WhatsApp number is not set up yet.")); return; }
   const pr = el("[data-propose]"); if (pr) { proposeShare(byId(pr.dataset.propose)); return; }
@@ -1186,6 +1234,11 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
+  if (f.id === "contactForm") {
+    const ct = readContact(f), msg = f.elements.mensaje.value.trim(), err = contactError(ct) || (!msg ? L("Escribe tu mensaje.", "Write your message.") : "");
+    $("#contactErr").textContent = err; if (err) return;
+    sendAdmin(L("Mensaje desde el Mercado de Contenedores", "Message from the Container Market"), `${f.elements.tema.value}: ${msg}`, { tipo: "contacto", tema: f.elements.tema.value, mensaje: msg, contacto: ct, fecha: today() });
+  }
   if (f.id === "actForm") { const err = actSubmit ? actSubmit(f, readContact(f)) : ""; $("#actErr").textContent = err || ""; if (!err) $("#actDlg").close(); }
   if (f.id === "shipForm") {
     const s = readShip(f), err = !s.barco ? L("Pon el nombre del barco.", "Add the ship name.") : !s.puertoSalida ? L("Pon el puerto de salida.", "Add the departure port.")
@@ -1213,7 +1266,7 @@ function render() {
   document.documentElement.lang = lang;
   const r = route();
   renderTop(); renderFoot();
-  if (r.view === "p") renderProduct(r.arg); else if (r.view === "admin") renderAdmin(); else if (r.view === "donar") renderDonar(); else if (r.view === "compartir") renderCompartir(); else renderHome();
+  if (r.view === "p") renderProduct(r.arg); else if (r.view === "admin") renderAdmin(); else if (r.view === "donar") renderDonar(); else if (r.view === "compartir") renderCompartir(); else if (r.view === "nosotros") renderNosotros(); else if (r.view === "contacto") renderContacto(); else renderHome();
   const l = r.view === "p" && byId(r.arg);
   document.title = l ? `${l.titulo} · ${L("Mercado de Contenedores", "Container Market")}` : L("Mercado de Contenedores", "Container Market");
 }
