@@ -21,6 +21,7 @@
 //   … shipment-remove b-123
 //
 // Entregas de donaciones (fotos en mercado/img/entregas/):
+//   … testimonial-add t.json     # { texto: "…", nombre: "María", lugar: "Los Sitios, Centro Habana", fecha } (solo testimonios reales)
 //   … delivery-add entrega.json  # { foto: "img/entregas/2027-01-10-santiago.jpg", lugar: "Los Sitios, Centro Habana", fecha, texto }
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
@@ -66,7 +67,7 @@ const readJson = f => JSON.parse(f === "-" ? readFileSync(0, "utf8") : readFileS
 const [cmd, a, b] = process.argv.slice(2);
 const password = need("MERCADO_PASSWORD");
 const data = await load(password);
-data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= []; data.entregas ??= []; data.donaciones ??= [];
+data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= []; data.entregas ??= []; data.donaciones ??= []; data.testimonios ??= [];
 
 switch (cmd) {
   case "list":
@@ -122,6 +123,15 @@ switch (cmd) {
     for (const e of [].concat(readJson(a))) {
       if (!e.foto && !e.video) { console.error("Cada entrega necesita 'foto' o 'video' (ruta como img/entregas/xxx.jpg)."); process.exit(1); }
       data.entregas.unshift({ fecha: new Date().toISOString().slice(0, 10), ...e }); console.log("Entrega:", e.lugar || e.foto || e.video);
+    }
+    await save(data, password); break;
+  }
+  case "testimonial-add": {
+    // Testimonios reales de familias que recibieron una entrega: { texto, nombre, lugar, fecha }
+    if (!a) { console.error("Uso: testimonial-add <testimonio.json | ->"); process.exit(1); }
+    for (const t of [].concat(readJson(a))) {
+      if (!t.texto) { console.error("Cada testimonio necesita 'texto'."); process.exit(1); }
+      data.testimonios.unshift({ fecha: new Date().toISOString().slice(0, 10), ...t }); console.log("Testimonio:", t.texto.slice(0, 60));
     }
     await save(data, password); break;
   }

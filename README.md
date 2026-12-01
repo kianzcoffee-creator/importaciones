@@ -124,3 +124,12 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
 - Cada comprador se queda **¼, ½ o ¾** (nunca el contenedor entero: así siempre hay al menos 2).
 - El contenedor **sale en cuanto 2 compradores se comprometen** y entre todos cubren el contenedor.
 - Para actualizar el avance: `campaign g-santa partesTomadas 2` (cuartos ocupados) y `campaign g-santa participantes 1`.
+
+### Precios, "nos encargamos", WhatsApp y testimonios
+
+- Los precios se muestran **sin nacionalizar** (entrega en Mariel). Cada producto tiene un botón verde para pedir el precio nacionalizado por WhatsApp.
+- Donar cuesta lo mismo que el precio de venta del contenedor.
+- "¿No quieres tocar el contenedor? Nosotros nos encargamos": el cliente pone el precio del contenedor y recibe su dinero + 12% en 4 meses (condiciones en contrato).
+- Botón flotante de WhatsApp abajo a la derecha. Funciona en cuanto se configura el número:
+  `MERCADO_PASSWORD='…' node scripts/mercado.mjs config whatsappAdmin 5355551234` (solo dígitos, con prefijo de país).
+- Testimonios: solo reales, de familias que recibieron una entrega: `testimonial-add t.json`.

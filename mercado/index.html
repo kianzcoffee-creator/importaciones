@@ -343,7 +343,7 @@ a.pcard .pbody > span { display: block; }
 .opt h2 { font-size: 22px; font-weight: 800; font-stretch: 85%; }
 .btn.good { background: var(--good); color: #fff; border-color: var(--good); }
 .btn.good:hover { filter: brightness(1.08); }
-.footrow { display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-block: 16px 28px; }
+.footrow { padding-bottom: 90px !important; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-block: 16px 28px; }
 .footrow a { color: var(--muted); display: inline; }
 .facts2 div:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
@@ -358,6 +358,28 @@ a.pcard .pbody > span { display: block; }
 .don-hero .hero-art svg { border-radius: 8px; max-height: 300px; }
 a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 .slots.big { gap: 6px; } .slots.big i { width: auto; flex: 1; height: 22px; border-radius: 4px; }
+.wa-fab { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px 12px 14px; font: 600 15px var(--body); text-decoration: none; box-shadow: 0 8px 24px rgba(0,0,0,.25); cursor: pointer; }
+.wa-fab:hover { filter: brightness(1.05); }
+@media (max-width: 600px) { .wa-fab span { display: none; } .wa-fab { padding: 14px; } }
+.btn.wa { background: #25d366; color: #fff; border-color: #25d366; }
+.nat { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
+.opt.invest { border-top-color: #2f7fb5; grid-column: 1 / -1; }
+.invest-math { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; background: var(--bg); border-radius: 8px; padding: 12px 14px; }
+.invest-math div { display: grid; }
+.invest-math b { font-size: 22px; }
+.cta-band { background: #15212b; color: #fff; border-radius: 10px; padding: 26px 24px; display: grid; gap: 10px; justify-items: start; }
+.cta-band .big { font-family: var(--display); font-weight: 800; font-stretch: 80%; text-transform: uppercase; font-size: clamp(24px, 3.6vw, 40px); line-height: 1.05; margin: 0; color: #ffe08a; }
+.cta-band p { margin: 0; color: #d6e3ee; }
+.elders { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.elders img { width: 100%; height: 100%; object-fit: cover; min-height: 320px; }
+.elders-text { padding: 26px; display: grid; gap: 14px; align-content: center; }
+.elders-text h2 { font-size: clamp(24px, 3vw, 34px); font-weight: 800; font-stretch: 85%; line-height: 1.1; }
+.elders-text p { margin: 0; font-size: 16.5px; }
+@media (max-width: 760px) { .elders { grid-template-columns: 1fr; } .elders img { max-height: 380px; } }
+.quotes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.quote { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px 18px 18px 4px; padding: 18px; display: grid; gap: 8px; }
+.quote blockquote { margin: 0; font-size: 17px; font-weight: 500; }
+.quote figcaption { font-size: 13px; color: var(--muted); }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -443,7 +465,13 @@ window.startMercado = (DATA, PASSWORD) => {
 "use strict";
 const REPO = "kianzcoffee-creator/importaciones", DATA_PATH = "mercado/data.enc.json";
 const CFG = Object.assign({ whatsappAdmin: "", emailAdmin: "", destinoPorDefecto: "La Habana, Cuba", feeDonacion: 0.10, depositoGrupo: 0.30 }, DATA.config || {});
-const FEE = +CFG.feeDonacion || 0, DEPOSIT = +CFG.depositoGrupo || 0;
+const DEPOSIT = +CFG.depositoGrupo || 0, RETURN = 0.12, RETURN_MONTHS = 4;
+const waLink = text => digits(CFG.whatsappAdmin) ? `https://wa.me/${digits(CFG.whatsappAdmin)}?text=${encodeURIComponent(text)}` : "";
+function waButton(text, label, cls = "btn small") {
+  const href = waLink(text);
+  return href ? `<a class="${cls}" target="_blank" rel="noopener" href="${esc(href)}">${waIcon(16)} ${esc(label)}</a>` : `<button class="${cls}" type="button" data-nowa>${waIcon(16)} ${esc(label)}</button>`;
+}
+const waIcon = (sz = 28) => `<svg width="${sz}" height="${sz}" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4c-1.2-1.8-1.8-3.8-1.8-5.9C5.1 10 10 5.2 16 5.2S26.9 10 26.9 15.8 22 26.4 16 26.4zm6-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.4c.2.2 2.4 3.6 5.8 5 .8.4 1.4.6 1.9.7.8.3 1.5.2 2.1.1.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>`;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
@@ -491,12 +519,13 @@ const groupState = g => { const taken = Math.min(g.partesTomadas || 0, SHARES), 
 const groupFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "compra" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
 const communityFor = id => CAMPS.find(c => c.listingId === id && c.tipo === "donacion" && (daysLeft(c.fechaLimite) ?? 1) >= 0);
 const DONS = (DATA.donaciones || []).filter(d => d && d.id);
-const donView = d => { if (!d) return null; const l = d.listingId && byId(d.listingId); return l ? { ...d, titulo: d.titulo || l.titulo, fotos: l.fotos, unidad: l.unidad, unidades: l.unidades, costoUnidad: l.costoUnidad, detalle: d.detalle || l.detalleUnidad, contenedor: l.contenedor } : { ...d }; };
+const donView = d => { if (!d) return null; const l = d.listingId && byId(d.listingId); return l ? { ...d, titulo: d.titulo || l.titulo, fotos: l.fotos, unidad: l.unidad, unidades: l.unidades, precioContenedor: l.precioContenedor, detalle: d.detalle || l.detalleUnidad, contenedor: l.contenedor } : { ...d, precioContenedor: d.precioUnidad > 0 && d.unidades > 0 ? Math.round(d.precioUnidad * d.unidades) : 0 }; };
+const donPrice = d => d && d.precioContenedor > 0 ? d.precioContenedor : 0;
 const donItem = id => donView(DONS.find(d => d.id === id));
 const donFor = listingId => DONS.find(d => d.listingId === listingId);
-const canDonate = l => !!donFor(l.id) && l.costoUnidad > 0;
+const canDonate = l => !!donFor(l.id) && l.precioContenedor > 0;
 const ENTREGAS = (DATA.entregas || []).filter(e => e && (e.foto || e.video));
-const donCost = (l, frac) => l.costoUnidad * l.unidades * frac;
+const TESTIMONIOS = (DATA.testimonios || []).filter(t => t && t.texto);
 const today = () => new Date().toISOString().slice(0, 10);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2400); }
 function priceHtml(v, big) {
@@ -669,7 +698,7 @@ function renderDonar() {
   const group = (g, title) => { const list = items.filter(d => d.grupo === g); return list.length ? `<h3 class="h2" style="font-size:20px">${esc(title)}</h3><section class="grid">${list.map(d => `
     <article class="pcard"><span class="ph-wrap">${(d.fotos || [])[0] ? pic(d, true) : donIcon(d)}</span><span class="pbody">
       <span class="ptitle">${esc(d.titulo)}</span>
-      ${d.costoUnidad > 0 && d.unidades > 0 ? `${priceHtml(d.costoUnidad * d.unidades * (1 + FEE))}<span class="punit">${esc(L(`contenedor completo con gestión · ${num(d.unidades)} ${d.unidad}`, `full container incl. handling · ${num(d.unidades)} ${d.unidad}`))}</span>`
+      ${donPrice(d) ? `${priceHtml(donPrice(d))}<span class="punit">${esc(L(`contenedor completo · ${num(d.unidades)} ${d.unidad}`, `full container · ${num(d.unidades)} ${d.unidad}`))}</span>`
         : `<span class="price"><span class="v" style="font-size:20px">${esc(L("Precio a confirmar", "Price on request"))}</span></span><span class="punit">${esc(d.detalle || "")}</span>`}
       <button class="btn small good" type="button" data-donate="${esc(d.id)}" style="margin-top:6px">${esc(L("Donar", "Donate"))}</button></span></article>`).join("")}</section>` : ""; };
   $("#main").innerHTML = `
@@ -681,6 +710,23 @@ function renderDonar() {
       <div class="hero-art">${havanaArt()}</div>
     </section>
 
+    <section class="cta-band">
+      <p class="big">${esc(L("De verdad se lo damos a quien lo necesita. Sin trucos. Total transparencia. ¡Dona con nosotros!", "We really do give to those in need. No funny business. Full transparency. Donate with us!"))}</p>
+      <p>${esc(L("Cada entrega, con foto y vídeo: tú ves a quién llegó tu donación.", "Every delivery on photo and video: you see who your donation reached."))}</p>
+      <a class="btn cta" href="#/donar" data-jump="que-donar">${esc(L("Donar ahora", "Donate now"))}</a>
+    </section>
+
+    <section class="elders">
+      <img src="img/abuelos.jpg" alt="${esc(L("Un anciano cubano come un plato de arroz con frijoles", "An elderly Cuban man eating a plate of rice and beans"))}" loading="lazy" width="866" height="1154">
+      <div class="elders-text">
+        <div class="eyebrow" style="color:var(--good)">${esc(L("Alimenta a nuestros abuelos", "Feed the elderly"))}</div>
+        <h2>${esc(L("Dieron su vida trabajando. Hoy no les alcanza para comer.", "They gave their lives to work. Today they can't afford to eat."))}</h2>
+        <p>${esc(L("Con la inflación del dólar disparada, los jubilados cubanos ya no pueden poner un plato de comida en la mesa. No es ningún secreto: su pensión no llega ni a 20 dólares al mes. Con eso no se puede comer.", "With the dollar's soaring inflation, Cuba's pensioners can no longer put a plate of food on the table. It's no secret: their pension is less than 20 dollars a month. That can't feed anyone."))}</p>
+        <p>${esc(L("Muchos viven solos y se acuestan con hambre, después de toda una vida dándolo todo por su país. Tu donación les lleva un plato caliente y algo que vale todavía más: saber que alguien no los ha olvidado.", "Many live alone and go to bed hungry, after a whole life giving everything for their country. Your donation brings them a hot meal, and something worth even more: knowing someone hasn't forgotten them."))}</p>
+        <div class="actions">${comms[0] ? `<button class="btn good" type="button" data-give="${esc(comms[0].id)}">${esc(L("Dona para alimentar a un abuelo", "Donate to feed an elder"))}</button>` : ""}<a class="btn" href="#/donar" data-jump="que-donar">${esc(L("Ver qué donar", "See what to donate"))}</a></div>
+      </div>
+    </section>
+
     <section class="two-col">
       <article class="panel"><div class="eyebrow">${esc(L("A quién ayudas", "Who you help"))}</div><h3>${esc(L("Familias de los barrios más pobres", "Families in the poorest neighbourhoods"))}</h3>
         <p style="margin:0">${esc(L("Muchas familias en Cuba pasan el día buscando comida y viven con apagones de muchas horas. Tu donación va directa a ellas, casa por casa:", "Many families in Cuba spend the day looking for food and live with blackouts lasting many hours. Your donation goes straight to them, door to door:"))}</p>
@@ -689,13 +735,13 @@ function renderDonar() {
       <article class="panel"><div class="eyebrow">${esc(L("Cómo funciona", "How it works"))}</div><h3>${esc(L("Del almacén a la puerta de la casa", "From the warehouse to the front door"))}</h3>
         <ol class="rules">
           <li>${L("<b>Eliges qué donar</b>: comida o energía solar, y cuánto.", "<b>Choose what to donate</b>: food or solar power, and how much.")}</li>
-          <li>${L("<b>Te confirmamos por escrito</b> el precio de fábrica puesto en Cuba, más nuestra gestión, antes de que pagues.", "<b>We confirm in writing</b> the factory price landed in Cuba, plus our handling fee, before you pay.")}</li>
+          <li>${L("<b>Te confirmamos por escrito</b> el precio y la fecha antes de que pagues.", "<b>We confirm in writing</b> the price and date before you pay.")}</li>
           <li>${L("<b>Lo compramos y lo enviamos.</b> Sigues el barco en la web hasta que llega.", "<b>We buy and ship it.</b> You follow the ship on the site until it arrives.")}</li>
           <li>${L("<b>Vamos a los barrios más pobres</b> y lo entregamos casa por casa a familias necesitadas.", "<b>We go to the poorest neighbourhoods</b> and hand it out door to door to families in need.")}</li>
           <li>${L("<b>Subimos fotos y vídeos de cada entrega</b> para que veas a quién llegó tu donación.", "<b>We upload photos and videos of every delivery</b> so you see who your donation reached.")}</li></ol></article>
     </section>
     <section class="cards4">
-      <div class="pill"><b>${esc(L("Al costo, a la vista", "At cost, in the open"))}</b><p>${esc(L(`Pagas el precio de fábrica puesto en Cuba. Nuestra gestión es un ${pct(FEE)} aparte y se ve en el total.`, `You pay the factory price landed in Cuba. Our handling fee is a separate ${pct(FEE)}, shown in the total.`))}</p></div>
+      <div class="pill"><b>${esc(L("Mismo precio que a la venta", "Same price as for sale"))}</b><p>${esc(L("Donar un contenedor cuesta lo mismo que comprarlo. Sin cargos escondidos.", "Donating a container costs the same as buying it. No hidden charges."))}</p></div>
       <div class="pill"><b>${esc(L("Solo en especie", "Goods only"))}</b><p>${esc(L("Nunca repartimos dinero: solo comida y equipos de energía solar.", "We never hand out cash: only food and solar power equipment."))}</p></div>
       <div class="pill"><b>${esc(L("Con prueba de cada entrega", "Proof of every delivery"))}</b><p>${esc(L("Fotos y vídeos de cada familia que recibe, con el barrio y la fecha.", "Photos and videos of each family that receives it, with the neighbourhood and date."))}</p></div>
     </section>
@@ -707,6 +753,10 @@ function renderDonar() {
     ${comms.length ? `<h2 class="h2">${esc(L("Contenedores comunitarios: aporta lo que puedas", "Community containers: give what you can"))}</h2>
       <section class="grid">${comms.map(c => { const l = byId(c.listingId); return `<article class="pcard"><span class="ph-wrap">${pic(l, true)}</span><span class="pbody"><span class="ptitle">${esc(c.titulo)}</span><span class="price"><sup>$</sup><span class="v">${Number(c.recaudado || 0).toLocaleString(loc())}</span></span><span class="punit">${esc(L("recaudado", "raised"))} · ${esc(L("de", "of"))} ${money(c.meta)} · ${num(c.donantes || 0)} ${esc(L("donantes", "donors"))}</span>
         <span class="meter g" style="display:block"><span style="display:block;height:100%;background:var(--good);width:${Math.min(100, (c.recaudado || 0) / c.meta * 100).toFixed(1)}%"></span></span><button class="btn small good" type="button" data-give="${esc(c.id)}" style="margin-top:6px">${esc(L("Aportar", "Give"))}</button></span></article>`; }).join("")}</section>` : ""}
+
+    <h2 class="h2">${esc(L("Lo que dicen las familias", "What families say"))}</h2>
+    ${TESTIMONIOS.length ? `<section class="quotes">${TESTIMONIOS.map(t => `<figure class="quote"><blockquote>“${esc(t.texto)}”</blockquote><figcaption>${esc(t.nombre || L("Familia beneficiada", "Recipient family"))}${t.lugar ? ` · ${esc(t.lugar)}` : ""}${t.fecha ? ` · ${fmtDate(t.fecha)}` : ""}</figcaption></figure>`).join("")}</section>`
+      : `<div class="empty">${esc(L("Aquí publicaremos lo que nos digan las familias después de cada entrega, con su nombre o barrio y la fecha.", "Here we'll publish what families tell us after each delivery, with their name or neighbourhood and the date."))}</div>`}
 
     <h2 class="h2">${esc(L("Entregas", "Deliveries"))}</h2>
     ${ENTREGAS.length ? `<section class="grid">${ENTREGAS.map(e => `<figure class="pcard" style="margin:0">${e.video ? `<video src="${esc(e.video)}" controls preload="metadata" style="width:100%;aspect-ratio:4/3;background:#000"></video>` : `<img src="${esc(e.foto)}" alt="${esc(e.texto || L("Entrega", "Delivery"))}" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover">`}
@@ -733,6 +783,11 @@ function renderTop() {
     .map(([v, h, t]) => `<a href="${h}" ${(route().view === v || (v === "home" && route().view === "p")) ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</nav>`;
 }
 function renderFoot() {
+  const wa = waLink(L("Hola, vengo del Mercado de Contenedores y tengo una pregunta.", "Hi, I'm coming from the Container Market and have a question."));
+  let fab = document.getElementById("waFab");
+  if (!fab) { fab = document.createElement("div"); fab.id = "waFab"; document.body.appendChild(fab); }
+  fab.innerHTML = wa ? `<a class="wa-fab" href="${esc(wa)}" target="_blank" rel="noopener" aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("¿Dudas? Escríbenos", "Questions? Message us"))}</span></a>`
+    : `<button class="wa-fab" type="button" data-nowa aria-label="${esc(L("Escríbenos por WhatsApp", "Message us on WhatsApp"))}">${waIcon(30)}<span>${esc(L("¿Dudas? Escríbenos", "Questions? Message us"))}</span></button>`;
   $("#foot").innerHTML = `<div class="wrap gut footrow">
     <span>${esc(L("Nada se paga en esta web: cada pedido se confirma por escrito antes de pagar.", "Nothing is paid on this site: every order is confirmed in writing before payment."))}</span>
     <span><a href="../">${esc(L("Comparativa de importaciones", "Import comparison"))}</a> · <a href="#/admin">${esc(L("Administración", "Admin"))}</a></span></div>`;
@@ -789,6 +844,7 @@ function renderProduct(id) {
         <h1>${esc(l.titulo)}</h1>
         ${priceHtml(l.precioContenedor, true)}
         <div class="hint">${l.precioContenedor > 0 ? esc(L("por contenedor completo", "per full container")) + (up ? ` · <b class="mono" style="color:var(--ink)">${unitMoney(up)}</b> ${esc(L("por", "per"))} ${esc(singular(l.unidad))}` : "") : ""}</div>
+        <div class="nat">${esc(L("Precio sin nacionalizar.", "Price before customs clearance."))} ${waButton(L(`Hola, quiero el precio NACIONALIZADO de "${l.titulo}" (${l.contenedor}).`, `Hi, I'd like the price CLEARED THROUGH CUSTOMS for "${l.titulo}" (${l.contenedor}).`), L("Pedir precio nacionalizado por WhatsApp", "Ask for the customs-cleared price on WhatsApp"), "btn small wa")}</div>
         <div class="route"><span>${esc(l.origen || "—")}</span><span class="line" aria-hidden="true"></span>${statusHtml(ships[0] ? voyage(ships[0]) : null, l)}<span class="line" aria-hidden="true"></span><span>${esc(l.destino || "Cuba")}</span></div>
         ${ships.length ? `<a class="ship-chip" href="#ship-${esc(ships[0].id)}" data-jump="ship-${esc(ships[0].id)}">${shipChip(l).replace(/^<span class="ship-chip">|<\/span>$/g, "")} · ${esc(L("ver el barco ↓", "see the ship ↓"))}</a>` : ""}
         <dl class="facts2">${facts.map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
@@ -818,11 +874,21 @@ function renderProduct(id) {
         : `<p class="hint">${esc(L("¿Un contenedor entero es mucho? Compártelo con hasta 3 compradores más: sale en cuanto se comprometan 2 y cada uno paga su cuarto, su mitad o sus tres cuartos.", "Is a whole container too much? Share it with up to 3 other buyers: it goes ahead as soon as 2 commit, and each pays for their quarter, half or three quarters."))}</p>
           <button class="btn primary block" type="button" data-propose="${esc(l.id)}">${esc(L("Proponer compartirlo", "Suggest sharing it"))}</button>`}
       </article>
+      <article class="opt invest">
+        <div class="eyebrow">${esc(L("Sin tocar el contenedor", "Hands-off"))}</div>
+        <h2>${esc(L("¿No quieres tocar el contenedor? Nosotros nos encargamos", "Don't want to touch the container? Let us handle it"))}</h2>
+        <p style="margin:0">${esc(L(`Tú lo compras y nosotros lo compramos a fábrica, lo enviamos, lo vendemos en Cuba y te devolvemos tu dinero + ${pct(RETURN)} en solo ${RETURN_MONTHS} meses.`, `You buy it, and we buy it from the factory, ship it, sell it in Cuba and pay you back your money + ${pct(RETURN)} in just ${RETURN_MONTHS} months.`))}</p>
+        ${l.precioContenedor > 0 ? `<div class="invest-math"><div><span class="hint">${esc(L("Pones", "You put in"))}</span><b class="mono">${money(l.precioContenedor)}</b></div><span aria-hidden="true">→</span>
+          <div><span class="hint">${esc(L(`Recibes en ${RETURN_MONTHS} meses`, `You get back in ${RETURN_MONTHS} months`))}</span><b class="mono" style="color:var(--good)">${money(l.precioContenedor * (1 + RETURN))}</b></div>
+          <div><span class="hint">${esc(L("Ganas", "You earn"))}</span><b class="mono" style="color:var(--good)">+${money(l.precioContenedor * RETURN)}</b></div></div>` : ""}
+        <button class="btn primary block" type="button" data-invest="${esc(l.id)}">${esc(L("Quiero que lo gestionen por mí", "I want you to handle it for me"))}</button>
+        <p class="hint" style="margin:0">${esc(L("Todas las condiciones van por escrito en un contrato antes de que pagues.", "All terms go in a written contract before you pay."))}</p>
+      </article>
       ${canDonate(l) ? `<article class="opt don">
         <div class="eyebrow">3 · ${esc(L("Ayuda al pueblo cubano", "Help the Cuban people"))}</div>
         <h2>${esc(L("Dónalo a Cuba", "Donate it to Cuba"))}</h2>
-        ${priceHtml(donCost(l, 1) * (1 + FEE))}
-        <p class="hint" style="margin:0">${esc(L(`Al costo puesto en Cuba (${money(donCost(l, 1))}) + ${pct(FEE)} de gestión. Lo entregamos casa por casa a familias necesitadas de los barrios más pobres y subimos fotos y vídeos de cada entrega.`, `At landed cost in Cuba (${money(donCost(l, 1))}) + ${pct(FEE)} handling. We hand it out door to door to families in need in the poorest neighbourhoods and upload photos and videos of every delivery.`))}</p>
+        ${priceHtml(l.precioContenedor)}
+        <p class="hint" style="margin:0">${esc(L("Mismo precio que el contenedor. Lo entregamos casa por casa a familias necesitadas de los barrios más pobres y subimos fotos y vídeos de cada entrega.", "Same price as the container. We hand it out door to door to families in need in the poorest neighbourhoods and upload photos and videos of every delivery."))}</p>
         ${comm ? `<div class="meter g"><div style="width:${Math.min(100, (comm.recaudado || 0) / comm.meta * 100).toFixed(1)}%"></div></div>
           <div class="meter-row"><span>${esc(L("Contenedor comunitario", "Community container"))}: <b>${money(comm.recaudado || 0)}</b> ${esc(L("de", "of"))} ${money(comm.meta)}</span><span>${num(comm.donantes || 0)} ${esc(L("donantes", "donors"))}</span></div>` : ""}
         <button class="btn good block" type="button" data-donate="${esc(donFor(l.id).id)}">${esc(L("Donar este contenedor", "Donate this container"))}</button>
@@ -990,6 +1056,20 @@ function joinGroup(g) {
       <div class="meter-row"><span>${esc(L("Tu parte", "Your share"))}</span><b class="mono">${money(n * price)}</b></div>
       <div class="meter-row"><span>${esc(L(`Depósito para reservar (${pct(DEPOSIT)})`, `Deposit to reserve (${pct(DEPOSIT)})`))}</span><b class="mono">${money(n * price * DEPOSIT)}</b></div>`; });
 }
+function invest(l) {
+  openAct(l.titulo, L("Nosotros nos encargamos", "We handle it for you"), `
+    <div class="panel" style="padding:12px">
+      <div class="meter-row"><span>${esc(L("Pones (precio del contenedor)", "You put in (container price)"))}</span><b class="mono">${money(l.precioContenedor)}</b></div>
+      <div class="meter-row"><span>${esc(L(`Recibes en ${RETURN_MONTHS} meses (+${pct(RETURN)})`, `You get back in ${RETURN_MONTHS} months (+${pct(RETURN)})`))}</span><b class="mono" style="color:var(--good)">${money(l.precioContenedor * (1 + RETURN))}</b></div></div>
+    <label class="field"><span class="eyebrow">${esc(L("Comentario (opcional)", "Comment (optional)"))}</span><textarea name="nota" maxlength="600"></textarea></label>
+    <p class="hint" style="margin:0">${esc(L("Te contactamos para firmar el contrato con todas las condiciones antes de que pagues nada.", "We contact you to sign the contract with all the terms before you pay anything."))}</p>`, (f, ct) => {
+      const err = contactError(ct); if (err) return err;
+      sendAdmin(L("Quiero que gestionen un contenedor por mí", "I want you to handle a container for me"),
+        L(`"${l.titulo}": pongo ${money(l.precioContenedor)} y recibo ${money(l.precioContenedor * (1 + RETURN))} en ${RETURN_MONTHS} meses.`, `"${l.titulo}": I put in ${money(l.precioContenedor)} and get back ${money(l.precioContenedor * (1 + RETURN))} in ${RETURN_MONTHS} months.`),
+        { tipo: "gestion-por-nosotros", producto: { id: l.id, titulo: l.titulo }, inversion: l.precioContenedor, retorno: Math.round(l.precioContenedor * (1 + RETURN)), meses: RETURN_MONTHS, nota: f.elements.nota.value.trim(), contacto: ct, fecha: today() });
+      return "";
+    });
+}
 function proposeShare(l) {
   const per = l.unidades ? Math.floor(l.unidades / SHARES) : 0, price = l.precioContenedor / SHARES;
   openAct(l.titulo, L("Proponer compartir el contenedor", "Suggest sharing the container"), `
@@ -1003,19 +1083,19 @@ function proposeShare(l) {
       return "";
     });
 }
+const PROVINCES = ["Pinar del Río", "Artemisa", "La Habana", "Mayabeque", "Matanzas", "Cienfuegos", "Villa Clara", "Sancti Spíritus", "Ciego de Ávila", "Camagüey", "Las Tunas", "Holguín", "Granma", "Santiago de Cuba", "Guantánamo", "Isla de la Juventud"];
 const PREFS = () => [["ninos", L("Familias con niños pequeños", "Families with young children")], ["ancianos", L("Ancianos que viven solos", "Seniors living alone")],
   ["madres", L("Madres solas", "Single mothers")], ["discapacidad", L("Personas con discapacidad", "People with disabilities")], ["enfermos", L("Enfermos encamados", "Bedridden patients")]];
 function donate(d) {
   if (!d) return;
-  const priced = d.costoUnidad > 0 && d.unidades > 0;
+  const P = donPrice(d), priced = P > 0;
   openAct(d.titulo, L("Donar a Cuba", "Donate to Cuba"), `
     <p class="notice" style="margin:0">${esc(L("Vamos a los barrios más pobres y entregamos casa por casa a las familias que más lo necesitan. Subimos fotos y vídeos de cada entrega para que veas a quién llegó tu donación.", "We go to the poorest neighbourhoods and hand out door to door to the families who need it most. We upload photos and videos of every delivery so you see who your donation reached."))}</p>
     ${priced ? `<fieldset><legend>${esc(L("¿Cuánto quieres donar?", "How much do you want to donate?"))}</legend><div class="radio" style="display:grid;gap:6px">
       ${[[1, L("El contenedor completo", "The full container")], [0.5, L("Medio contenedor", "Half a container")], [0.25, L("Un cuarto de contenedor", "A quarter container")]].map(([v, t], i) =>
-        `<label><input type="radio" name="frac" value="${v}" ${i === 0 ? "checked" : ""} data-live="1"> ${esc(t)} · <b class="mono">${money(d.costoUnidad * d.unidades * v * (1 + FEE))}</b> <span class="hint">(${num(Math.round(d.unidades * v))} ${esc(d.unidad || "")})</span></label>`).join("")}</div>
-      <div id="actSum" class="hint"></div></fieldset>`
+        `<label><input type="radio" name="frac" value="${v}" ${i === 0 ? "checked" : ""} data-live="1"> ${esc(t)} · <b class="mono">${money(P * v)}</b> <span class="hint">(${num(Math.round(d.unidades * v))} ${esc(d.unidad || "")})</span></label>`).join("")}</div></fieldset>`
     : `<label class="field"><span class="eyebrow">${esc(L("¿Cuánto quieres donar? *", "How much do you want to donate? *"))}</span><input type="text" name="cantidad" maxlength="80" placeholder="${esc(d.ejemploCantidad || L("Ej.: 1 contenedor, o lo que alcance con 5.000 USD", "E.g. 1 container, or whatever 5,000 USD buys"))}"></label>
-      <p class="hint" style="margin:0">${esc(L("Te mandamos el precio de fábrica puesto en Cuba antes de que pagues nada.", "We send you the factory price landed in Cuba before you pay anything."))}</p>`}
+      <p class="hint" style="margin:0">${esc(L("Te mandamos el precio antes de que pagues nada.", "We send you the price before you pay anything."))}</p>`}
     <fieldset><legend>${esc(L("¿Dónde?", "Where?"))}</legend><label class="check"><input type="checkbox" name="provAny" checked> ${esc(L("Donde más falte (los barrios más pobres que elijamos)", "Wherever the need is greatest (the poorest neighbourhoods we choose)"))}</label>
       <div class="checks">${PROVINCES.map(p => `<label class="check"><input type="checkbox" name="prov" value="${esc(p)}" disabled> ${esc(p)}</label>`).join("")}</div></fieldset>
     <fieldset><legend>${esc(L("¿A quién le das prioridad? (opcional)", "Who should come first? (optional)"))}</legend><div class="checks">${PREFS().map(([v, t]) => `<label class="check"><input type="checkbox" name="dest" value="${v}"> ${esc(t)}</label>`).join("")}</div></fieldset>
@@ -1026,14 +1106,14 @@ function donate(d) {
       const err = contactError(ct); if (err) return err;
       if (!priced && !f.elements.cantidad.value.trim()) return L("Dinos cuánto quieres donar.", "Tell us how much you want to donate.");
       const checked = n => [...f.querySelectorAll(`input[name=${n}]:checked`)].map(i => i.value);
-      const frac = priced ? +f.querySelector("input[name=frac]:checked").value : null, cost = priced ? d.costoUnidad * d.unidades * frac : null;
-      const what = priced ? L(`${num(Math.round(d.unidades * frac))} ${d.unidad} de ${d.titulo} por ${money(cost * (1 + FEE))}`, `${num(Math.round(d.unidades * frac))} ${d.unidad} of ${d.titulo} for ${money(cost * (1 + FEE))}`) : `${d.titulo}: ${f.elements.cantidad.value.trim()}`;
+      const frac = priced ? +f.querySelector("input[name=frac]:checked").value : null, total = priced ? Math.round(P * frac) : null;
+      const what = priced ? L(`${num(Math.round(d.unidades * frac))} ${d.unidad} de ${d.titulo} por ${money(total)}`, `${num(Math.round(d.unidades * frac))} ${d.unidad} of ${d.titulo} for ${money(total)}`) : `${d.titulo}: ${f.elements.cantidad.value.trim()}`;
       sendAdmin(L("Propuesta de donación para Cuba", "Donation proposal for Cuba"), L(`Donación: ${what}.`, `Donation: ${what}.`),
-        { tipo: "donacion", producto: { id: d.id, titulo: d.titulo }, ...(priced ? { contenedores: frac, unidades: Math.round(d.unidades * frac), costoMercancia: Math.round(cost), gestion: Math.round(cost * FEE), total: Math.round(cost * (1 + FEE)) } : { cantidad: f.elements.cantidad.value.trim(), precio: "a confirmar" }),
+        { tipo: "donacion", producto: { id: d.id, titulo: d.titulo }, ...(priced ? { contenedores: frac, unidades: Math.round(d.unidades * frac), total } : { cantidad: f.elements.cantidad.value.trim(), precio: "a confirmar" }),
           reparto: { provincias: f.elements.provAny.checked ? ["barrios más pobres (los elegimos nosotros)"] : checked("prov"), prioridad: checked("dest"), vision: f.elements.vision.value.trim(), dedicatoria: f.elements.dedicatoria.value.trim() },
           donante: { ...ct, anonimo: f.elements.anonimo.checked, eeuu: f.elements.usa.checked }, fecha: today() });
       return "";
-    }, priced ? (f => { const v = +f.querySelector("input[name=frac]:checked").value, c = d.costoUnidad * d.unidades * v; return esc(L(`Mercancía puesta en Cuba ${money(c)} + gestión ${pct(FEE)} ${money(c * FEE)}`, `Goods landed in Cuba ${money(c)} + ${pct(FEE)} handling ${money(c * FEE)}`)); }) : null);
+    });
 }
 function giveCampaign(c) {
   openAct(c.titulo, L("Aportar al contenedor comunitario", "Give to the community container"), `
@@ -1077,6 +1157,8 @@ document.addEventListener("click", e => {
   const j = el("[data-jump]"); if (j) { e.preventDefault(); document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
   const b = el("[data-buy]"); if (b) { buyFull(byId(b.dataset.buy)); return; }
   const jg = el("[data-join]"); if (jg) { joinGroup(CAMPS.find(x => x.id === jg.dataset.join)); return; }
+  const iv = el("[data-invest]"); if (iv) { invest(byId(iv.dataset.invest)); return; }
+  if (el("[data-nowa]")) { toast(L("El número de WhatsApp aún no está configurado.", "The WhatsApp number is not set up yet.")); return; }
   const pr = el("[data-propose]"); if (pr) { proposeShare(byId(pr.dataset.propose)); return; }
   const dn = el("[data-donate]"); if (dn) { donate(donItem(dn.dataset.donate)); return; }
   const gv = el("[data-give]"); if (gv) { giveCampaign(CAMPS.find(x => x.id === gv.dataset.give)); return; }
