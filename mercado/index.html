@@ -410,6 +410,11 @@ a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 .file { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
 .file > div { flex: 1; min-width: 0; }
 .file-ic { font-size: 22px; }
+.tabs a.tab-account { margin-left: auto; border: 1px solid var(--line); border-bottom-width: 1px; border-radius: 999px; padding: 8px 16px; margin-block: 6px; color: var(--ink); background: var(--surface); }
+.acct-top { display: none; }
+@media (max-width: 760px) { .tabs a.tab-account { display: none; } .acct-top { display: inline-flex; margin-left: auto; } .mast .actions { width: 100%; } }
+.tabs a.tab-account:hover { border-color: var(--ink); }
+.tabs a.tab-account[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -1024,10 +1029,10 @@ const go = h => { if (location.hash === h) render(); else location.hash = h; };
 function renderTop() {
   $("#top").innerHTML = `<div class="wrap gut mast">
     <a class="brand" href="#/"><div class="eyebrow">${esc(L("Importación directa · destino Cuba", "Direct import · shipping to Cuba"))}</div><h1>${esc(L("Mercado de Contenedores", "Container Market"))}</h1></a>
-    <div class="actions"><button class="btn small" type="button" id="langBtn">${lang === "es" ? "EN" : "ES"}</button><button class="btn small primary" type="button" data-new>${esc(L("+ Publicar un contenedor", "+ List a container"))}</button></div>
+    <div class="actions"><button class="btn small" type="button" id="langBtn">${lang === "es" ? "EN" : "ES"}</button><button class="btn small primary" type="button" data-new>${esc(L("+ Publicar un contenedor", "+ List a container"))}</button><a class="btn small acct-top" href="#/cuenta">👤 ${esc(L("Mi cuenta", "My account"))}</a></div>
   </div>
   <nav class="wrap gut tabs" aria-label="${esc(L("Secciones", "Sections"))}">${[["home", "#/", L("Contenedores", "Containers")], ["compartir", "#/compartir", L("Comparte un contenedor", "Split a container")], ["donar", "#/donar", L("Dona a Cuba", "Donate to Cuba")], ["nosotros", "#/nosotros", L("Quiénes somos", "Who we are")], ["contacto", "#/contacto", L("Contacto", "Contact")], ["cuenta", "#/cuenta", "👤 " + L("Mi cuenta", "My account")]]
-    .map(([v, h, t]) => `<a href="${h}" ${(route().view === v || (v === "home" && route().view === "p")) ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</nav>`;
+    .map(([v, h, t]) => `<a href="${h}"${v === "cuenta" ? ' class="tab-account"' : ""} ${(route().view === v || (v === "home" && route().view === "p")) ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</nav>`;
 }
 function renderFoot() {
   const wa = waLink(L("Hola, vengo del Mercado de Contenedores y tengo una pregunta.", "Hi, I'm coming from the Container Market and have a question."));
