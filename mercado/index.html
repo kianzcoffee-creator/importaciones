@@ -666,7 +666,7 @@ function tracker(s) {
       <div class="meter-row"><span>${esc(L("Salida", "Departed"))} ${fmtDate(s.salida)}</span><b>${Math.round(v.p * 100)}% ${esc(L("del viaje", "of the voyage"))}</b><span>${esc(L("Llegada", "Arrival"))} ${fmtDate(s.eta)}</span></div></div>
     <div class="stages">${STAGES.map((st, i) => `<div class="${i < idx ? "done" : i === idx ? "now" : ""}">${esc(stageName(st))}</div>`).join("")}</div>
     ${s.nota ? `<p style="margin:12px 18px 0;font-size:14px">📣 ${esc(s.nota)}</p>` : ""}
-    <dl class="vfacts">${[[L("Barco", "Vessel"), s.barco], ["IMO", s.imo], ["MMSI", s.mmsi], [L("Naviera", "Shipping line"), s.naviera], [L("Nº de contenedor", "Container no."), s.contenedor], ["BL", s.bl],
+    <dl class="vfacts">${[[L("Barco", "Vessel"), s.barco], ["IMO", s.imo], ["MMSI", s.mmsi], [L("Nº de contenedor", "Container no."), s.contenedor], ["BL", s.bl],
       [L("Salida", "Departure"), fmtDate(s.salida)], [L("Llegada prevista", "ETA"), fmtDate(s.eta)], [L("Duración del viaje", "Voyage length"), v.total ? L(`${v.total} días`, `${v.total} days`) : ""], [L("Actualizado", "Updated"), fmtDate(s.actualizado)]]
       .filter(([, x]) => x && x !== "—").map(([k, x]) => `<div><dt>${esc(k)}</dt><dd>${esc(x)}</dd></div>`).join("")}</dl>
     <div class="vlinks">${imo || mmsi ? `<button class="btn small primary" type="button" data-livemap="${esc(s.id)}">${esc(L("Ver el barco en vivo en el mapa", "See the ship live on the map"))}</button>` : ""}
@@ -701,7 +701,7 @@ function pendingTracker(l, o = {}) {
   // Sin barco asignado: la misma barra, en el punto de salida, con el plazo estimado.
   const s = { puertoSalida: o.origen || l.origen || L("Origen", "Origin"), puertoLlegada: o.destino || l.destino || "Cuba" }, v = { p: 0, stage: "pedido" }, dias = o.dias || 60;
   return `<section class="voyage">
-    <div class="voyage-head"><div><div class="eyebrow">🚢 ${esc(L("Envío", "Shipping"))}</div><h3>${esc(L("Barco por asignar", "Ship to be assigned"))}${o.naviera ? ` · ${esc(o.naviera)}` : ""}</h3>
+    <div class="voyage-head"><div><div class="eyebrow">🚢 ${esc(L("Envío", "Shipping"))}</div><h3>${esc(o.barco || L("Barco por asignar", "Ship to be assigned"))}</h3>
       <div class="hint">${esc(s.puertoSalida)} → ${esc(s.puertoLlegada)} · ${esc(L("Llegada estimada", "Estimated arrival"))} <b style="color:var(--ink)">${esc(L(`~${dias} días desde el pedido`, `~${dias} days from the order`))}</b></div></div>
       <div class="countdown"><b>~${dias}</b><span>${esc(L("días desde el pedido", "days from the order"))}</span></div></div>
     <div class="sea">${sea(s, v)}</div>
@@ -1155,7 +1155,6 @@ function shipForm(s = {}) {
     <h3>${esc(s.id ? L("Editar barco", "Edit ship") : L("Añadir un barco", "Add a ship"))}</h3>
     <div class="form-grid">
       <label class="field"><span class="eyebrow">${esc(L("Nombre del barco *", "Ship name *"))}</span><input type="text" name="barco" maxlength="80" value="${esc(s.barco || "")}"></label>
-      <label class="field"><span class="eyebrow">${esc(L("Naviera", "Shipping line"))}</span><input type="text" name="naviera" maxlength="60" value="${esc(s.naviera || "")}" placeholder="CMA CGM, NIRINT, MSC…"></label>
       <label class="field"><span class="eyebrow">IMO · ${esc(L("7 dígitos, para el mapa en vivo", "7 digits, for the live map"))}</span><input type="text" name="imo" inputmode="numeric" maxlength="10" value="${esc(s.imo || "")}"></label>
       <label class="field"><span class="eyebrow">MMSI · ${esc(L("opcional", "optional"))}</span><input type="text" name="mmsi" inputmode="numeric" maxlength="12" value="${esc(s.mmsi || "")}"></label>
       <label class="field"><span class="eyebrow">${esc(L("Nº de contenedor", "Container number"))}</span><input type="text" name="contenedor" maxlength="20" value="${esc(s.contenedor || "")}" placeholder="CMAU1234567"></label>
@@ -1199,7 +1198,7 @@ function renderAdmin(editId) {
 }
 function readShip(f) {
   const v = n => (f.elements[n]?.value || "").trim();
-  return { id: v("shipId") || "b-" + Date.now().toString(36), barco: v("barco"), naviera: v("naviera"), imo: digits(v("imo")), mmsi: digits(v("mmsi")), contenedor: v("contenedor").toUpperCase(), bl: v("bl"),
+  return { id: v("shipId") || "b-" + Date.now().toString(36), barco: v("barco"), imo: digits(v("imo")), mmsi: digits(v("mmsi")), contenedor: v("contenedor").toUpperCase(), bl: v("bl"),
     puertoSalida: v("puertoSalida"), puertoLlegada: v("puertoLlegada") || "Mariel, Cuba", salida: v("salida"), eta: v("eta"), estado: v("estado") || "auto",
     listingIds: [...f.querySelectorAll("input[name=items]:checked")].map(i => i.value), nota: v("nota"), actualizado: today() };
 }
