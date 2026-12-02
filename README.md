@@ -133,3 +133,19 @@ MERCADO_PASSWORD='…' node scripts/mercado.mjs config feeDonacion 0.08
 - Botón flotante de WhatsApp abajo a la derecha. Funciona en cuanto se configura el número:
   `MERCADO_PASSWORD='…' node scripts/mercado.mjs config whatsappAdmin 5355551234` (solo dígitos, con prefijo de país).
 - Testimonios: solo reales, de familias que recibieron una entrega: `testimonial-add t.json`.
+
+### Cuentas de clientes (Mi cuenta)
+
+- Cada cliente tiene usuario y contraseña. Su cuenta es un archivo cifrado con **su** contraseña en
+  `mercado/clientes/<id>.enc.json` (el id sale del usuario). Dentro van sus operaciones (con la cuenta
+  completa del contenedor: compra, aduana, importadora, venta, impuestos de la mipyme y reparto) y sus documentos.
+- El cliente entra desde la pantalla de acceso ("¿Eres cliente?") o desde la pestaña **Mi cuenta**. No necesita la contraseña general.
+- La barra del barco sale sola: si se añade un barco en Administración para ese producto, aparece en su cuenta.
+- No hay servidor: las cuentas las creamos nosotros (las solicitudes llegan por WhatsApp/email).
+
+```bash
+CLIENT_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs client-set parapar cliente.json
+CLIENT_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs client-file-add parapar contrato.pdf "Contrato firmado"
+CLIENT_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs client-show parapar
+```
+Los documentos se guardan cifrados en `mercado/clientes/f/`; solo el cliente (con su contraseña) puede abrirlos.

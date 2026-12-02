@@ -389,6 +389,27 @@ a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 .thumb img { width: 100%; height: 100%; object-fit: contain; }
 .thumb.on { border-color: var(--accent); }
 @media (max-width: 760px) { .gal { grid-template-columns: 1fr; } .thumbs { grid-auto-flow: column; grid-auto-columns: 64px; order: 2; } }
+.deal { display: grid; gap: 16px; }
+.deal-head { display: flex; gap: 16px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.deal-head h2 { font-size: clamp(22px, 3vw, 30px); font-weight: 800; font-stretch: 85%; }
+.deal-pic { width: 96px; height: 96px; flex: none; border-radius: 8px; overflow: hidden; background: var(--tile); display: block; }
+.kpis4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.kpis4 div { background: var(--surface); padding: 14px 16px; display: grid; gap: 2px; }
+.kpis4 span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; font-weight: 600; }
+.kpis4 b { font-family: var(--display); font-size: 28px; font-weight: 800; font-stretch: 85%; }
+.kpis4 small { color: var(--muted); font-size: 12.5px; }
+@media (max-width: 760px) { .kpis4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pnl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.pnl th, .pnl td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+.pnl td.r { text-align: right; white-space: nowrap; }
+.pnl tr.sec th { background: var(--bg); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; padding-top: 12px; }
+.pnl tr.tot th, .pnl tr.tot td { font-weight: 700; }
+.pnl tr.good td { color: var(--good); }
+.builder tr.now td { background: var(--accent-soft); }
+.files { display: grid; gap: 8px; }
+.file { display: flex; gap: 12px; align-items: center; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.file > div { flex: 1; min-width: 0; }
+.file-ic { font-size: 22px; }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -409,6 +430,19 @@ a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
     <input id="pw" type="password" autocomplete="current-password" required>
     <button type="submit" class="btn primary" id="pwBtn">Entrar · Enter</button>
     <p class="lock-err" id="pwErr" role="alert"></p>
+    <button type="button" class="linkish" id="toClient">¿Eres cliente? Entra con tu usuario · Client login</button>
+  </form>
+  <form class="lock-box" id="clientLockForm" autocomplete="on" hidden>
+    <div class="eyebrow">Mi cuenta · My account</div>
+    <h1>Acceso de clientes</h1>
+    <p>Entra con tu usuario y contraseña para ver tus contenedores. · Sign in to see your containers.</p>
+    <label class="eyebrow" for="cu">Usuario · Username</label>
+    <input id="cu" type="text" autocomplete="username" autocapitalize="none" required>
+    <label class="eyebrow" for="cp">Contraseña · Password</label>
+    <input id="cp" type="password" autocomplete="current-password" required>
+    <button type="submit" class="btn primary" id="cBtn">Entrar · Sign in</button>
+    <p class="lock-err" id="cErr" role="alert"></p>
+    <button type="button" class="linkish" id="toSite">← Volver · Back</button>
   </form>
 </div>
 
@@ -441,7 +475,21 @@ window.MercadoCrypto = (() => {
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(password, salt, ITER, "encrypt"), new TextEncoder().encode(JSON.stringify(data))));
     return JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", iterations: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) }) + "\n";
   }
-  return { decrypt, encrypt };
+  async function clientId(user) {
+    const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mercado:" + String(user).trim().toLowerCase())));
+    return Array.from(h, b => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+  }
+  async function loadClient(user, password) {
+    const res = await fetch(`clientes/${await clientId(user)}.enc.json`, { cache: "no-store" });
+    if (!res.ok) throw new Error("nouser");
+    return decrypt(await res.json(), password);
+  }
+  async function decryptFile(path, keyB64) {
+    const res = await fetch(path, { cache: "no-store" }); if (!res.ok) throw new Error("nofile");
+    const e = await res.json(), k = await crypto.subtle.importKey("raw", unb64(keyB64), "AES-GCM", false, ["decrypt"]);
+    return crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, k, unb64(e.data));
+  }
+  return { decrypt, encrypt, clientId, loadClient, decryptFile };
 })();
 (function () {
   const lock = document.getElementById("lock"), form = document.getElementById("lockForm");
@@ -464,6 +512,21 @@ window.MercadoCrypto = (() => {
     window.startMercado(data, password);
   }
   form.addEventListener("submit", ev => { ev.preventDefault(); tryPassword(pw.value, false); });
+  const cform = document.getElementById("clientLockForm"), cErr = document.getElementById("cErr"), cBtn = document.getElementById("cBtn");
+  document.getElementById("toClient").onclick = () => { form.hidden = true; cform.hidden = false; document.getElementById("cu").focus(); };
+  document.getElementById("toSite").onclick = () => { cform.hidden = true; form.hidden = false; pw.focus(); };
+  cform.addEventListener("submit", async ev => {
+    ev.preventDefault(); cBtn.disabled = true; cErr.textContent = "Comprobando… · Checking…";
+    const u = document.getElementById("cu").value.trim(), p = document.getElementById("cp").value;
+    try {
+      const rec = await MercadoCrypto.loadClient(u, p);
+      try { sessionStorage.setItem("mercado-cli", JSON.stringify({ u, p })); } catch (e) {}
+      location.hash = "#/cuenta";
+      await tryPassword(rec.clave || "", false);
+      if (!lock.hidden) cErr.textContent = "Tu cuenta no tiene acceso al mercado. Escríbenos. · Your account has no market access.";
+    } catch (e) { cErr.textContent = "Usuario o contraseña incorrectos. · Wrong username or password."; }
+    cBtn.disabled = false;
+  });
   pw.focus();
   let saved = null; try { saved = sessionStorage.getItem(SS); } catch (e) {}
   if (saved) tryPassword(saved, true);
@@ -634,13 +697,13 @@ function statusHtml(v, l) {
   const [cls, txt] = !v ? ["st-en-origen", L("Bajo encargo", "Made to order")] : v.stage === "navegando" ? ["st-en-transito", stageName("navegando")] : v.stage === "salida" ? ["st-en-origen", stageName("salida")] : ["st-en-almacen", stageName(v.stage)];
   return `<span class="status ${cls}"><i></i>${esc(txt)}</span>`;
 }
-function pendingTracker(l) {
+function pendingTracker(l, o = {}) {
   // Sin barco asignado: la misma barra, en el punto de salida, con el plazo estimado.
-  const s = { puertoSalida: l.origen || L("Origen", "Origin"), puertoLlegada: l.destino || "Cuba" }, v = { p: 0, stage: "pedido" };
+  const s = { puertoSalida: o.origen || l.origen || L("Origen", "Origin"), puertoLlegada: o.destino || l.destino || "Cuba" }, v = { p: 0, stage: "pedido" }, dias = o.dias || 60;
   return `<section class="voyage">
-    <div class="voyage-head"><div><div class="eyebrow">🚢 ${esc(L("Envío", "Shipping"))}</div><h3>${esc(L("Barco por asignar", "Ship to be assigned"))}</h3>
-      <div class="hint">${esc(s.puertoSalida)} → ${esc(s.puertoLlegada)} · ${esc(L("Llegada estimada", "Estimated arrival"))} <b style="color:var(--ink)">${esc(L("~2 meses desde el pedido", "~2 months from the order"))}</b></div></div>
-      <div class="countdown"><b>~60</b><span>${esc(L("días desde el pedido", "days from the order"))}</span></div></div>
+    <div class="voyage-head"><div><div class="eyebrow">🚢 ${esc(L("Envío", "Shipping"))}</div><h3>${esc(L("Barco por asignar", "Ship to be assigned"))}${o.naviera ? ` · ${esc(o.naviera)}` : ""}</h3>
+      <div class="hint">${esc(s.puertoSalida)} → ${esc(s.puertoLlegada)} · ${esc(L("Llegada estimada", "Estimated arrival"))} <b style="color:var(--ink)">${esc(L(`~${dias} días desde el pedido`, `~${dias} days from the order`))}</b></div></div>
+      <div class="countdown"><b>~${dias}</b><span>${esc(L("días desde el pedido", "days from the order"))}</span></div></div>
     <div class="sea">${sea(s, v)}</div>
     <div class="vbar"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div style="width:0%"></div></div>
       <div class="meter-row"><span>${esc(L("Pedido", "Order"))}</span><b>0% ${esc(L("del viaje", "of the voyage"))}</b><span>${esc(L("Llegada a Cuba", "Arrival in Cuba"))}</span></div></div>
@@ -650,6 +713,142 @@ function pendingTracker(l) {
 }
 function miniCard(l, priceLine, extra = "") {
   return `<a class="pcard" href="#/p/${encodeURIComponent(l.id)}"><span class="ph-wrap">${pic(l, true)}</span><span class="pbody"><span class="ptitle">${esc(l.titulo)}</span>${priceLine}${extra}</span></a>`;
+}
+/* ---------- Mi cuenta: portal de clientes ---------- */
+let CLIENT = null;
+const cliCreds = () => { try { return JSON.parse(sessionStorage.getItem("mercado-cli") || "null"); } catch { return null; } };
+const pctf = v => (v * 100).toLocaleString(loc(), { maximumFractionDigits: 1 });
+function dealPnl(i, precioMN) {
+  // Todas las cuentas del contenedor, de la compra a la venta. Cada línea se redondea a dólares.
+  const mn = precioMN ?? i.precioVentaMN;
+  const c = {
+    cif: i.precioCIF,
+    arancel: Math.round(i.precioCIF * i.arancelPct), tasa: Math.round(i.precioCIF * i.tasaCambioPct),
+    impUSD: Math.round(i.precioCIF * i.importadoraUsdPct), impMN: Math.round(i.precioCIF * i.importadoraMnPct * i.tasaOficial / i.tasaToque),
+    terminal: i.terminal, transporte: i.transporte,
+  };
+  c.inversion = c.cif + c.arancel + c.tasa + c.impUSD + c.impMN + c.terminal + c.transporte;
+  c.ventasMN = i.unidades * mn; c.ventas = Math.round(c.ventasMN / i.tasaToque);
+  c.impVentas = Math.round(c.ventas * i.ventasPct); c.gastos = Math.round(c.ventas * i.gastosLocalesPct);
+  c.antes = c.ventas - c.impVentas - c.gastos - c.inversion; c.impUtil = Math.round(Math.max(c.antes, 0) * i.utilidadesPct);
+  c.neta = c.antes - c.impUtil;
+  c.mitad = Math.round(c.neta * i.repartoInversor); c.garantia = Math.round(c.inversion * i.retornoMinimo);
+  c.parte = Math.max(c.mitad, c.garantia); c.completa = c.parte - Math.max(c.mitad, 0); c.empresa = c.neta - c.parte;
+  c.pago = c.inversion + c.parte; c.retorno = c.parte / c.inversion;
+  return c;
+}
+function dealHtml(d) {
+  const l = byId(d.listingId) || {}, i = d.inputs, c = dealPnl(i), mn = n => `${Number(n).toLocaleString(loc(), { useGrouping: "always" })} MN`;
+  const ship = SHIPS.find(s => s.id === d.envioId) || shipsFor(d.listingId)[0] || null;
+  const row = (k, v, cls = "") => `<tr class="${cls}"><th scope="row">${k}</th><td class="r mono">${v}</td></tr>`;
+  const usd = v => (v < 0 ? "−" : "") + money(Math.abs(v));
+  const esc2 = esc;
+  return `<article class="deal">
+    <div class="deal-head">
+      <span class="ph-wrap deal-pic">${pic(l, true)}</span>
+      <div><div class="eyebrow">${esc2(d.serie || "")} · ${esc2(L("Tu inversión", "Your investment"))}</div><h2>${esc2(d.titulo)}</h2>
+        <p class="hint" style="margin:0">${esc2(d.resumen || "")}</p></div>
+    </div>
+
+    <section class="kpis4">
+      <div><span>${esc2(L("Tu inversión", "Your investment"))}</span><b>${usd(c.inversion)}</b></div>
+      <div><span>${esc2(L("Tu ganancia estimada", "Your estimated profit"))}</span><b style="color:var(--good)">+${usd(c.parte)}</b><small>${pctf(c.retorno)}% ${esc2(L("neto", "net"))}</small></div>
+      <div><span>${esc2(L("Recibes al final", "You receive at the end"))}</span><b>${usd(c.pago)}</b></div>
+      <div><span>${esc2(L("Mínimo garantizado", "Guaranteed minimum"))}</span><b>${usd(c.garantia)}</b><small>10% ${esc2(L("neto", "net"))}</small></div>
+    </section>
+
+    <section class="panel"><div class="eyebrow">${esc2(L("Cómo se calcula lo tuyo", "How your share works"))}</div>
+      <ul class="bullets" style="margin:0">
+        <li>${L(`<b>Te garantizamos un 10 % neto</b> sobre tu inversión, después de todos los gastos e impuestos: <b>${usd(c.garantia)}</b> como mínimo.`, `<b>You are guaranteed 10% net</b> on your investment, after all costs and taxes: at least <b>${usd(c.garantia)}</b>.`)}</li>
+        <li>${L(`<b>Si la ganancia es mayor, se reparte 50/50.</b> Con los precios de hoy, la ganancia neta del contenedor es ${usd(c.neta)}: tu mitad es <b>${usd(c.mitad)}</b>.`, `<b>If the profit is higher, it's split 50/50.</b> At today's prices, the container's net profit is ${usd(c.neta)}: your half is <b>${usd(c.mitad)}</b>.`)}</li>
+        <li>${L("<b>Si tu mitad no llega al 10 %, nosotros ponemos la diferencia.</b> Tú nunca cobras menos del 10 %.", "<b>If your half falls short of 10%, we pay the difference.</b> You never get less than 10%.")}</li>
+        <li>${L(`Se paga al vender el contenedor: <b>${esc2(d.plazo || "≈ 4 meses desde el pedido")}</b>.`, `Paid when the container is sold: <b>${esc2(d.plazoEn || d.plazo || "≈ 4 months from the order")}</b>.`)}</li>
+      </ul></section>
+
+    ${ship ? tracker(ship) : pendingTracker(l, d.envioEstimado || {})}
+
+    <section class="panel"><div class="eyebrow">${esc2(L("Cuenta del contenedor de la A a la Z", "The container's numbers from A to Z"))}</div>
+      <div class="table-scroll"><table class="pnl">
+        <tbody>
+        <tr class="sec"><th colspan="2">1 · ${esc2(L("Compra y nacionalización (tu inversión)", "Purchase and customs clearance (your investment)"))}</th></tr>
+        ${row(L(`Contenedor CIF Mariel · ${num(i.cajas)} cajas × ${i.porCaja} = ${num(i.unidades)} ${i.unidad}`, `Container CIF Mariel · ${num(i.cajas)} cases × ${i.porCaja} = ${num(i.unidades)} ${i.unidad}`), usd(c.cif))}
+        ${row(L(`Aduana · arancel ${(i.arancelPct * 100).toFixed(0)} % (NMF)`, `Customs · ${(i.arancelPct * 100).toFixed(0)}% duty (MFN)`), usd(c.arancel))}
+        ${row(L(`Aduana · tasa de cambio ${pctf(i.tasaCambioPct)} %`, `Customs · ${pctf(i.tasaCambioPct)}% exchange fee`), usd(c.tasa))}
+        ${row(L(`Importadora · ${pctf(i.importadoraUsdPct)} % en USD`, `Importer · ${pctf(i.importadoraUsdPct)}% in USD`), usd(c.impUSD))}
+        ${row(L(`Importadora · ${(i.importadoraMnPct * 100).toFixed(0)} % en MN (a ${i.tasaOficial} MN/USD, pagado al toque)`, `Importer · ${(i.importadoraMnPct * 100).toFixed(0)}% in CUP (at ${i.tasaOficial}, paid at market rate)`), usd(c.impMN))}
+        ${row(L("Terminal del Mariel", "Mariel terminal"), usd(c.terminal))}
+        ${row(L("Camión Mariel → almacén en La Habana", "Truck Mariel → Havana warehouse"), usd(c.transporte))}
+        ${row(L("Total invertido", "Total invested"), usd(c.inversion), "tot")}
+        <tr class="sec"><th colspan="2">2 · ${esc2(L("Venta en Cuba (precio de mercado)", "Sale in Cuba (market price)"))}</th></tr>
+        ${row(L(`Precio mayorista por ${singular(i.unidad)}`, `Wholesale price per ${singular(i.unidad)}`), `${mn(i.precioVentaMN)} · ${unitMoney(i.precioVentaMN / i.tasaToque)}`)}
+        ${row(L(`Precio por caja de ${i.porCaja}`, `Price per case of ${i.porCaja}`), `${mn(i.precioVentaMN * i.porCaja)} · ${money(i.precioVentaMN * i.porCaja / i.tasaToque, 2)}`)}
+        ${row(L(`Venta total · ${num(i.unidades)} ${i.unidad}`, `Total sale · ${num(i.unidades)} ${i.unidad}`), `${mn(c.ventasMN)}`)}
+        ${row(L(`Venta total en USD (a ${i.tasaToque} MN/USD, elTOQUE)`, `Total sale in USD (at ${i.tasaToque} CUP/USD, elTOQUE)`), usd(c.ventas), "tot")}
+        <tr class="sec"><th colspan="2">3 · ${esc2(L("Impuestos y gastos de la mipyme", "MSME taxes and costs"))}</th></tr>
+        ${row(L(`Impuesto sobre las ventas ${(i.ventasPct * 100).toFixed(0)} %`, `Sales tax ${(i.ventasPct * 100).toFixed(0)}%`), "−" + usd(c.impVentas))}
+        ${row(L(`Almacén, reparto y gastos locales ${(i.gastosLocalesPct * 100).toFixed(0)} %`, `Storage, distribution and local costs ${(i.gastosLocalesPct * 100).toFixed(0)}%`), "−" + usd(c.gastos))}
+        ${row(L("Recuperación de lo invertido", "Recovery of the investment"), "−" + usd(c.inversion))}
+        ${row(L("Ganancia antes del impuesto sobre utilidades", "Profit before income tax"), usd(c.antes), "tot")}
+        ${row(L(`Impuesto sobre utilidades mipyme ${(i.utilidadesPct * 100).toFixed(0)} %`, `MSME income tax ${(i.utilidadesPct * 100).toFixed(0)}%`), "−" + usd(c.impUtil))}
+        ${row(L("Ganancia neta del contenedor", "Container net profit"), usd(c.neta), "tot good")}
+        <tr class="sec"><th colspan="2">4 · ${esc2(L("Reparto", "Split"))}</th></tr>
+        ${row(L("Tu mitad (50 %)", "Your half (50%)"), usd(c.mitad))}
+        ${row(L("Tu mínimo garantizado (10 % neto)", "Your guaranteed minimum (10% net)"), usd(c.garantia))}
+        ${c.completa > 0 ? row(L("Lo que completamos nosotros", "What we top up"), usd(c.completa)) : ""}
+        ${row(L("Tu ganancia", "Your profit"), "+" + usd(c.parte), "tot good")}
+        ${row(L("Recibes en total (inversión + ganancia)", "You receive in total (investment + profit)"), usd(c.pago), "tot")}
+        </tbody></table></div>
+      <p class="hint" style="margin:0">${esc2(L(`Cifras estimadas con el precio de mayorista y la tasa de hoy. El cierre final se entrega con el estado de cuenta de las ventas.`, `Estimates at today's wholesale price and exchange rate. The final closing comes with the sales statement.`))}</p>
+    </section>
+
+    <section class="panel"><div class="eyebrow">${esc2(L("¿Y si cambia el precio de venta?", "What if the sale price changes?"))}</div>
+      <div class="table-scroll"><table class="builder"><thead><tr><th>${esc2(L("Precio por lata", "Price per can"))}</th><th class="r">${esc2(L("Ganancia neta", "Net profit"))}</th><th class="r">${esc2(L("Tú recibes", "You receive"))}</th><th class="r">${esc2(L("Tu retorno", "Your return"))}</th></tr></thead>
+        <tbody>${(d.escenariosMN || [490, 515, 550, i.precioVentaMN, 620]).map(p => { const x = dealPnl(i, p); return `<tr${p === i.precioVentaMN ? ' class="now"' : ""}><td>${mn(p)}${p === i.precioVentaMN ? ` <span class="tag">${esc2(L("hoy", "today"))}</span>` : ""}</td><td class="r mono">${usd(x.neta)}</td><td class="r mono"><b>+${usd(x.parte)}</b></td><td class="r mono">${pctf(x.retorno)} %</td></tr>`; }).join("")}</tbody></table></div>
+      <p class="hint" style="margin:0">${esc2(L("Aunque el precio baje, nunca recibes menos del 10 % neto.", "Even if the price drops, you never get less than 10% net."))}</p></section>
+  </article>`;
+}
+function renderCuenta() {
+  const cr = cliCreds();
+  if (!cr) {
+    $("#main").innerHTML = `
+      <section class="band ship"><div class="eyebrow" style="color:#f3b23c">${esc(L("Mi cuenta", "My account"))}</div><h1>${esc(L("Tus contenedores, a la vista", "Your containers, in view"))}</h1>
+        <p>${esc(L("Entra con tu usuario y contraseña para ver tus inversiones: dónde está el barco, las cuentas del contenedor, tu ganancia y tus contratos.", "Sign in to see your investments: where the ship is, the container's numbers, your profit and your contracts."))}</p></section>
+      <section class="two-col">
+        <form class="panel" id="cliLogin" novalidate><h3>${esc(L("Entrar", "Sign in"))}</h3>
+          <label class="field"><span class="eyebrow">${esc(L("Usuario", "Username"))}</span><input type="text" name="u" autocomplete="username" autocapitalize="none"></label>
+          <label class="field"><span class="eyebrow">${esc(L("Contraseña", "Password"))}</span><input type="password" name="p" autocomplete="current-password"></label>
+          <p class="err" id="cliErr" role="alert"></p><div class="actions"><button class="btn primary" type="submit">${esc(L("Entrar", "Sign in"))}</button></div></form>
+        <form class="panel" id="cliRequest" novalidate><h3>${esc(L("¿Aún no tienes cuenta?", "No account yet?"))}</h3>
+          <p class="hint" style="margin:0">${esc(L("Pídela aquí. Creamos tu cuenta y te enviamos tu usuario y contraseña.", "Request one here. We create your account and send you your username and password."))}</p>
+          ${contactFields()}
+          <label class="field"><span class="eyebrow">${esc(L("Usuario que te gustaría", "Username you'd like"))}</span><input type="text" name="deseado" maxlength="30" autocapitalize="none"></label>
+          <p class="err" id="reqErr" role="alert"></p><div class="actions"><button class="btn" type="submit">${esc(L("Pedir mi cuenta", "Request my account"))}</button></div></form>
+      </section>`;
+    return;
+  }
+  if (!CLIENT) {
+    $("#main").innerHTML = `<div class="empty">${esc(L("Abriendo tu cuenta…", "Opening your account…"))}</div>`;
+    MercadoCrypto.loadClient(cr.u, cr.p).then(rec => { CLIENT = rec; renderCuenta(); }).catch(() => { try { sessionStorage.removeItem("mercado-cli"); } catch {} renderCuenta(); });
+    return;
+  }
+  const c = CLIENT, files = c.archivos || [];
+  $("#main").innerHTML = `
+    <div class="actions" style="justify-content:space-between"><div><div class="eyebrow">${esc(L("Mi cuenta", "My account"))}</div><h2 class="h2">${esc(L(`Hola, ${c.nombre || cr.u}`, `Hello, ${c.nombre || cr.u}`))}</h2></div>
+      <button class="btn small" type="button" data-logout>${esc(L("Salir", "Sign out"))}</button></div>
+    ${(c.deals || []).map(dealHtml).join("") || `<div class="empty">${esc(L("Todavía no tienes operaciones.", "You have no deals yet."))}</div>`}
+    <section class="panel"><div class="eyebrow">${esc(L("Tus documentos", "Your documents"))}</div><h3>${esc(L("Contratos y archivos", "Contracts and files"))}</h3>
+      ${files.length ? `<div class="files">${files.map((f, k) => `<div class="file"><span class="file-ic">📄</span><div><b>${esc(f.titulo)}</b><div class="hint">${esc(f.nombre)} · ${fmtDate(f.fecha)}</div></div><button class="btn small" type="button" data-file="${k}">${esc(L("Descargar", "Download"))}</button></div>`).join("")}</div>`
+        : `<p class="hint" style="margin:0">${esc(L("Aquí aparecerán tu contrato firmado y los demás documentos de tus operaciones.", "Your signed contract and other deal documents will appear here."))}</p>`}
+      <p class="hint" style="margin:0">${esc(L("¿Tienes un documento firmado para nosotros? Envíanoslo por WhatsApp o email y lo subimos a tu cuenta.", "Have a signed document for us? Send it by WhatsApp or email and we'll upload it to your account."))}</p>
+      <div class="actions">${waButton(L("Hola, te envío un documento firmado para mi cuenta del Mercado de Contenedores.", "Hi, I'm sending a signed document for my Container Market account."), L("Enviar documento por WhatsApp", "Send document on WhatsApp"), "btn small wa")}</div></section>`;
+}
+async function downloadClientFile(k) {
+  const f = (CLIENT?.archivos || [])[k]; if (!f) return;
+  try {
+    const buf = await MercadoCrypto.decryptFile(f.path, f.key);
+    const url = URL.createObjectURL(new Blob([buf], { type: f.mime || "application/octet-stream" })), a = document.createElement("a");
+    a.href = url; a.download = f.nombre || "documento"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+  } catch { toast(L("No se pudo abrir el documento.", "Couldn't open the document.")); }
 }
 function renderNosotros() {
   $("#main").innerHTML = `
@@ -817,7 +1016,7 @@ function renderDonar() {
 const state = { q: "", cat: "" };
 function route() {
   const [view, arg] = location.hash.replace(/^#\/?/, "").split("/");
-  return { view: ["p", "admin", "donar", "compartir", "nosotros", "contacto"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
+  return { view: ["p", "admin", "donar", "compartir", "nosotros", "contacto", "cuenta"].includes(view) ? view : "home", arg: arg ? decodeURIComponent(arg) : "" };
 }
 const go = h => { if (location.hash === h) render(); else location.hash = h; };
 
@@ -827,7 +1026,7 @@ function renderTop() {
     <a class="brand" href="#/"><div class="eyebrow">${esc(L("Importación directa · destino Cuba", "Direct import · shipping to Cuba"))}</div><h1>${esc(L("Mercado de Contenedores", "Container Market"))}</h1></a>
     <div class="actions"><button class="btn small" type="button" id="langBtn">${lang === "es" ? "EN" : "ES"}</button><button class="btn small primary" type="button" data-new>${esc(L("+ Publicar un contenedor", "+ List a container"))}</button></div>
   </div>
-  <nav class="wrap gut tabs" aria-label="${esc(L("Secciones", "Sections"))}">${[["home", "#/", L("Contenedores", "Containers")], ["compartir", "#/compartir", L("Comparte un contenedor", "Split a container")], ["donar", "#/donar", L("Dona a Cuba", "Donate to Cuba")], ["nosotros", "#/nosotros", L("Quiénes somos", "Who we are")], ["contacto", "#/contacto", L("Contacto", "Contact")]]
+  <nav class="wrap gut tabs" aria-label="${esc(L("Secciones", "Sections"))}">${[["home", "#/", L("Contenedores", "Containers")], ["compartir", "#/compartir", L("Comparte un contenedor", "Split a container")], ["donar", "#/donar", L("Dona a Cuba", "Donate to Cuba")], ["nosotros", "#/nosotros", L("Quiénes somos", "Who we are")], ["contacto", "#/contacto", L("Contacto", "Contact")], ["cuenta", "#/cuenta", "👤 " + L("Mi cuenta", "My account")]]
     .map(([v, h, t]) => `<a href="${h}" ${(route().view === v || (v === "home" && route().view === "p")) ? 'aria-current="page"' : ""}>${esc(t)}</a>`).join("")}</nav>`;
 }
 function renderFoot() {
@@ -1206,6 +1405,8 @@ document.addEventListener("click", e => {
   const j = el("[data-jump]"); if (j) { e.preventDefault(); document.getElementById(j.dataset.jump)?.scrollIntoView({ behavior: "smooth" }); return; }
   const b = el("[data-buy]"); if (b) { buyFull(byId(b.dataset.buy)); return; }
   const jg = el("[data-join]"); if (jg) { joinGroup(CAMPS.find(x => x.id === jg.dataset.join)); return; }
+  if (el("[data-logout]")) { CLIENT = null; try { sessionStorage.removeItem("mercado-cli"); } catch {} renderCuenta(); return; }
+  const fl = el("[data-file]"); if (fl) { downloadClientFile(+fl.dataset.file); return; }
   const ph = el("[data-photo]"); if (ph) { const img = ph.closest(".gal").querySelector(".photo img"); if (img) img.src = ph.dataset.photo; ph.closest(".thumbs").querySelectorAll(".thumb").forEach(t => t.classList.toggle("on", t === ph)); return; }
   const iv = el("[data-invest]"); if (iv) { invest(byId(iv.dataset.invest)); return; }
   if (el("[data-nowa]")) { toast(L("El número de WhatsApp aún no está configurado.", "The WhatsApp number is not set up yet.")); return; }
@@ -1234,6 +1435,17 @@ document.addEventListener("change", e => {
 });
 document.addEventListener("submit", e => {
   const f = e.target; e.preventDefault();
+  if (f.id === "cliLogin") {
+    const u = f.elements.u.value.trim(), pw = f.elements.p.value;
+    $("#cliErr").textContent = L("Comprobando…", "Checking…");
+    MercadoCrypto.loadClient(u, pw).then(rec => { CLIENT = rec; try { sessionStorage.setItem("mercado-cli", JSON.stringify({ u, p: pw })); } catch {} renderCuenta(); })
+      .catch(() => { $("#cliErr").textContent = L("Usuario o contraseña incorrectos.", "Wrong username or password."); });
+  }
+  if (f.id === "cliRequest") {
+    const ct = readContact(f), err = contactError(ct); $("#reqErr").textContent = err; if (err) return;
+    sendAdmin(L("Solicitud de cuenta de cliente", "Client account request"), L(`Quiero una cuenta. Usuario deseado: ${f.elements.deseado.value.trim() || "—"}.`, `I'd like an account. Desired username: ${f.elements.deseado.value.trim() || "—"}.`),
+      { tipo: "solicitud-cuenta", usuario: f.elements.deseado.value.trim(), contacto: ct, fecha: today() });
+  }
   if (f.id === "contactForm") {
     const ct = readContact(f), msg = f.elements.mensaje.value.trim(), err = contactError(ct) || (!msg ? L("Escribe tu mensaje.", "Write your message.") : "");
     $("#contactErr").textContent = err; if (err) return;
@@ -1266,7 +1478,7 @@ function render() {
   document.documentElement.lang = lang;
   const r = route();
   renderTop(); renderFoot();
-  if (r.view === "p") renderProduct(r.arg); else if (r.view === "admin") renderAdmin(); else if (r.view === "donar") renderDonar(); else if (r.view === "compartir") renderCompartir(); else if (r.view === "nosotros") renderNosotros(); else if (r.view === "contacto") renderContacto(); else renderHome();
+  if (r.view === "p") renderProduct(r.arg); else if (r.view === "admin") renderAdmin(); else if (r.view === "donar") renderDonar(); else if (r.view === "compartir") renderCompartir(); else if (r.view === "nosotros") renderNosotros(); else if (r.view === "contacto") renderContacto(); else if (r.view === "cuenta") renderCuenta(); else renderHome();
   const l = r.view === "p" && byId(r.arg);
   document.title = l ? `${l.titulo} · ${L("Mercado de Contenedores", "Container Market")}` : L("Mercado de Contenedores", "Container Market");
 }

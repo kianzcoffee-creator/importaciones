@@ -23,8 +23,9 @@
 // Entregas de donaciones (fotos en mercado/img/entregas/):
 //   … testimonial-add t.json     # { texto: "…", nombre: "María", lugar: "Los Sitios, Centro Habana", fecha } (solo testimonios reales)
 //   … delivery-add entrega.json  # { foto: "img/entregas/2027-01-10-santiago.jpg", lugar: "Los Sitios, Centro Habana", fecha, texto }
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
-import { webcrypto as crypto } from "node:crypto";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { webcrypto as crypto, createHash, randomBytes } from "node:crypto";
+import { basename, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
@@ -62,10 +63,52 @@ async function save(data, password) {
   writeFileSync(FILE, JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", iterations: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) }) + "\n");
   console.log(`mercado/data.enc.json guardado: ${data.listings.length} anuncios.`);
 }
+// ---- Cuentas de clientes: mercado/clientes/<id>.enc.json, cifrado con la contraseña del cliente ----
+const CLI_DIR = join(dirname(FILE), "clientes");
+const clientId = u => createHash("sha256").update("mercado:" + String(u).trim().toLowerCase()).digest("hex").slice(0, 32);
+const clientFile = u => join(CLI_DIR, clientId(u) + ".enc.json");
+async function encryptJson(obj, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await key(pw, salt, "encrypt"), new TextEncoder().encode(JSON.stringify(obj))));
+  return JSON.stringify({ v: 1, kdf: "PBKDF2-SHA256", iterations: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) }) + "\n";
+}
+async function decryptJson(path, pw) {
+  const e = JSON.parse(readFileSync(path, "utf8"));
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: unb64(e.salt), iterations: e.iterations, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv) }, k, unb64(e.data))));
+}
+const MIME = { ".pdf": "application/pdf", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" };
 const readJson = f => JSON.parse(f === "-" ? readFileSync(0, "utf8") : readFileSync(f, "utf8"));
 
 const [cmd, a, b] = process.argv.slice(2);
 const password = need("MERCADO_PASSWORD");
+
+// Comandos de clientes (no tocan data.enc.json):
+//   CLIENT_PASSWORD='…' … client-set <usuario> cliente.json     # crear o reemplazar la cuenta (nombre, deals…)
+//   CLIENT_PASSWORD='…' … client-file-add <usuario> contrato.pdf "Contrato firmado"
+//   CLIENT_PASSWORD='…' … client-show <usuario>
+if (cmd === "client-set" || cmd === "client-file-add" || cmd === "client-show") {
+  const cpw = need("CLIENT_PASSWORD"), user = a;
+  if (!user) { console.error("Falta el usuario."); process.exit(1); }
+  mkdirSync(join(CLI_DIR, "f"), { recursive: true });
+  if (cmd === "client-set") {
+    const rec = readJson(b); rec.usuario = user; rec.clave = password; rec.archivos ??= (existsSync(clientFile(user)) ? (await decryptJson(clientFile(user), cpw)).archivos : []) || [];
+    writeFileSync(clientFile(user), await encryptJson(rec, cpw)); console.log("Cuenta guardada:", user, "→", clientFile(user));
+  } else if (cmd === "client-file-add") {
+    const rec = await decryptJson(clientFile(user), cpw), src = b, titulo = process.argv[5] || basename(src);
+    const fk = randomBytes(32), iv = randomBytes(12);
+    const k = await crypto.subtle.importKey("raw", fk, "AES-GCM", false, ["encrypt"]);
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, readFileSync(src)));
+    const name = randomBytes(12).toString("hex") + ".enc";
+    writeFileSync(join(CLI_DIR, "f", name), JSON.stringify({ v: 1, iv: b64(iv), data: b64(ct) }));
+    rec.archivos = [...(rec.archivos || []), { titulo, nombre: basename(src), mime: MIME[extname(src).toLowerCase()] || "application/octet-stream", path: "clientes/f/" + name, key: b64(fk), fecha: new Date().toISOString().slice(0, 10) }];
+    writeFileSync(clientFile(user), await encryptJson(rec, cpw)); console.log("Archivo añadido:", titulo);
+  } else {
+    const rec = await decryptJson(clientFile(user), cpw); delete rec.clave; console.log(JSON.stringify(rec, null, 2));
+  }
+  process.exit(0);
+}
 const data = await load(password);
 data.config ??= {}; data.listings ??= []; data.campanas ??= []; data.envios ??= []; data.entregas ??= []; data.donaciones ??= []; data.testimonios ??= [];
 
