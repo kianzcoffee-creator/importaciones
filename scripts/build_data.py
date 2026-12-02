@@ -77,6 +77,22 @@ def main(research_path, top_path):
                       "precio": clean(str(r[3]) if r[3] is not None else None), "moneda": clean(r[4]),
                       "usd": num(r[5]), "paso": clean(r[6]), "notas": clean(r[7])})
 
+    def rows_from(sheet, start):
+        if sheet not in top.sheetnames:
+            return []
+        return [r for r in top[sheet].iter_rows(min_row=start, values_only=True) if any(c is not None for c in r)]
+
+    historial = [{"fecha": clean(str(r[0])), "lista": clean(r[1]), "puesto": r[2], "producto": clean(r[3]),
+                  "motivo": clean(r[4]), "tasa": num(r[5])}
+                 for r in rows_from("Historial Top 10", 3) if r[0] and isinstance(r[2], (int, float))]
+    cambios = [{"fecha": clean(str(r[0])), "tipo": clean(r[1]), "producto": clean(r[2]), "detalle": clean(r[3])}
+               for r in rows_from("Cambios", 3) if r[0]]
+    reserva_cols = ["producto", "lista", "mejorPuesto", "entro", "salio", "margen", "gananciaU", "fabrica",
+                    "contacto", "porQueBueno", "porQueSalio", "estado", "senal", "revision"]
+    reserva = [{k: clean(str(v)) if v is not None and not isinstance(v, (int, float)) else v
+                for k, v in zip(reserva_cols, r)}
+               for r in rows_from("Reserva (ex Top 10)", 4) if r[0] and not str(r[0]).startswith("(vac")]
+
     rutas = []
     for r in pr["Shipping"].iter_rows(min_row=2, values_only=True):
         if not r[0]:
@@ -90,12 +106,14 @@ def main(research_path, top_path):
                    "carpeta": "Cuba import/export (Google Drive)",
                    "escaneo": pr["Products"]["A1"].value, "tasa": rate, "tasaFecha": rate_date},
         "productos": productos, "cotizaciones": cotizaciones, "posts": posts, "rutas": rutas,
+        "historial": historial, "cambios": cambios, "reserva": reserva,
     }
     out = "// Generado por scripts/build_data.py — no editar a mano\nwindow.DATA = " + \
           json.dumps(data, ensure_ascii=False, indent=1) + ";\n"
     with open("data.js", "w", encoding="utf-8") as f:
         f.write(out)
-    print(f"data.js: {len(productos)} productos, {len(cotizaciones)} cotizaciones, {len(posts)} posts, {len(rutas)} rutas")
+    print(f"data.js: {len(productos)} productos, {len(cotizaciones)} cotizaciones, {len(posts)} posts, "
+          f"{len(rutas)} rutas, {len(historial)} puestos en historial, {len(cambios)} cambios, {len(reserva)} en reserva")
 
 if __name__ == "__main__":
     main(sys.argv[1], sys.argv[2])

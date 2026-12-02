@@ -10,7 +10,7 @@ cotizaciones recibidas, las ofertas vistas en grupos de mipymes y las rutas de e
 Los datos salen de la carpeta de Google Drive **Cuba import/export**:
 
 - `product-research.xlsx` → hojas Products, Posts, Shipping y Rates
-- `top-10-private-label.xlsx` → hoja Cotizaciones y ROI
+- `top-10-private-label.xlsx` → hojas Cotizaciones y ROI, Historial Top 10, Cambios y Reserva (ex Top 10)
 
 `data.js` se genera con:
 
