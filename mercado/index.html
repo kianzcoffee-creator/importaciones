@@ -822,6 +822,17 @@ function dealHtml(d) {
       <p class="hint" style="margin:0">${esc2(L(`Cifras estimadas con el precio de mayorista y la tasa de hoy. El cierre final se entrega con el estado de cuenta de las ventas.`, `Estimates at today's wholesale price and exchange rate. The final closing comes with the sales statement.`))}</p>
     </section>
 
+    ${(d.preciosVenta || []).length > 1 ? `<section class="panel"><div class="eyebrow">${esc2(L("Dos precios de venta", "Two sale prices"))}</div>
+      <div class="table-scroll"><table class="builder"><thead><tr><th></th>${d.preciosVenta.map(o => `<th class="r">${esc2(L(o.es, o.en || o.es))}</th>`).join("")}</tr></thead>
+        <tbody>${[
+          [L(`Precio por ${singular(i.unidad)}`, `Price per ${singular(i.unidad)}`), p => `${mn(p)} · ${unitMoney(p / i.tasaToque)}`],
+          [L("Venta total", "Total sales"), p => `${mn(dealPnl(i, p).ventasMN)} · ${usd(dealPnl(i, p).ventas)}`],
+          [L("Ganancia neta del contenedor", "Container net profit"), p => usd(dealPnl(i, p).neta)],
+          [L("Tu ganancia", "Your profit"), p => `<b>+${usd(dealPnl(i, p).parte)}</b> (${pctf(dealPnl(i, p).retorno)} %)`],
+          [L("Recibes en total", "You receive in total"), p => `<b>${usd(dealPnl(i, p).pago)}</b>`],
+        ].map(([t, f]) => `<tr><td>${esc2(t)}</td>${d.preciosVenta.map(o => `<td class="r mono">${f(o.mn)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+      <p class="hint" style="margin:0">${esc2(L("En los dos casos tienes garantizado al menos el 10 % neto.", "In both cases you are guaranteed at least 10% net."))}</p></section>` : ""}
+
     <section class="panel"><div class="eyebrow">${esc2(L("¿Y si cambia el precio de venta?", "What if the sale price changes?"))}</div>
       <div class="table-scroll"><table class="builder"><thead><tr><th>${esc2(L("Precio por lata", "Price per can"))}</th><th class="r">${esc2(L("Ganancia neta", "Net profit"))}</th><th class="r">${esc2(L("Tú recibes", "You receive"))}</th><th class="r">${esc2(L("Tu retorno", "Your return"))}</th></tr></thead>
         <tbody>${(d.escenariosMN || [490, 515, 550, i.precioVentaMN, 620]).map(p => { const x = dealPnl(i, p); return `<tr${p === i.precioVentaMN ? ' class="now"' : ""}><td>${mn(p)}${p === i.precioVentaMN ? ` <span class="tag">${esc2(L("hoy", "today"))}</span>` : ""}</td><td class="r mono">${usd(x.neta)}</td><td class="r mono"><b>+${usd(x.parte)}</b></td><td class="r mono">${pctf(x.retorno)} %</td></tr>`; }).join("")}</tbody></table></div>
