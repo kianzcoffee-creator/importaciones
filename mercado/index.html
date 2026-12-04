@@ -415,6 +415,14 @@ a.pcard .pbody > span.slots { display: flex; margin: 4px 0; }
 @media (max-width: 760px) { .tabs a.tab-account { display: none; } .acct-top { display: inline-flex; margin-left: auto; } .mast .actions { width: 100%; } }
 .tabs a.tab-account:hover { border-color: var(--ink); }
 .tabs a.tab-account[aria-current="page"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.mkt { display: block; font-size: 12.5px; color: var(--muted); }
+.mkt b { color: var(--ink); font-weight: 600; }
+.save { display: inline-block; background: #e6f4ea; color: #1e6b3b; font-weight: 700; font-size: 11.5px; padding: 1px 6px; border-radius: 4px; margin-left: 2px; }
+.price-pair { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: flex-end; }
+.price-pair .ref .v { font-size: 24px; color: var(--muted); }
+.price-pair .ref .price sup { color: var(--muted); }
+.save-big { background: #e6f4ea; color: #1e6b3b; border-radius: 8px; padding: 8px 12px; font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1; display: grid; }
+.save-big small { font-family: var(--body); font-size: 11.5px; font-weight: 600; }
 /* Acceso */
 .lock { min-height: 100vh; display: grid; place-items: center; padding: 24px 16px; background: linear-gradient(160deg, #0f1d2b, #1d4a6b); }
 .lock-box { width: min(400px, 100%); display: grid; gap: 10px; background: var(--surface); padding: 28px 24px; border-radius: 12px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
@@ -607,7 +615,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, 2400); }
 function priceHtml(v, big) {
   if (!(v > 0)) return `<div class="price${big ? " big" : ""}"><span class="v" style="font-size:${big ? 30 : 22}px">${esc(L("A negociar", "Negotiable"))}</span></div>`;
-  return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(Math.round(v)).toLocaleString(loc(), { useGrouping: "always" })}</span></div>`;
+  return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(v).toLocaleString(loc(), { useGrouping: "always", minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: v % 1 ? 2 : 0 })}</span></div>`;
+}
+// Referencia del mercado cubano al lado de nuestro precio
+const below = l => l.precioMercado > 0 && l.precioContenedor > 0 ? Math.round((1 - l.precioContenedor / l.precioMercado) * 100) : 0;
+function mktLine(l, long) {
+  if (!(l.precioMercado > 0)) return "";
+  const pu = l.precioMercadoUnidad, mn = l.precioMercadoMN, b = below(l);
+  return `<span class="mkt">${esc(L("Mercado en Cuba", "Cuban market"))}: <b class="mono">${money(l.precioMercado)}</b>${long && pu ? ` · ${unitMoney(pu)}/${esc(singular(l.unidad))}${mn ? ` (${Number(mn).toLocaleString(loc())} MN)` : ""}` : ""}${b > 0 ? ` <span class="save">−${b}%</span>` : ""}</span>`;
 }
 function placeholder(l) {
   const u = String(l.unidad || "").toLowerCase(), c = catOf(l) === "solar" ? "#c9a227" : catOf(l) === "transporte" ? "#5b6bb5" : "#b5642a";
@@ -732,21 +747,21 @@ function dealPnl(i, precioMN) {
     impUSD: Math.round(i.precioCIF * i.importadoraUsdPct), impMN: Math.round(i.precioCIF * i.importadoraMnPct * i.tasaOficial / i.tasaToque),
     terminal: i.terminal, transporte: i.transporte,
   };
-  c.inversion = c.cif + c.arancel + c.tasa + c.impUSD + c.impMN + c.terminal + c.transporte;
+  c.inversion = Math.round((c.cif + c.arancel + c.tasa + c.impUSD + c.impMN + c.terminal + c.transporte) * 100) / 100;
   c.ventasMN = i.unidades * mn; c.ventas = Math.round(c.ventasMN / i.tasaToque);
   c.impVentas = Math.round(c.ventas * i.ventasPct); c.gastos = Math.round(c.ventas * i.gastosLocalesPct);
-  c.antes = c.ventas - c.impVentas - c.gastos - c.inversion; c.impUtil = Math.round(Math.max(c.antes, 0) * i.utilidadesPct);
-  c.neta = c.antes - c.impUtil;
+  c.antes = Math.round((c.ventas - c.impVentas - c.gastos - c.inversion) * 100) / 100; c.impUtil = Math.round(Math.max(c.antes, 0) * i.utilidadesPct);
+  c.neta = Math.round((c.antes - c.impUtil) * 100) / 100;
   c.mitad = Math.round(c.neta * i.repartoInversor); c.garantia = Math.round(c.inversion * i.retornoMinimo);
   c.parte = Math.max(c.mitad, c.garantia); c.completa = c.parte - Math.max(c.mitad, 0); c.empresa = c.neta - c.parte;
-  c.pago = c.inversion + c.parte; c.retorno = c.parte / c.inversion;
+  c.pago = Math.round((c.inversion + c.parte) * 100) / 100; c.retorno = c.parte / c.inversion;
   return c;
 }
 function dealHtml(d) {
   const l = byId(d.listingId) || {}, i = d.inputs, c = dealPnl(i), mn = n => `${Number(n).toLocaleString(loc(), { useGrouping: "always" })} MN`;
   const ship = SHIPS.find(s => s.id === d.envioId) || shipsFor(d.listingId)[0] || null;
   const row = (k, v, cls = "") => `<tr class="${cls}"><th scope="row">${k}</th><td class="r mono">${v}</td></tr>`;
-  const usd = v => (v < 0 ? "−" : "") + money(Math.abs(v));
+  const usd = v => (v < 0 ? "−" : "") + money(Math.abs(v), Math.abs(v) % 1 > 0.004 ? 2 : 0);
   const esc2 = esc;
   return `<article class="deal">
     <div class="deal-head">
@@ -950,7 +965,7 @@ function renderDonar() {
   const group = (g, title) => { const list = items.filter(d => d.grupo === g); return list.length ? `<h3 class="h2" style="font-size:20px">${esc(title)}</h3><section class="grid">${list.map(d => `
     <article class="pcard"><span class="ph-wrap">${(d.fotos || [])[0] ? pic(d, true) : donIcon(d)}</span><span class="pbody">
       <span class="ptitle">${esc(d.titulo)}</span>
-      ${donPrice(d) ? `${priceHtml(donPrice(d))}<span class="punit">${esc(L(`contenedor completo · ${num(d.unidades)} ${d.unidad}`, `full container · ${num(d.unidades)} ${d.unidad}`))}</span>`
+      ${donPrice(d) ? `${priceHtml(donPrice(d))}${d.precioMercado ? mktLine({ ...d, precioContenedor: donPrice(d) }) : ""}<span class="punit">${esc(L(`contenedor completo · ${num(d.unidades)} ${d.unidad}`, `full container · ${num(d.unidades)} ${d.unidad}`))}</span>`
         : `<span class="price"><span class="v" style="font-size:20px">${esc(L("Precio a confirmar", "Price on request"))}</span></span><span class="punit">${esc(d.detalle || "")}</span>`}
       <button class="btn small good" type="button" data-donate="${esc(d.id)}" style="margin-top:6px">${esc(L("Donar", "Donate"))}</button></span></article>`).join("")}</section>` : ""; };
   $("#main").innerHTML = `
@@ -1052,8 +1067,10 @@ function card(l) {
     <span class="ph-wrap">${pic(l, true)}${l.top ? `<span class="rank">#${l.top}</span>` : ""}${isMine(l) ? `<span class="badges"><span class="tag pend">${esc(L("Pendiente", "Pending"))}</span></span>` : ""}</span>
     <span class="pbody">
       <span class="ptitle">${esc(l.titulo)}</span>
+      <span class="eyebrow" style="font-size:10.5px">${esc(L("Nuestro precio", "Our price"))}</span>
       ${priceHtml(l.precioContenedor)}
       <span class="punit">${l.precioContenedor > 0 ? esc(L("por contenedor", "per container")) + (up ? ` · ${unitMoney(up)}/${esc(singular(l.unidad))}` : "") : ""}</span>
+      ${mktLine(l)}
       <span class="pmeta">${esc(l.contenedor || "")} · ${l.unidades ? num(l.unidades) + " " + esc(l.unidad || "") : ""}</span>
       ${shipChip(l)}
     </span></a>`;
@@ -1084,7 +1101,7 @@ function renderProduct(id) {
   if (!l) { $("#main").innerHTML = `<div class="empty">${esc(L("Este anuncio ya no existe.", "This listing no longer exists."))} <a href="#/">${esc(L("Volver", "Back"))}</a></div>`; return; }
   const v = l.vendedor || {}, up = unitPrice(l), g = groupFor(l.id), comm = communityFor(l.id), ships = shipsFor(l.id), pending = isMine(l);
   const facts = [[L("Contenedor", "Container"), l.contenedor], [L("Unidades", "Units"), l.unidades ? `${num(l.unidades)} ${l.unidad || ""}` : ""], [L("Unidad", "Unit"), l.detalleUnidad],
-    [L("Precio por unidad", "Price per unit"), up ? unitMoney(up) : ""], [L("Marca", "Brand"), l.marca], [L("Origen", "Origin"), l.origen], [L("Destino", "Destination"), l.destino],
+    [L("Nuestro precio por unidad", "Our price per unit"), up ? unitMoney(up) : ""], [L("Mercado por unidad", "Market per unit"), l.precioMercadoUnidad ? unitMoney(l.precioMercadoUnidad) + (l.precioMercadoMN ? ` (${l.precioMercadoMN} MN)` : "") : ""], [L("Marca", "Brand"), l.marca], [L("Origen", "Origin"), l.origen], [L("Destino", "Destination"), l.destino],
     [L("Entrega", "Delivery"), l.incoterm], [L("Vendedor", "Seller"), `${v.nombre || ""}${v.verificado ? " ✓" : ""}`]].filter(([, x]) => x);
   const taken = g ? Math.min(g.partesTomadas || 0, g.partes) : 0, perShare = g && l.unidades ? Math.floor(l.unidades / SHARES) : 0;
   $("#main").innerHTML = `
@@ -1095,7 +1112,10 @@ function renderProduct(id) {
       <div class="info">
         <div class="eyebrow">${esc(catName(catOf(l)))}${l.top ? ` · #${l.top} ${esc(L("en nuestro Top 10", "in our Top 10"))}` : ""}</div>
         <h1>${esc(l.titulo)}</h1>
-        ${priceHtml(l.precioContenedor, true)}
+        <div class="price-pair"><div><span class="eyebrow">${esc(L("Nuestro precio", "Our price"))}</span>${priceHtml(l.precioContenedor, true)}</div>
+          ${l.precioMercado > 0 ? `<div class="ref"><span class="eyebrow">${esc(L("Precio en el mercado cubano", "Cuban market price"))}</span><div class="price"><sup>$</sup><span class="v">${Number(l.precioMercado).toLocaleString(loc(), { useGrouping: "always" })}</span></div>
+            <span class="hint">${l.precioMercadoUnidad ? `${unitMoney(l.precioMercadoUnidad)}/${esc(singular(l.unidad))}${l.precioMercadoMN ? ` · ${Number(l.precioMercadoMN).toLocaleString(loc())} MN` : ""}` : ""}</span></div>
+          <div class="save-big">−${below(l)}%<small>${esc(L("bajo el mercado", "below market"))}</small></div>` : ""}</div>
         <div class="hint">${l.precioContenedor > 0 ? esc(L("por contenedor completo", "per full container")) + (up ? ` · <b class="mono" style="color:var(--ink)">${unitMoney(up)}</b> ${esc(L("por", "per"))} ${esc(singular(l.unidad))}` : "") : ""}</div>
         <div class="nat">${esc(L("Precio sin nacionalizar.", "Price before customs clearance."))} ${waButton(L(`Hola, quiero el precio NACIONALIZADO de "${l.titulo}" (${l.contenedor}).`, `Hi, I'd like the price CLEARED THROUGH CUSTOMS for "${l.titulo}" (${l.contenedor}).`), L("Pedir precio nacionalizado por WhatsApp", "Ask for the customs-cleared price on WhatsApp"), "btn small wa")}</div>
         <div class="route"><span>${esc(l.origen || "—")}</span><span class="line" aria-hidden="true"></span>${statusHtml(ships[0] ? voyage(ships[0]) : null, l)}<span class="line" aria-hidden="true"></span><span>${esc(l.destino || "Cuba")}</span></div>
@@ -1112,6 +1132,7 @@ function renderProduct(id) {
         <div class="eyebrow">1 · ${esc(L("Contenedor completo", "Full container"))}</div>
         <h2>${esc(L("Cómpralo entero", "Buy it whole"))}</h2>
         ${priceHtml(l.precioContenedor)}
+        ${mktLine(l)}
         <p class="hint">${esc([l.unidades ? `${num(l.unidades)} ${l.unidad}` : "", l.incoterm].filter(Boolean).join(" · "))}</p>
         <button class="btn cta block" type="button" data-buy="${esc(l.id)}">${esc(L("Pedir este contenedor", "Order this container"))}</button>
       </article>

@@ -149,3 +149,8 @@ CLIENT_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs client-fil
 CLIENT_PASSWORD='…' MERCADO_PASSWORD='…' node scripts/mercado.mjs client-show parapar
 ```
 Los documentos se guardan cifrados en `mercado/clientes/f/`; solo el cliente (con su contraseña) puede abrirlos.
+
+### Precios del mercado
+
+- Cada producto muestra nuestro precio y, al lado, el precio de referencia del mercado cubano (mayorista), con el porcentaje por debajo del mercado.
+- La regla de precios y los costos no se publican en este repositorio: solo van dentro de los datos cifrados.
