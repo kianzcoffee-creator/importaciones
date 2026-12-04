@@ -618,11 +618,11 @@ function priceHtml(v, big) {
   return `<div class="price${big ? " big" : ""}"><sup>$</sup><span class="v">${Number(v).toLocaleString(loc(), { useGrouping: "always", minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: v % 1 ? 2 : 0 })}</span></div>`;
 }
 // Referencia del mercado cubano al lado de nuestro precio
-const below = l => l.precioMercado > 0 && l.precioContenedor > 0 ? Math.round((1 - l.precioContenedor / l.precioMercado) * 100) : 0;
+const below = l => l.descuentoMercado ? Math.round(l.descuentoMercado * 100) : (l.precioMercado > 0 && l.precioContenedor > 0 ? Math.round((1 - l.precioContenedor / l.precioMercado) * 100) : 0);
 function mktLine(l, long) {
   if (!(l.precioMercado > 0)) return "";
   const pu = l.precioMercadoUnidad, mn = l.precioMercadoMN, b = below(l);
-  return `<span class="mkt">${esc(L("Mercado en Cuba", "Cuban market"))}: <b class="mono">${money(l.precioMercado)}</b>${long && pu ? ` · ${unitMoney(pu)}/${esc(singular(l.unidad))}${mn ? ` (${Number(mn).toLocaleString(loc())} MN)` : ""}` : ""}${b > 0 ? ` <span class="save">−${b}%</span>` : ""}</span>`;
+  return `<span class="mkt">${esc(L("Mercado en Cuba", "Cuban market"))}: <b class="mono">${money(l.precioMercado)}</b>${long && pu ? ` · ${unitMoney(pu)}/${esc(singular(l.unidad))}${mn ? ` (${Number(mn).toLocaleString(loc())} MN)` : ""}` : ""}${b > 0 ? ` <span class="save" title="${esc(L("Comparado ya nacionalizado", "Compared once cleared through customs"))}">−${b}% ${esc(L("nacionalizado", "cleared"))}</span>` : ""}</span>`;
 }
 function placeholder(l) {
   const u = String(l.unidad || "").toLowerCase(), c = catOf(l) === "solar" ? "#c9a227" : catOf(l) === "transporte" ? "#5b6bb5" : "#b5642a";
@@ -1113,9 +1113,9 @@ function renderProduct(id) {
         <div class="eyebrow">${esc(catName(catOf(l)))}${l.top ? ` · #${l.top} ${esc(L("en nuestro Top 10", "in our Top 10"))}` : ""}</div>
         <h1>${esc(l.titulo)}</h1>
         <div class="price-pair"><div><span class="eyebrow">${esc(L("Nuestro precio", "Our price"))}</span>${priceHtml(l.precioContenedor, true)}</div>
-          ${l.precioMercado > 0 ? `<div class="ref"><span class="eyebrow">${esc(L("Precio en el mercado cubano", "Cuban market price"))}</span><div class="price"><sup>$</sup><span class="v">${Number(l.precioMercado).toLocaleString(loc(), { useGrouping: "always" })}</span></div>
+          ${l.precioMercado > 0 ? `<div class="ref"><span class="eyebrow">${esc(L("Mercado cubano (nacionalizado)", "Cuban market (cleared)"))}</span><div class="price"><sup>$</sup><span class="v">${Number(l.precioMercado).toLocaleString(loc(), { useGrouping: "always" })}</span></div>
             <span class="hint">${l.precioMercadoUnidad ? `${unitMoney(l.precioMercadoUnidad)}/${esc(singular(l.unidad))}${l.precioMercadoMN ? ` · ${Number(l.precioMercadoMN).toLocaleString(loc())} MN` : ""}` : ""}</span></div>
-          <div class="save-big">−${below(l)}%<small>${esc(L("bajo el mercado", "below market"))}</small></div>` : ""}</div>
+          <div class="save-big">−${below(l)}%<small>${esc(L("bajo el mercado, ya nacionalizado", "below market, once cleared"))}</small></div>` : ""}</div>
         <div class="hint">${l.precioContenedor > 0 ? esc(L("por contenedor completo", "per full container")) + (up ? ` · <b class="mono" style="color:var(--ink)">${unitMoney(up)}</b> ${esc(L("por", "per"))} ${esc(singular(l.unidad))}` : "") : ""}</div>
         <div class="nat">${esc(L("Precio sin nacionalizar.", "Price before customs clearance."))} ${waButton(L(`Hola, quiero el precio NACIONALIZADO de "${l.titulo}" (${l.contenedor}).`, `Hi, I'd like the price CLEARED THROUGH CUSTOMS for "${l.titulo}" (${l.contenedor}).`), L("Pedir precio nacionalizado por WhatsApp", "Ask for the customs-cleared price on WhatsApp"), "btn small wa")}</div>
         <div class="route"><span>${esc(l.origen || "—")}</span><span class="line" aria-hidden="true"></span>${statusHtml(ships[0] ? voyage(ships[0]) : null, l)}<span class="line" aria-hidden="true"></span><span>${esc(l.destino || "Cuba")}</span></div>
