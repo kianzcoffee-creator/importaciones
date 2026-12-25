@@ -749,6 +749,7 @@ function dealPnl(i, precioMN) {
     terminal: i.terminal, transporte: i.transporte,
   };
   c.inversion = Math.round((c.cif + c.arancel + c.tasa + c.impUSD + c.impMN + c.terminal + c.transporte) * 100) / 100;
+  if (i.cifAfuera != null) { c.cif = i.cifAfuera; c.salida = i.salida; c.nacionalizar = i.nacionalizar; c.inversion = Math.round((i.cifAfuera + i.salida + i.nacionalizar) * 100) / 100; }
   c.ventasMN = i.unidades * mn; c.ventas = Math.round(c.ventasMN / i.tasaToque);
   c.impVentas = Math.round(c.ventas * i.ventasPct); c.gastos = Math.round(c.ventas * i.gastosLocalesPct);
   c.antes = Math.round((c.ventas - c.impVentas - c.gastos - c.inversion) * 100) / 100; c.impUtil = Math.round(Math.max(c.antes, 0) * i.utilidadesPct);
@@ -793,12 +794,13 @@ function dealHtml(d) {
         <tbody>
         <tr class="sec"><th colspan="2">1 · ${esc2(L("Compra y nacionalización (tu inversión)", "Purchase and nationalization (your investment)"))}</th></tr>
         ${row(L(`Contenedor CIF Mariel · ${num(i.cajas)} cajas × ${i.porCaja} = ${num(i.unidades)} ${i.unidad}`, `Container CIF Mariel · ${num(i.cajas)} cases × ${i.porCaja} = ${num(i.unidades)} ${i.unidad}`), usd(c.cif))}
-        ${row(L(`Aduana · arancel ${(i.arancelPct * 100).toFixed(0)} % (NMF)`, `Customs · ${(i.arancelPct * 100).toFixed(0)}% duty (MFN)`), usd(c.arancel))}
+        ${i.cifAfuera != null ? `${row(L("Sacar el dinero de Cuba para pagar afuera (10 %)", "Moving the money out of Cuba to pay abroad (10%)"), usd(c.salida))}
+        ${row(L(`Nacionalizar: aranceles ${(i.arancelPct * 100).toFixed(0)} % + ${pctf(i.tasaCambioPct)} %, importadora, terminal del Mariel y camión a La Habana`, `Nationalizing: ${(i.arancelPct * 100).toFixed(0)}% + ${pctf(i.tasaCambioPct)}% duties, importer, Mariel terminal and truck to Havana`), usd(c.nacionalizar))}` : `${row(L(`Aduana · arancel ${(i.arancelPct * 100).toFixed(0)} % (NMF)`, `Customs · ${(i.arancelPct * 100).toFixed(0)}% duty (MFN)`), usd(c.arancel))}
         ${row(L(`Aduana · tasa de cambio ${pctf(i.tasaCambioPct)} %`, `Customs · ${pctf(i.tasaCambioPct)}% exchange fee`), usd(c.tasa))}
         ${row(L(`Importadora · ${pctf(i.importadoraUsdPct)} % en USD`, `Importer · ${pctf(i.importadoraUsdPct)}% in USD`), usd(c.impUSD))}
         ${row(L(`Importadora · ${(i.importadoraMnPct * 100).toFixed(0)} % en MN (a ${i.tasaOficial} MN/USD, pagado al toque)`, `Importer · ${(i.importadoraMnPct * 100).toFixed(0)}% in CUP (at ${i.tasaOficial}, paid at market rate)`), usd(c.impMN))}
         ${row(L("Terminal del Mariel", "Mariel terminal"), usd(c.terminal))}
-        ${row(L("Camión Mariel → almacén en La Habana", "Truck Mariel → Havana warehouse"), usd(c.transporte))}
+        ${row(L("Camión Mariel → almacén en La Habana", "Truck Mariel → Havana warehouse"), usd(c.transporte))}`}
         ${row(L("Total invertido", "Total invested"), usd(c.inversion), "tot")}
         <tr class="sec"><th colspan="2">2 · ${esc2(L("Venta en Cuba (precio de mercado)", "Sale in Cuba (market price)"))}</th></tr>
         ${row(L(`Precio mayorista por ${singular(i.unidad)}`, `Wholesale price per ${singular(i.unidad)}`), `${mn(i.precioVentaMN)} · ${unitMoney(i.precioVentaMN / i.tasaToque)}`)}
@@ -806,8 +808,8 @@ function dealHtml(d) {
         ${row(L(`Venta total · ${num(i.unidades)} ${i.unidad}`, `Total sale · ${num(i.unidades)} ${i.unidad}`), `${mn(c.ventasMN)}`)}
         ${row(L(`Venta total en USD (a ${i.tasaToque} MN/USD, elTOQUE)`, `Total sale in USD (at ${i.tasaToque} CUP/USD, elTOQUE)`), usd(c.ventas), "tot")}
         <tr class="sec"><th colspan="2">3 · ${esc2(L("Impuestos y gastos de la mipyme", "MSME taxes and costs"))}</th></tr>
-        ${row(L(`Impuesto sobre las ventas ${(i.ventasPct * 100).toFixed(0)} %`, `Sales tax ${(i.ventasPct * 100).toFixed(0)}%`), "−" + usd(c.impVentas))}
-        ${row(L(`Almacén, reparto y gastos locales ${(i.gastosLocalesPct * 100).toFixed(0)} %`, `Storage, distribution and local costs ${(i.gastosLocalesPct * 100).toFixed(0)}%`), "−" + usd(c.gastos))}
+        ${i.gastosLocalesPct ? `${row(L(`Impuesto sobre las ventas ${(i.ventasPct * 100).toFixed(0)} %`, `Sales tax ${(i.ventasPct * 100).toFixed(0)}%`), "−" + usd(c.impVentas))}
+        ${row(L(`Almacén, reparto y gastos locales ${(i.gastosLocalesPct * 100).toFixed(0)} %`, `Storage, distribution and local costs ${(i.gastosLocalesPct * 100).toFixed(0)}%`), "−" + usd(c.gastos))}` : row(L(`Impuesto sobre las ventas + almacén y reparto ${(i.ventasPct * 100).toFixed(0)} %`, `Sales tax + storage and distribution ${(i.ventasPct * 100).toFixed(0)}%`), "−" + usd(c.impVentas))}
         ${row(L("Recuperación de lo invertido", "Recovery of the investment"), "−" + usd(c.inversion))}
         ${row(L("Ganancia antes del impuesto sobre utilidades", "Profit before income tax"), usd(c.antes), "tot")}
         ${row(L(`Impuesto sobre utilidades mipyme ${(i.utilidadesPct * 100).toFixed(0)} %`, `MSME income tax ${(i.utilidadesPct * 100).toFixed(0)}%`), "−" + usd(c.impUtil))}
